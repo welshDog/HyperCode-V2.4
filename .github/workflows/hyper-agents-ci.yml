@@ -94,7 +94,9 @@ jobs:
 
       - name: Install dependencies
         run: |
-          pip install pytest pytest-cov pytest-asyncio httpx fastapi pydantic
+          # Test against the versions the hyper-agent images ship (architect, observer and worker pin the
+          # same set). An unpinned fastapi needs a newer starlette than the root requirements.txt pins.
+          pip install pytest pytest-cov pytest-asyncio -r agents/hyper-agents/architect/requirements.txt
           pip install -r requirements.txt || true
 
       - name: Run unit tests with coverage
