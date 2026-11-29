@@ -10,38 +10,33 @@
     "name": {
       "type": "string",
       "pattern": "^[a-z][a-z0-9-]{1,48}[a-z0-9]$",
-      "description": "kebab-case, 3–50 chars, globally unique within a deployment"
+      "description": "kebab-case, 3-50 chars, globally unique within a deployment"
     },
     "version": {
       "type": "string",
       "pattern": "^\\d+\\.\\d+\\.\\d+$",
-      "description": "semver — increment minor for new tools, patch for fixes"
+      "description": "semver"
     },
     "display_name": {
       "type": "string",
-      "maxLength": 80,
-      "description": "Human-readable name shown in Discord and Mission Control UI"
+      "maxLength": 80
     },
     "description": {
       "type": "string",
       "maxLength": 500
     },
     "author": {
-      "type": "string",
-      "description": "Discord username or GitHub handle of the builder"
+      "type": "string"
     },
     "runtime": {
-      "enum": ["python", "node", "deno"],
-      "description": "Determines which base Docker image is used at graduation"
+      "enum": ["python", "node", "deno"]
     },
     "entrypoint": {
-      "type": "string",
-      "description": "Relative path from manifest.json to the main file (e.g. main.py, index.ts)"
+      "type": "string"
     },
     "tools": {
       "type": "array",
       "minItems": 1,
-      "description": "MCP-compatible tool definitions — must have at least 1",
       "items": {
         "type": "object",
         "required": ["name", "description", "input_schema"],
@@ -49,60 +44,111 @@
         "properties": {
           "name": {
             "type": "string",
-            "pattern": "^[a-z][a-z0-9_]{1,62}[a-z0-9]$",
-            "description": "snake_case tool name"
+            "pattern": "^[a-z][a-z0-9_]{1,62}[a-z0-9]$"
           },
           "description": {
             "type": "string",
-            "maxLength": 300,
-            "description": "What the tool does — shown to the LLM calling it"
+            "maxLength": 300
           },
           "input_schema": {
-            "type": "object",
-            "description": "JSON Schema for the tool's input parameters"
+            "type": "object"
           },
           "output_schema": {
-            "type": "object",
-            "description": "Optional JSON Schema describing tool output shape"
+            "type": "object"
           }
         }
       }
     },
     "mcp_compatible": {
       "type": "boolean",
-      "description": "Set true only if the agent implements the MCP SSE transport. Required for V2.4 gateway registration."
+      "description": "If true, port is required (3100-3999 per the HyperAgent port convention) unless mcp_transport is stdio"
+    },
+    "mcp_transport": {
+      "enum": ["http", "stdio"],
+      "default": "http",
+      "description": "How MCP clients reach the agent (spec v0.5.0+). http listens on `port`; stdio is started by the client and has no port."
     },
     "memory": {
       "enum": ["none", "redis", "postgres"],
-      "default": "none",
-      "description": "Backing store for agent state. 'none' = stateless. V2.4 provides redis + postgres automatically when docker compose runs."
+      "default": "none"
     },
     "env_vars": {
       "type": "array",
-      "items": { "type": "string" },
-      "description": "List of required environment variable names (values NOT stored here). The graduate script will prompt for missing ones.",
-      "examples": [["OPENAI_API_KEY", "SUPABASE_URL"]]
+      "items": { "type": "string" }
     },
     "port": {
       "type": "integer",
       "minimum": 3100,
       "maximum": 3999,
-      "description": "⚠️ REQUIRED if mcp_compatible=true. Port in 3100–3999 range that the agent's MCP server listens on. Must not clash with other agents in the same deployment. V2.4 MCP gateway reverse-proxies this."
+      "description": "Required when mcp_compatible is true, except for stdio agents. See port convention: 3100-3199 writing, 3200-3299 code, 3300-3399 data, 3400-3499 discord, 3500-3599 automation"
     },
     "health_check": {
-      "type": "string",
-      "description": "HTTP path for container health check (e.g. /health). Defaults to /health if absent."
+      "type": "string"
     },
     "tags": {
       "type": "array",
-      "items": { "type": "string" },
-      "description": "Free-form searchable tags (e.g. ['discord', 'writing', 'code-review'])"
+      "items": { "type": "string" }
     },
     "course_level": {
       "type": "integer",
       "minimum": 1,
       "maximum": 5,
-      "description": "Minimum Course progression level required to build/use this agent template. 1=HyperNewbie, 5=BROski Elite"
+      "description": "Gates course progression. 1=HyperNewbie, 2=Vibe Coder, 3=Agent Builder, 4=HyperCoder, 5=BROski Elite"
+    },
+    "badges": {
+      "type": "array",
+      "items": { "type": "string" },
+      "description": "Author-declared badges (e.g. featured, community-pick, experimental). Registry auto-computes: verified, mcp-ready, memory-enabled, multi-tool, elite, hyper-coder, env-declared, health-checked, web3-enabled, dnft"
+    },
+    "web3": {
+      "type": "object",
+      "description": "Optional Web3/dNFT capability block (spec v0.4.0+). Present when an agent reads or writes on-chain state — minting, evolving, or reading dynamic NFTs (the BROskiPets dNFT pet model). Omit entirely for non-Web3 agents.",
+      "additionalProperties": false,
+      "required": ["chain", "capabilities"],
+      "properties": {
+        "chain": {
+          "enum": ["base", "base-sepolia", "ethereum", "ethereum-sepolia"],
+          "description": "Target EVM chain. base-sepolia is the BROskiPets testnet default."
+        },
+        "token_standard": {
+          "enum": ["ERC-721", "ERC-1155", "ERC-20"],
+          "default": "ERC-721",
+          "description": "Token standard of the contract. dNFT pets are ERC-721."
+        },
+        "dnft": {
+          "type": "boolean",
+          "default": false,
+          "description": "True when the token is a dynamic NFT — on-chain metadata mutates over the token lifecycle (the BROskiPets pet-evolve model)."
+        },
+        "contract_address": {
+          "type": "string",
+          "pattern": "^0x[a-fA-F0-9]{40}$",
+          "description": "EVM contract address the agent interacts with — 0x followed by 40 hex chars."
+        },
+        "capabilities": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "enum": ["mint", "evolve", "transfer", "burn", "read-metadata", "read-balance"]
+          },
+          "description": "On-chain actions the agent performs. mint + evolve together = full dNFT lifecycle."
+        },
+        "signer_env_var": {
+          "type": "string",
+          "description": "Name of the env var holding the signer/RPC credential — the NAME only. Keys live in Docker secrets, never in the manifest."
+        }
+      }
     }
+  },
+  "if": {
+    "properties": {
+      "mcp_compatible": { "const": true },
+      "mcp_transport": { "not": { "const": "stdio" } }
+    },
+    "required": ["mcp_compatible"]
+  },
+  "then": {
+    "required": ["port"]
   }
 }
