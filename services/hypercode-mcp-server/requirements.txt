@@ -9,5 +9,5 @@
 # 1.28.1 fixes CVE-2026-52869/59950 (custom_route + the
 # TransportSecuritySettings kwarg). Bump deliberately + re-test, never with `>=`.
 mcp[cli]==1.30.0
-httpx>=0.28.0,<1
+httpx>=0.29.0,<1
 uvicorn>=0.54.0,<1
