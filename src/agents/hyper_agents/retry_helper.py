@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import asyncio
+import inspect
 from collections.abc import Callable
 from typing import Any
 
@@ -47,6 +48,7 @@ async def retry_with_backoff(
             attempt_index = max_retries (i.e., the last attempt that was tried).
     """
     last_exception: BaseException | None = None
+    attempt = 0  # stays bound even if max_retries < 0 and the loop never runs
 
     for attempt in range(max_retries + 1):
         if attempt > 0:
@@ -56,7 +58,7 @@ async def retry_with_backoff(
             await asyncio.sleep(wait_time)
 
         try:
-            if asyncio.iscoroutinefunction(func):
+            if inspect.iscoroutinefunction(func):
                 if timeout is not None:
                     result = await asyncio.wait_for(
                         func(*args, **kwargs), timeout=timeout
