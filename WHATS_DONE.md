@@ -1,7 +1,17 @@
 # ✅ WHATS_DONE — HyperCode-V2.4
 
-> Newest entry: 2026-10-30 (obs stack recovered, docker-stats-exporter, dashboard core proxy allow-list). Previous: 2026-10-22 (upgrade report executed: Brain constellation fix live, core containers right-sized). Previous: 2026-10-18 (CI recovery, PRs #620-#628). Before that: 2026-10-17 12:30 BST (backups, secret files, shared key, JWT rotation). Older sync note: 2026-10-03 16:05 UTC by Claude (since 14:15: Shepherd real grants for hyphenated agents, JWT signing secret rotated, verifier tightened, Pulse fixed) — HyperCrew DEPLOYED on Docker and the happy path PROVEN (guard ALLOW → XP → Scribe → handover gate); capable model via fcc-proxy (opt-in); host-RAM safety added (`scripts/ram_guard.py`, Task Scheduler signal writer, throttle-agent in OBSERVE mode with a debounce). Branch `claude/focused-darwin-ljrs8k`, draft PR #547. Newest entries are at the top. Earlier sync: 2026-09-27 by Claude — BROski operator Phase 1 MERGED (PR #537, `22c3a7b7`); Phase 2a `hypercode.recover` MERGED (PR #538, `845a6d96`); Phase 2b `authorize` (fail-closed DRY_RUN pipeline proof) built + live-proven, branch `feature/broski-recover-2b`, PR #539 open (not yet merged)
+> Newest entry: 2026-12-05 (CI cleanup, PRs #769-#771). Previous: 2026-10-30 (obs stack recovered, docker-stats-exporter, dashboard core proxy allow-list). Previous: 2026-10-22 (upgrade report executed: Brain constellation fix live, core containers right-sized). Previous: 2026-10-18 (CI recovery, PRs #620-#628). Before that: 2026-10-17 12:30 BST (backups, secret files, shared key, JWT rotation). Older sync note: 2026-10-03 16:05 UTC by Claude (since 14:15: Shepherd real grants for hyphenated agents, JWT signing secret rotated, verifier tightened, Pulse fixed) — HyperCrew DEPLOYED on Docker and the happy path PROVEN (guard ALLOW → XP → Scribe → handover gate); capable model via fcc-proxy (opt-in); host-RAM safety added (`scripts/ram_guard.py`, Task Scheduler signal writer, throttle-agent in OBSERVE mode with a debounce). Branch `claude/focused-darwin-ljrs8k`, draft PR #547. Newest entries are at the top. Earlier sync: 2026-09-27 by Claude — BROski operator Phase 1 MERGED (PR #537, `22c3a7b7`); Phase 2a `hypercode.recover` MERGED (PR #538, `845a6d96`); Phase 2b `authorize` (fail-closed DRY_RUN pipeline proof) built + live-proven, branch `feature/broski-recover-2b`, PR #539 open (not yet merged)
 
+
+## 2026-12-05 — CI cleanup: retry_helper, flaky JWT test, cross-spawn audit
+
+- **#769 merged (`04b455c4`):** `retry_helper.py` binds `attempt` before the retry loop (no unbound variable when `max_retries < 0`) and uses `inspect.iscoroutinefunction` (the asyncio one is deprecated since Python 3.14). 7 existing tests pass.
+- **#770 open:** `test_tampered_token_raises` was flaky (~7%): flipping the last base64url char of a 32-byte HS256 signature can decode to identical bytes. Now flips the first signature char (0/300 accepted). Test bug, not a security bug. Verified locally only; CI does not run it on that PR.
+- **#771 open:** JS CI was failing on `npm audit --audit-level=critical` (cross-spawn 7.0.6, dev-only via eslint), not on colour contrast as first thought. Lockfile-only bump to 7.1.2; JS CI + Quality Gate now pass.
+- **Not fixed:** badge contrast warning (3.08:1, logged only); 8 moderate npm findings; new `e2e` failure (Playwright unsupported on ubuntu-26.04 runner) and 5 Trivy `build-and-scan` failures on #771, cause unconfirmed.
+- **Facts:** `main` has no branch protection; `K8S_DEPLOY_ENABLED` is unset so merges don't deploy. **Next:** see `docs/NEXT_SESSION_HANDOVER_2026-12-05.md`.
+
+---
 
 ## 2026-10-30 — Obs stack recovered, per-container metrics exporter, dashboard core proxy locked down
 
