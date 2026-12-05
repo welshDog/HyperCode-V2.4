@@ -71,10 +71,9 @@
 |---|---|
 | **Tool** | Locust (`tests/load/locustfile.py`), k6 (`tests/performance/k6-api-load.js`) |
 | **Scope** | Core API endpoints — 50 users, 5/s spawn, 1 minute |
-| **Frequency** | Push to `main`/`production` + `workflow_dispatch` |
+| **Frequency** | Manual only (`workflow_dispatch`) |
 | **Thresholds** | avg response ≤200ms, failure rate ≤1%, p95 ≤500ms |
-| **Regression gate** | Prometheus baseline in `.github/prom-baseline.json`; >15% regression fails |
-| **Config** | `performance.yml`, `.github/scripts/prom-regression.py` |
+| **Config** | `performance.yml` |
 | **Workflow** | `performance.yml`, `swarm-pipeline.yml` |
 
 ---
