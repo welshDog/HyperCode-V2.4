@@ -6,7 +6,8 @@ FROM golang:1.26.10-bookworm AS compose
 ARG COMPOSE_VERSION=v5.6.0
 RUN git clone --depth 1 --branch "${COMPOSE_VERSION}" https://github.com/docker/compose.git /src
 WORKDIR /src
-RUN go get golang.org/x/net@v0.60.0 && \
+# x/net 0.62.0 (CVE-2026-78661) and containerd v2.4.2 (CVE-2026-95839): compose v5.6.0 pins older, flagged versions.
+RUN go get golang.org/x/net@v0.62.0 github.com/containerd/containerd/v2@v2.4.2 && \
     CGO_ENABLED=0 go build -trimpath \
         -ldflags "-w -X github.com/docker/compose/v5/internal.Version=${COMPOSE_VERSION}" \
         -o /out/docker-compose ./cmd
@@ -19,7 +20,9 @@ ENV PYTHONDONTWRITEBYTECODE=1 \
     PYTHONUNBUFFERED=1
 
 # Install docker CLI + compose plugin + redis + docker SDK
+# apt-get upgrade picks up patched Debian packages (openssl CVE-2026-107494/124709, libzstd CVE-2026-124851).
 RUN apt-get update && \
+    apt-get upgrade -y && \
     apt-get install -y --no-install-recommends \
         ca-certificates \
         curl \
