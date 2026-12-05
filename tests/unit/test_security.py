@@ -53,8 +53,11 @@ def test_malformed_token_raises():
 
 def test_tampered_token_raises():
     token = _security().create_access_token("user123")
-    # Flip the last character of the signature.
-    tampered = token[:-1] + ("A" if token[-1] != "A" else "B")
+    # Flip the FIRST character of the signature. The last base64url character of
+    # a 32-byte HS256 signature carries only 4 real bits (2 are padding), so
+    # changing it can decode to identical bytes and leave the token valid.
+    header, payload, sig = token.split(".")
+    tampered = ".".join([header, payload, ("A" if sig[0] != "A" else "B") + sig[1:]])
     with pytest.raises(JWTError):
         _decode(tampered)
 
