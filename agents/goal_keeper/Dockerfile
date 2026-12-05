@@ -5,7 +5,8 @@ WORKDIR /app
 ENV AGENT_PORT=8080
 
 # Install system dependencies
-RUN apt-get update && apt-get install -y --no-install-recommends \
+# apt-get upgrade picks up patched Debian packages (openssl CVE-2026-107494/124709, libzstd CVE-2026-124851).
+RUN apt-get update && apt-get upgrade -y && apt-get install -y --no-install-recommends \
     curl \
     && rm -rf /var/lib/apt/lists/*
 
