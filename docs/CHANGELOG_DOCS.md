@@ -2,6 +2,10 @@
 
 This file tracks documentation synchronization changes (what changed and why). It is separate from the product changelog.
 
+### 2026-12-05
+
+- `docs/testing-matrix.md` (Load & Performance Tests): removed the Prometheus regression-gate row and `prom-regression.py` from Config, because those files were deleted in #776 (only the retired `health.yml` used them). Corrected Frequency: `performance.yml` runs on `workflow_dispatch` only, not on push to `main`. This entry was missed in #776.
+
 ### 2026-10-20
 
 - Updated the 2026-10-20 handover: `agents/mission-executor` moved from open to done (FastAPI/Starlette/pydantic upgrade with real tests and a CI job).
