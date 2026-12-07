@@ -86,7 +86,7 @@ Never say "check WHATS_DONE.md" as the next move — that's lazy.
 Give a real, specific action like:
 - "Run `stripe listen` + test card to verify E2E checkout"
 - "Run `docker exec celery-worker python -c 'from app.core.celery_app import celery_app; print(celery_app.conf.task_acks_late)'`"
-- "Build Feature 1 from HYPERFOCUS_FEATURES_PLAN.md — git hook, ~50 lines"
+- "Build Feature 1 from docs/archive/root-docs-2026/ideas-and-research/HYPERFOCUS_FEATURES_PLAN.md — git hook, ~50 lines"
 
 ## Tone
 

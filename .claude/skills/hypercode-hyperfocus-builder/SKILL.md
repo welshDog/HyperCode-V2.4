@@ -5,7 +5,7 @@ description: Build the 5 ADHD-first Hyperfocus Features for HyperCode V2.4 — M
 
 # HyperCode Hyperfocus Builder Skill
 
-Full build plans in: `HyperCode-V2.4/HYPERFOCUS_FEATURES_PLAN.md`
+Full build plans in: `HyperCode-V2.4/docs/archive/root-docs-2026/ideas-and-research/HYPERFOCUS_FEATURES_PLAN.md`
 
 ## The 5 Features (build in this order)
 
