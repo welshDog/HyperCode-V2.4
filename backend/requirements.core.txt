@@ -73,7 +73,7 @@ celery==5.6.2
     # via
     #   -c requirements.txt
     #   -r requirements.core.in
-certifi==2025.8.3
+certifi==2026.10.18
     # via
     #   -c requirements.txt
     #   httpcore
@@ -146,7 +146,7 @@ fastapi==0.135.3
     # via
     #   -c requirements.txt
     #   -r requirements.core.in
-filelock==3.20.3
+filelock==4.2.1
     # via
     #   -c requirements.txt
     #   huggingface-hub
@@ -222,10 +222,6 @@ idna==3.20
     #   httpx
     #   httpx2
     #   requests
-importlib-metadata==8.7.0
-    # via
-    #   -c requirements.txt
-    #   opentelemetry-api
 importlib-resources==6.5.2
     # via
     #   -c requirements.txt
@@ -318,7 +314,7 @@ onnxruntime==1.22.1
     # via
     #   -c requirements.txt
     #   chromadb
-opentelemetry-api==1.40.0
+opentelemetry-api==1.45.1
     # via
     #   -c requirements.txt
     #   -r requirements.core.in
@@ -333,16 +329,20 @@ opentelemetry-api==1.40.0
     #   opentelemetry-instrumentation-sqlalchemy
     #   opentelemetry-sdk
     #   opentelemetry-semantic-conventions
-opentelemetry-exporter-otlp-proto-common==1.40.0
+opentelemetry-exporter-otlp-common==0.66b1
     # via
     #   -c requirements.txt
     #   opentelemetry-exporter-otlp-proto-grpc
-opentelemetry-exporter-otlp-proto-grpc==1.40.0
+opentelemetry-exporter-otlp-proto-common==1.45.1
+    # via
+    #   -c requirements.txt
+    #   opentelemetry-exporter-otlp-proto-grpc
+opentelemetry-exporter-otlp-proto-grpc==1.45.1
     # via
     #   -c requirements.txt
     #   -r requirements.core.in
     #   chromadb
-opentelemetry-instrumentation==0.61b0
+opentelemetry-instrumentation==0.66b1
     # via
     #   -c requirements.txt
     #   opentelemetry-instrumentation-asgi
@@ -351,52 +351,54 @@ opentelemetry-instrumentation==0.61b0
     #   opentelemetry-instrumentation-logging
     #   opentelemetry-instrumentation-redis
     #   opentelemetry-instrumentation-sqlalchemy
-opentelemetry-instrumentation-asgi==0.61b0
+opentelemetry-instrumentation-asgi==0.66b1
     # via
     #   -c requirements.txt
     #   opentelemetry-instrumentation-fastapi
-opentelemetry-instrumentation-fastapi==0.61b0
+opentelemetry-instrumentation-fastapi==0.66b1
     # via
     #   -c requirements.txt
     #   -r requirements.core.in
-opentelemetry-instrumentation-httpx==0.61b0
+opentelemetry-instrumentation-httpx==0.66b1
     # via
     #   -c requirements.txt
     #   -r requirements.core.in
-opentelemetry-instrumentation-logging==0.61b0
+opentelemetry-instrumentation-logging==0.66b1
     # via
     #   -c requirements.txt
     #   -r requirements.core.in
-opentelemetry-instrumentation-redis==0.61b0
+opentelemetry-instrumentation-redis==0.66b1
     # via
     #   -c requirements.txt
     #   -r requirements.core.in
-opentelemetry-instrumentation-sqlalchemy==0.61b0
+opentelemetry-instrumentation-sqlalchemy==0.66b1
     # via
     #   -c requirements.txt
     #   -r requirements.core.in
-opentelemetry-proto==1.40.0
+opentelemetry-proto==1.45.1
     # via
     #   -c requirements.txt
     #   opentelemetry-exporter-otlp-proto-common
     #   opentelemetry-exporter-otlp-proto-grpc
-opentelemetry-sdk==1.40.0
+opentelemetry-sdk==1.45.1
     # via
     #   -c requirements.txt
     #   -r requirements.core.in
     #   chromadb
+    #   opentelemetry-exporter-otlp-common
     #   opentelemetry-exporter-otlp-proto-grpc
-opentelemetry-semantic-conventions==0.61b0
+opentelemetry-semantic-conventions==0.66b1
     # via
     #   -c requirements.txt
     #   opentelemetry-instrumentation
     #   opentelemetry-instrumentation-asgi
     #   opentelemetry-instrumentation-fastapi
     #   opentelemetry-instrumentation-httpx
+    #   opentelemetry-instrumentation-logging
     #   opentelemetry-instrumentation-redis
     #   opentelemetry-instrumentation-sqlalchemy
     #   opentelemetry-sdk
-opentelemetry-util-http==0.61b0
+opentelemetry-util-http==0.66b1
     # via
     #   -c requirements.txt
     #   opentelemetry-instrumentation-asgi
@@ -450,7 +452,7 @@ psycopg2-binary==2.9.10
     # via
     #   -c requirements.txt
     #   -r requirements.core.in
-pyasn1==0.6.4
+pyasn1==0.6.5
     # via
     #   -c requirements.txt
     #   pyasn1-modules
@@ -730,10 +732,6 @@ xxhash==3.6.0
     # via
     #   -c requirements.txt
     #   langsmith
-zipp==3.23.0
-    # via
-    #   -c requirements.txt
-    #   importlib-metadata
 zstandard==0.25.0
     # via
     #   -c requirements.txt
