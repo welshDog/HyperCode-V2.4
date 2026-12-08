@@ -1,7 +1,4 @@
-import jwt
-
 from app.core import security
-from app.core.config import settings
 from app.models import models
 from app.models.mission import MissionProposal
 
@@ -19,7 +16,7 @@ def _make_user(db):
 
 
 def _auth_headers(user):
-    token = jwt.encode({"sub": str(user.id)}, settings.JWT_SECRET, algorithm=security.ALGORITHM)
+    token = security.create_access_token(user.id)
     return {"Authorization": f"Bearer {token}"}
 
 
