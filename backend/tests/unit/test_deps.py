@@ -1,7 +1,7 @@
 import pytest
 from unittest.mock import MagicMock
 from fastapi import HTTPException
-from jose import jwt
+import jwt
 
 from app.core.config import settings
 from app.core import security

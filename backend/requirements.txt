@@ -67,7 +67,6 @@ docker==7.1.0
 docstring_parser==0.17.0
 dparse==0.6.4
 durationpy==0.10
-ecdsa==0.19.2
 email-validator==2.3.0
 fabric==3.2.2
 factory_boy==3.3.3
@@ -216,7 +215,6 @@ pyreadline3==3.5.4
 python-dateutil==2.9.0.post0
 python-dotenv==1.2.2
 python-engineio==4.13.2
-python-jose==3.5.0
 python-Levenshtein==0.27.3
 python-memcached==1.62
 python-multipart==0.0.31
@@ -272,7 +270,6 @@ tornado==6.6
 tqdm==4.67.1
 typer==0.16.0
 types-pyasn1==0.6.0.20260724
-types-python-jose==3.5.0.20250531
 types-requests==2.32.4.20260107
 typing==3.7.4.3
 typing-inspect==0.9.0

@@ -28,8 +28,7 @@ dependencies = [
     # ───── Security & Compliance ─────
     "GitPython==3.1.60",
     "cryptography==50.0.2",
-    "PyJWT==2.14.0",
-    "python-jose==3.5.0",
+    "PyJWT==2.15.0",
     "passlib==1.7.4",
     "argon2-cffi==25.1.0",
     "PyNaCl==1.6.2",
