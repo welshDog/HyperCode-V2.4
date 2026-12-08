@@ -138,10 +138,6 @@ durationpy==0.10
     # via
     #   -c requirements.txt
     #   kubernetes
-ecdsa==0.19.2
-    # via
-    #   -c requirements.txt
-    #   python-jose
 email-validator==2.3.0
     # via
     #   -c requirements.txt
@@ -458,7 +454,6 @@ pyasn1==0.6.4
     # via
     #   -c requirements.txt
     #   pyasn1-modules
-    #   python-jose
     #   rsa
 pyasn1-modules==0.4.2
     # via
@@ -494,6 +489,7 @@ pygments==2.20.0
 pyjwt==2.15.0
     # via
     #   -c requirements.txt
+    #   -r requirements.core.in
     #   redis
 pypika==0.48.9
     # via
@@ -515,10 +511,6 @@ python-dotenv==1.2.2
     #   -c requirements.txt
     #   pydantic-settings
     #   uvicorn
-python-jose==3.5.0
-    # via
-    #   -c requirements.txt
-    #   -r requirements.core.in
 python-json-logger==4.2.0
     # via -r requirements.core.in
 python-multipart==0.0.31
@@ -574,7 +566,6 @@ rsa==4.9.1
     # via
     #   -c requirements.txt
     #   google-auth
-    #   python-jose
 ruamel-yaml==0.18.14
     # via
     #   -c requirements.txt
@@ -594,7 +585,6 @@ shellingham==1.5.4
 six==1.17.0
     # via
     #   -c requirements.txt
-    #   ecdsa
     #   kubernetes
     #   posthog
     #   python-dateutil

@@ -1,6 +1,6 @@
 from datetime import datetime, timedelta, timezone
 from typing import Optional, Union, Any
-from jose import jwt
+import jwt
 import bcrypt
 from app.core.config import settings
 

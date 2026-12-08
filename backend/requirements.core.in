@@ -42,7 +42,7 @@ celery
 kombu
 
 # Auth / crypto
-python-jose
+PyJWT
 cryptography
 bcrypt
 

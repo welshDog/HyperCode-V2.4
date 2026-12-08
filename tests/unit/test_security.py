@@ -1,13 +1,14 @@
 """Unit tests for JWT creation and the decode rules the API applies.
 
 The backend has no ``verify_token`` helper: ``app.api.deps`` decodes tokens
-inline with jose. ``_decode`` below applies the same parameters, so these tests
+inline with PyJWT. ``_decode`` below applies the same parameters, so these tests
 cover the same acceptance rules (secret, algorithm, expiry, issuer, audience).
 """
 from datetime import timedelta
 
 import pytest
-from jose import JWTError, jwt
+import jwt
+from jwt import PyJWTError
 
 
 def _security():
@@ -42,12 +43,12 @@ def test_expired_token_raises():
     token = _security().create_access_token(
         "user123", expires_delta=timedelta(seconds=-1)
     )
-    with pytest.raises(JWTError):
+    with pytest.raises(PyJWTError):
         _decode(token)
 
 
 def test_malformed_token_raises():
-    with pytest.raises(JWTError):
+    with pytest.raises(PyJWTError):
         _decode("totally.fake.token")
 
 
@@ -58,13 +59,13 @@ def test_tampered_token_raises():
     # changing it can decode to identical bytes and leave the token valid.
     header, payload, sig = token.split(".")
     tampered = ".".join([header, payload, ("A" if sig[0] != "A" else "B") + sig[1:]])
-    with pytest.raises(JWTError):
+    with pytest.raises(PyJWTError):
         _decode(tampered)
 
 
 def test_wrong_secret_raises():
     token = _security().create_access_token("user123")
-    with pytest.raises(JWTError):
+    with pytest.raises(PyJWTError):
         jwt.decode(
             token,
             "not-the-signing-secret",

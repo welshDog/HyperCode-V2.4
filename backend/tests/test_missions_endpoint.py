@@ -19,15 +19,15 @@ def _make_user(db):
 
 
 def _auth_headers(user):
-    from jose import jwt
+    import jwt
 
     # NOTE: settings.JWT_AUDIENCE / settings.JWT_ISSUER default to None in
     # this repo (no .env in tests). app.api.deps.get_current_user calls
     # jwt.decode(..., audience=settings.JWT_AUDIENCE, issuer=settings.JWT_ISSUER).
-    # python-jose treats an "aud"/"iss" claim present-but-None in the token
-    # as a validation failure (JWTClaimsError: "Invalid claim format in
-    # token") rather than skipping validation -- so those claims must be
-    # OMITTED entirely, not set to None. This matches the existing
+    # PyJWT rejects a token whose "aud"/"iss" claim does not match the
+    # expected value (an "aud" present while no audience is expected is an
+    # InvalidAudienceError) -- so those claims must be OMITTED entirely,
+    # not set to None. This matches the existing
     # `_make_token` helper in backend/tests/unit/test_deps.py, which mints
     # tokens with only a "sub" claim for the same dependency.
     token = jwt.encode({"sub": str(user.id)}, settings.JWT_SECRET, algorithm=security.ALGORITHM)

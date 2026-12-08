@@ -1,6 +1,7 @@
 from fastapi import Depends, HTTPException, status
 from fastapi.security import OAuth2PasswordBearer
-from jose import jwt, JWTError
+import jwt
+from jwt import PyJWTError
 from pydantic import ValidationError
 from sqlalchemy.orm import Session
 
@@ -31,7 +32,7 @@ def get_current_user(
             issuer=settings.JWT_ISSUER,
         )
         token_data = schemas.TokenPayload(**payload)
-    except (JWTError, ValidationError):
+    except (PyJWTError, ValidationError):
         raise HTTPException(
             status_code=status.HTTP_403_FORBIDDEN,
             detail="Could not validate credentials",
@@ -67,7 +68,7 @@ def get_optional_current_user(
             issuer=settings.JWT_ISSUER,
         )
         token_data = schemas.TokenPayload(**payload)
-    except (JWTError, ValidationError):
+    except (PyJWTError, ValidationError):
         return None
     if not token_data.sub:
         return None
