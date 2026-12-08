@@ -31,6 +31,10 @@ updates:
       # Ignore major version bumps on openai — test manually
       - dependency-name: "openai"
         update-types: ["version-update:semver-major"]
+      # typer >=0.26 breaks the huggingface-hub `hf` CLI (click.exceptions.Exit); 0.25.1 is the last good one.
+      # Lift once huggingface-hub supports it (see #788).
+      - dependency-name: "typer"
+        versions: [">=0.26"]
 
   - package-ecosystem: "pip"
     directory: "/backend"
@@ -41,6 +45,10 @@ updates:
       # The OpenTelemetry family moves in lockstep (sdk requires api==same version); a lone or partial bump
       # cannot resolve. Bump it by hand as one PR (see reports/dependency-bumps/2026-10-31/).
       - dependency-name: "opentelemetry*"
+      # typer >=0.26 breaks the huggingface-hub `hf` CLI (click.exceptions.Exit); 0.25.1 is the last good one.
+      # Lift once huggingface-hub supports it (see #788).
+      - dependency-name: "typer"
+        versions: [">=0.26"]
       # Minor bumps of a 300-pin freeze arrived as 200+ updates in one PR nobody could review (#711, #712).
       # Patch-only here; do minor upgrades by hand in small, tested batches.
       - dependency-name: "*"
