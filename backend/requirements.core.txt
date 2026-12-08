@@ -12,6 +12,7 @@ annotated-doc==0.0.4
     # via
     #   -c requirements.txt
     #   fastapi
+    #   typer
 annotated-types==0.7.0
     # via
     #   -c requirements.txt
@@ -635,7 +636,7 @@ truststore==0.10.4
     #   -c requirements.txt
     #   httpcore2
     #   httpx2
-typer==0.16.0
+typer==0.24.2
     # via
     #   -c requirements.txt
     #   chromadb
@@ -663,7 +664,6 @@ typing-extensions==4.14.1
     #   sqlalchemy
     #   starlette
     #   stripe
-    #   typer
     #   typing-inspection
 typing-inspection==0.4.2
     # via

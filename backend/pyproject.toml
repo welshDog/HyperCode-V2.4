@@ -120,7 +120,7 @@ dependencies = [
 
     # ───── Utilities & Helpers ─────
     "click==8.2.1",
-    "typer==0.16.0",
+    "typer==0.24.2",
     "python-dotenv==1.2.2",
     "pydantic-extra-types==2.14.0",
     "APScheduler==3.11.2",
