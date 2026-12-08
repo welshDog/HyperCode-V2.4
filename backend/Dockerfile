@@ -108,6 +108,7 @@ ARG INSTALL_AI_DEPS=false
 
 # OS package hardening — upgrade all + explicitly install patched security libs
 # zlib1g: pulls in the fixed 1.3.1-1+deb13u1 (CVE-2026-76844, CVE-2026-85091) until the base image catches up.
+# libzstd1: pulls in the fixed 1.5.7+dfsg-1+deb13u1 (CVE-2026-124851) until the base image catches up.
 RUN apt-get update --allow-releaseinfo-change && \
     apt-get install -y --no-install-recommends \
         libpq5 \
@@ -115,7 +116,8 @@ RUN apt-get update --allow-releaseinfo-change && \
         ca-certificates \
         libexpat1 \
         openssl \
-        zlib1g && \
+        zlib1g \
+        libzstd1 && \
     apt-get clean && \
     rm -rf /var/lib/apt/lists/* /tmp/* /var/tmp/*
 
