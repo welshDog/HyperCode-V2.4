@@ -54,6 +54,10 @@ class Settings(BaseSettings):
     JWT_SECRET: str = "dev-secret-key"
     HYPERCODE_JWT_SECRET: Optional[str] = None
     ACCESS_TOKEN_EXPIRE_MINUTES: int = 60 * 24 * 8  # 8 days
+    # Turning JWT_ISSUER / JWT_AUDIENCE on later: tokens minted while they were unset
+    # carry no iss/aud claim, and PyJWT rejects a token missing an expected claim
+    # (403, or None for optional auth). Re-issue tokens (e.g. rotate JWT_SECRET) when
+    # enabling, or accept that older sessions fail until ACCESS_TOKEN_EXPIRE_MINUTES passes.
     JWT_ISSUER: Optional[str] = None
     JWT_AUDIENCE: Optional[str] = None
     ALLOW_PUBLIC_SIGNUP: bool = True

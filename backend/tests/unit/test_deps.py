@@ -1,14 +1,12 @@
 import pytest
 from unittest.mock import MagicMock
 from fastapi import HTTPException
-import jwt
 
-from app.core.config import settings
 from app.core import security
 
 
 def _make_token(sub="1"):
-    return jwt.encode({"sub": sub}, settings.JWT_SECRET, algorithm=security.ALGORITHM)
+    return security.create_access_token(sub)
 
 
 def _mock_db_with_user(active=True, superuser=False):
