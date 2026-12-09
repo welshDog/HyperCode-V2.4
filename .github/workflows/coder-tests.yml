@@ -1,0 +1,39 @@
+name: Coder Tests
+
+# Runs agents/coder's pytest suite with the same requirements the image installs. The repo-level pytest
+# config (testpaths) only covers backend/ and k8s/, so without this these tests never ran in CI and went
+# stale for months (5 tests answering 503 after the auth middleware landed; fixed in #844).
+on:
+  pull_request:
+    paths:
+      - 'agents/coder/**'
+      - 'agents/Dockerfile.base'
+      - '.github/workflows/coder-tests.yml'
+  push:
+    branches: [main]
+    paths:
+      - 'agents/coder/**'
+      - 'agents/Dockerfile.base'
+      - '.github/workflows/coder-tests.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  coder:
+    name: coder (pytest, Python 3.12)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'   # matches agents/Dockerfile.base (python:3.12-slim)
+          cache: pip
+          cache-dependency-path: agents/coder/requirements.txt
+      - name: Install the agent's requirements
+        run: pip install -r agents/coder/requirements.txt pytest pytest-asyncio
+      - name: Run the tests
+        # From the repository root: the tests import `agents.coder.main`, and the root pyproject sets asyncio_mode=auto.
+        run: python -m pytest agents/coder -q -p no:cacheprovider
