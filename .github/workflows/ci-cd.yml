@@ -23,6 +23,10 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
+      # requirements.core.txt (slim image) must pin the same versions as requirements.txt.
+      # Dependabot only bumps requirements.txt; on failure run the --fix command it prints.
+      - name: Check backend dependency authority (core pins match)
+        run: python .github/scripts/check_dependency_authority.py
       - name: Install dependencies
         run: |
           python -m pip install --upgrade pip
@@ -31,6 +35,8 @@ jobs:
           pip install -r backend/requirements.txt -r backend/requirements-test.txt
       - name: Run focused tests
         run: pytest -q --disable-warnings --maxfail=1
+      - name: Test dependency authority gate
+        run: python -m pytest -q .github/scripts/tests/test_check_dependency_authority.py
 
   build:
     name: Build Docker Images
