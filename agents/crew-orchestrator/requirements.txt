@@ -18,7 +18,7 @@ crewai[anthropic,litellm]>=1.14.4,<1.15.24
 # Explicit, first-class LLM deps. REQUIRED, not redundant: this image's Dockerfile
 # builds wheels with `pip wheel --no-deps`, which ignores crewai's [anthropic,litellm]
 # extras — so anthropic (extra-only) must be listed directly or it never installs.
-litellm>=1.60.0
+litellm>=1.112.2
 anthropic>=0.40.0
 arq>=0.25.0
 prometheus-client>=0.25.0
