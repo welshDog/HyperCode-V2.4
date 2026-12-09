@@ -235,6 +235,10 @@ updates:
   - package-ecosystem: "pip"
     directory: "/agents/crew-orchestrator"
     ignore:
+      # crewai (capped <1.15.24 for chromadb) needs pydantic<2.13, so any pydantic
+      # bump past 2.12 is unresolvable (PR #800 failed, 2026-12-09). Lift with crewai.
+      - dependency-name: "pydantic"
+        versions: [">=2.13"]
       # Majors need a planned migration; bulk-closed 2026-10-18 (docs/NEXT_TASKS.md).
       - dependency-name: "*"
         update-types: ["version-update:semver-major"]
