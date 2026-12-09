@@ -5,7 +5,7 @@ redis>=4.2.0,<6.0.0
 # httpx 0.29.0 (2026-11-26) cannot be installed with the chromadb/crewai pins below. The
 # Dockerfile builds wheels with `pip wheel --no-deps`, so the cap has to be stated here.
 httpx>=0.28.1,<0.29
-python-dotenv>=1.2.2,<2.0.0
+python-dotenv>=1.2.4,<2.0.0
 chromadb>=0.4.22,<1.2.0
 structlog>=24.1.0
 python-json-logger>=2.0.7
