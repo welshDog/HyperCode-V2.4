@@ -74,7 +74,7 @@ celery==5.6.2
     # via
     #   -c requirements.txt
     #   -r requirements.core.in
-certifi==2026.10.18
+certifi==2025.1.31
     # via
     #   -c requirements.txt
     #   httpcore
