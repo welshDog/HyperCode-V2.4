@@ -501,6 +501,11 @@ updates:
   - package-ecosystem: "pip"
     directory: "/agents/base-agent"
     ignore:
+      # chromadb: every version incl. 1.5.x is hit by the open advisories (CVE-2026-45829/30/31/33,
+      # no fix yet), and the <1.2 cap is shared with 6 other agents + crewai. Raise them all
+      # together once chromadb ships a fix (#662 closed 2026-12-09).
+      - dependency-name: "chromadb"
+        versions: [">=1.2"]
       # Majors need a planned migration; bulk-closed 2026-10-18 (docs/NEXT_TASKS.md).
       - dependency-name: "*"
         update-types: ["version-update:semver-major"]
