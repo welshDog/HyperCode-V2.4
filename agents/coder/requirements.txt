@@ -14,4 +14,4 @@ openai
 
 # floors for CVE fixes in transitive deps
 urllib3>=2.8.0
-msgpack>=1.2.1
+msgpack>=1.2.4
