@@ -4,5 +4,5 @@ uvicorn[standard]>=0.55.0
 prometheus-client>=0.20.0
 pydantic>=2.14.4
 httpx>=0.29.0
-wheel>=0.47.0
+wheel>=0.48.0
 jaraco.context==6.1.2

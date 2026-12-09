@@ -239,6 +239,13 @@ updates:
       # bump past 2.12 is unresolvable (PR #800 failed, 2026-12-09). Lift with crewai.
       - dependency-name: "pydantic"
         versions: [">=2.13"]
+      # Also blocked by crewai / arq (2026-12-09: #342, #639, #724 closed as unresolvable):
+      # crewai <1.15.24 needs chromadb <1.2 and pins its own anthropic; arq 0.28 needs redis <6.
+      - dependency-name: "chromadb"
+        versions: [">=1.2"]
+      - dependency-name: "anthropic"
+      - dependency-name: "redis"
+        versions: [">=6"]
       # Majors need a planned migration; bulk-closed 2026-10-18 (docs/NEXT_TASKS.md).
       - dependency-name: "*"
         update-types: ["version-update:semver-major"]
