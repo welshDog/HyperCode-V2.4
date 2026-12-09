@@ -14,10 +14,52 @@ def agent():
     config = AgentConfig(name="test-coder", port=8002)
     return CoderAgent(config)
 
+TEST_AGENT_KEY = "test-agent-key"
+
+
 @pytest.fixture
-def client(agent):
+def agent_key_env(monkeypatch):
+    # main.py's auth middleware reads HYPERCODE_API_KEY (or AGENT_API_KEY, or a *_FILE secret) on
+    # every request, and answers 503 when none is set. Pin one known key and clear the rest so a
+    # developer's shell or .env can't change the outcome.
+    for name in ("HYPERCODE_API_KEY_FILE", "AGENT_API_KEY", "AGENT_API_KEY_FILE"):
+        monkeypatch.delenv(name, raising=False)
+    monkeypatch.setenv("HYPERCODE_API_KEY", TEST_AGENT_KEY)
+
+
+@pytest.fixture
+def client(agent, agent_key_env):
+    with TestClient(agent.app, headers={"x-agent-key": TEST_AGENT_KEY}) as c:
+        yield c
+
+
+@pytest.fixture
+def bare_client(agent):
+    # no default key header, for the auth tests
     with TestClient(agent.app) as c:
         yield c
+
+
+def test_execute_rejects_missing_key(bare_client, agent_key_env):
+    response = bare_client.post("/execute", json={"id": "t-auth", "task": "x"})
+    assert response.status_code == 401
+
+
+def test_execute_rejects_wrong_key(bare_client, agent_key_env):
+    response = bare_client.post("/execute", json={"id": "t-auth", "task": "x"}, headers={"x-agent-key": "wrong"})
+    assert response.status_code == 401
+
+
+def test_execute_503_when_no_key_configured(bare_client, monkeypatch):
+    for name in ("HYPERCODE_API_KEY", "HYPERCODE_API_KEY_FILE", "AGENT_API_KEY", "AGENT_API_KEY_FILE"):
+        monkeypatch.delenv(name, raising=False)
+    response = bare_client.post("/execute", json={"id": "t-auth", "task": "x"}, headers={"x-agent-key": "anything"})
+    assert response.status_code == 503
+
+
+def test_health_needs_no_key(bare_client, monkeypatch):
+    monkeypatch.delenv("HYPERCODE_API_KEY", raising=False)
+    assert bare_client.get("/health").status_code == 200
 
 @pytest.mark.asyncio
 async def test_agent_health(client):
