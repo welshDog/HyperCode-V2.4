@@ -2,7 +2,7 @@
 
 # Core
 aiohttp>=3.9.0,<4.0.0
-tenacity>=8.2.0,<9.0.0
+tenacity>=8.5.0,<9.0.0
 
 # Typing & serialization (Pydantic for structured models if needed)
 pydantic>=2.14.4,<3.0.0
