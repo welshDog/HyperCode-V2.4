@@ -6,7 +6,7 @@ redis>=4.2.0,<6.0.0
 # Dockerfile builds wheels with `pip wheel --no-deps`, so the cap has to be stated here.
 httpx>=0.28.1,<0.29
 python-dotenv>=1.2.2,<2.0.0
-chromadb>=0.4.22,<1.2.0
+chromadb>=1.1.1,<1.2.0
 structlog>=24.1.0
 python-json-logger>=2.0.7
 # crewai 1.15.24+ requires chromadb>=1.5.9,<1.6, which clashes with the chromadb<1.2.0 cap above
