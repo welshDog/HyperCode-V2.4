@@ -1,6 +1,6 @@
 # Backup watchdog: checks that the three backup jobs really ran and their output is fresh, and alerts if not.
-#   - each Task Scheduler job's last result (0 = ok; offsite 2 = Google Drive not mounted)
-#   - freshness: newest Postgres dump, stores set, C: mirror dump, Google Drive archive
+#   - each Task Scheduler job's last result (0 = ok; offsite 2 = Google Drive not mounted, 4 = Pi copy failed, 6 = both)
+#   - freshness: newest Postgres dump, stores set, C: mirror dump, Google Drive archive, Brain Box Pi archive (asked live over ssh)
 #   - disk space (H:, C:), 7z present, passphrase file present
 #   - Redis: memory % of cap (>= -RedisWarnPct, default 70), eviction policy must be volatile-lru, no evicted keys
 #   - Core auth: any 401/403 from a container to hypercode-core since the previous run (stale/wrong API keys)
@@ -18,6 +18,7 @@ param([switch]$DryRun, [switch]$Test, [double]$MaxAgeHours = 26, [double]$RedisW
       [string]$XpLedgerFile = '')
 
 . (Join-Path $PSScriptRoot 'lib\xp_reconcile.ps1')
+. (Join-Path $PSScriptRoot 'lib\pi_copy.ps1')
 $ErrorActionPreference = 'Stop'
 $Repo     = Split-Path -Parent $PSScriptRoot
 $Backups  = Join-Path $Repo 'backups'
@@ -72,7 +73,11 @@ foreach ($t in @(@{n='HyperCode Postgres Backup';ok=@(0)}, @{n='HyperCode Stores
     $i = Get-ScheduledTaskInfo -TaskName $t.n -TaskPath '\HyperCode\'
     $r = [uint32]$i.LastTaskResult
     if ($r -in 0, 0x41301, 0x41303) { continue }                      # ok / running / never run yet
-    if ($t.n -like '*Offsite*' -and $r -eq 2) { $problems.Add('Off-site copy is queued: Google Drive for Desktop is not mounted/signed in'); continue }
+    if ($t.n -like '*Offsite*' -and $r -in 2, 4, 6) {
+        if ($r -band 2) { $problems.Add('Off-site copy is queued: Google Drive for Desktop is not mounted/signed in') }
+        if ($r -band 4) { $problems.Add('Last copy to the Brain Box Pi failed (see backups\offsite.log)') }
+        continue
+    }
     $problems.Add("'$($t.n)' last run failed (result 0x$('{0:X}' -f $r) at $($i.LastRunTime))")
 }
 
@@ -89,6 +94,13 @@ $driveRoots = @((Get-PSDrive -PSProvider FileSystem).Name | ForEach-Object { "${
 $drive = $driveRoots | ForEach-Object { Join-Path $_ 'HyperCode-Backups' } | Where-Object { Test-Path $_ } | Select-Object -First 1
 if ($drive) { CheckFresh 'Google Drive archive' (Get-ChildItem $drive -Filter 'hypercode_*.7z' -ErrorAction SilentlyContinue | Sort-Object Name -Descending | Select-Object -First 1) }
 else { $problems.Add('Google Drive folder not found (Drive for Desktop not running/signed in?)') }
+
+# Asks the Pi itself rather than trusting our own log: a logged delivery once hid weeks of missing Google Drive uploads.
+try {
+    $onPi = Get-PiArchives
+    if (-not $onPi.Host) { $problems.Add('Brain Box Pi is not reachable, so its backup copy could not be checked') }
+    else { $p = Get-PiCopyProblem -Names $onPi.Names -MaxAgeHours $MaxAgeHours; if ($p) { $problems.Add($p) } }
+} catch { $problems.Add("Could not check the Brain Box Pi copy: $($_.Exception.Message)") }
 
 foreach ($d in @(@{l='H';min=20}, @{l='C';min=10})) {
     # A disconnected drive must become an alert, not a crash that swallows every other alert.

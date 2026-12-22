@@ -1,9 +1,11 @@
 # Off-machine copy of the newest backups.
-#   A) plain copy to a SECOND DISK (default C:\HyperCodeBackups), additive (never purges on source loss),
-#      pruned to the newest $KeepLocal sets.
+#   A) plain copy to a second folder (default C:\HyperCodeBackups), additive (never purges on source loss),
+#      pruned to the newest $KeepLocal sets. On this PC C: and H: are the SAME SSD, so A does not survive a disk failure.
 #   B) AES-256 encrypted 7z (headers encrypted too) of the newest Postgres dump + stores set, placed in the
 #      Google Drive folder so Drive for Desktop syncs ciphertext only. If Drive isn't available yet the
-#      archive waits in <LocalCopyDir>\offsite-pending and is moved over on the next run (exit code 2 = "waiting").
+#      archive waits in <LocalCopyDir>\offsite-pending and is moved over on the next run.
+#   C) the same encrypted archive to the Brain Box Pi over ssh (~/hypercode-backups, newest $KeepPi), checksum-verified there.
+# Exit codes: 0 ok, 1 failed, 2 Google Drive waiting, 4 Pi copy failed, 6 both 2 and 4.
 # Usage: ./scripts/offsite_copy.ps1 [-DriveDir "G:\My Drive\HyperCode-Backups"] [-LocalCopyDir C:\HyperCodeBackups]
 # Passphrase: secrets\offsite_backup_passphrase.txt (generated once, never printed). KEEP A COPY IN YOUR PASSWORD
 # MANAGER - without it the encrypted archives cannot be opened, e.g. after losing this PC.
@@ -12,8 +14,11 @@ param(
     [string]$DriveDir,
     [string]$LocalCopyDir = 'C:\HyperCodeBackups',
     [int]$KeepLocal = 14,
-    [int]$KeepDrive = 7
+    [int]$KeepDrive = 7,
+    [int]$KeepPi = 7,
+    [string]$PiDir = 'hypercode-backups'
 )
+. (Join-Path $PSScriptRoot 'lib\pi_copy.ps1')
 $ErrorActionPreference = 'Stop'
 $Repo    = Split-Path -Parent $PSScriptRoot
 $Backups = Join-Path $Repo 'backups'
@@ -45,7 +50,8 @@ Get-ChildItem (Join-Path $LocalCopyDir 'stores') -Directory | Sort-Object Name -
 $a = (Get-FileHash $pgDump.FullName -Algorithm SHA256).Hash
 $b = (Get-FileHash (Join-Path $LocalCopyDir "postgres\$($pgDump.Name)") -Algorithm SHA256).Hash
 if ($a -ne $b) { Say 'FAIL: second-disk copy checksum mismatch' Red; exit 1 }
-Say "A) second disk OK: $LocalCopyDir (checksum verified)" Green
+Say "A) second folder OK: $LocalCopyDir (checksum verified)" Green
+if (Test-SamePhysicalDisk $Backups $LocalCopyDir) { Say '   note: same physical disk as the source, so this copy does not survive a disk failure' Yellow }
 
 # ---- B) encrypted archive ----
 $7z = (Get-Command 7z -ErrorAction SilentlyContinue).Source
@@ -86,6 +92,12 @@ if (Test-Path $arc) {
     Say ("B) encrypted OK: {0}  {1:N1} MB (verifies with passphrase; unreadable without)" -f $name, ((Get-Item $arc).Length/1MB)) Green
 }
 
+# ---- C) Brain Box Pi ---- (before Drive, which MOVES the archive out of the pending folder)
+try { $pi = Copy-ArchiveToPi -Archive $arc -Keep $KeepPi -Dir $PiDir }
+catch { $pi = [pscustomobject]@{ Ok = $false; Host = $null; Detail = $_.Exception.Message } }
+if ($pi.Ok) { Say "C) Pi copy OK: $($pi.Detail)" Green }
+else { Say "C) Pi copy FAILED: $($pi.Detail)" Red; $code = $code -bor 4 }
+
 # ---- deliver to Drive ----
 if ($DriveDir -and (Test-Path (Split-Path $DriveDir))) {
     New-Item -ItemType Directory -Force -Path $DriveDir | Out-Null
@@ -95,6 +107,6 @@ if ($DriveDir -and (Test-Path (Split-Path $DriveDir))) {
 } else {
     Say "WAITING: Google Drive folder not found. Encrypted archive(s) are queued in $pending." Yellow
     Say '         Start Google Drive for Desktop and sign in; the next run moves them across.' Yellow
-    $code = 2
+    $code = $code -bor 2
 }
 exit $code

@@ -183,7 +183,7 @@ unbacked volumes were tar-exported to `backups\volumes\` instead (38 MB, ~10 s).
 | Docker Desktop won't come up | Wait 5 min, then `docker desktop start`; read `%LOCALAPPDATA%\Docker\log\host\*.log`; reboot Windows. **Never** Clean/Purge/Reset. |
 | `wsl -e true` still fails after the restart | Reboot Windows (Fast Startup can keep a broken WSL service alive: use *Restart*, not Shut down), then redo 6. |
 | A tier will not become healthy | `docker logs <name>`; don't restart-loop it. `agent-registry`/`healer` are not up yet, so nothing is auto-restarting under you. |
-| Postgres damaged | Restore the newest `backups\postgres\backup_*.dump` (or `C:\HyperCodeBackups\postgres`, or the encrypted archive in `G:\My Drive\HyperCode-Backups`, passphrase in `secrets\offsite_backup_passphrase.txt`). `scripts/restore_drill_postgres.ps1` shows the exact `pg_restore` flow. |
+| Postgres damaged | Restore the newest `backups\postgres\backup_*.dump` (or `C:\HyperCodeBackups\postgres`, or the encrypted archive on the Brain Box Pi (`scp lyndz@brainbox.local:hypercode-backups/<newest>.7z .`) or in `G:\My Drive\HyperCode-Backups`, passphrase in `secrets\offsite_backup_passphrase.txt` and your password manager). `scripts/restore_drill_postgres.ps1` shows the exact `pg_restore` flow. |
 | Redis / MinIO / Chroma damaged | Restore from `backups\stores\<newest>\` (`scripts/restore_drill_stores.ps1` shows how). |
 | Everything is wrong | Stop Docker, `wsl --shutdown`, replace `docker_data.vhdx` with the copy from 5.1, start Docker. |
 | Something else started on its own | `docker stop <name>`; check `docker update --restart=no <name>` if it must not return. |

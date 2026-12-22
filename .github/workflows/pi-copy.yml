@@ -1,0 +1,32 @@
+name: Pi backup copy check
+
+# scripts/lib/pi_copy.ps1 keeps the encrypted backup on the Brain Box Pi. Tested with fake ssh/scp - no Pi needed.
+
+on:
+  push:
+    branches: [main]
+    paths: &paths
+      - 'scripts/lib/pi_copy.ps1'
+      - 'scripts/offsite_copy.ps1'
+      - 'scripts/backup_watchdog.ps1'
+      - '.github/scripts/tests/test_pi_copy.py'
+      - '.github/workflows/pi-copy.yml'
+  pull_request:
+    paths: *paths
+
+permissions:
+  contents: read
+
+jobs:
+  pi-copy:
+    name: Pi copy logic
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: pip install pytest
+      - run: pwsh --version
+      - run: python -m pytest .github/scripts/tests/test_pi_copy.py -q
