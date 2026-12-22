@@ -1,13 +1,14 @@
-# Docker's published docker-compose-plugin 5.6.0 (latest) is built with Go 1.26.8 and
-# golang.org/x/net v0.58.0, which carry HIGH CVEs (fixed in Go 1.26.9 / x/net 0.60.0). Go 1.26.9 itself has a HIGH
-# crypto/x509 CVE-2026-111943 (fixed in 1.26.10), and the compiled binary embeds the toolchain's stdlib, so Trivy flags it.
-# Build the same Compose release ourselves on a patched toolchain until upstream ships one.
-FROM golang:1.26.10-bookworm AS compose
+# Compose is built here, not installed: Docker's published 5.6.0 plugin carries HIGH CVEs in the Go standard library
+# and in the modules bumped below. The binary embeds the toolchain's stdlib, so Trivy flags an old Go image too:
+# Go 1.26.12 fixes CVE-2026-97044/97048/97049/97053 (and 1.26.10 had fixed CVE-2026-111943).
+# Compose stays on 5.6.0 on purpose: 5.7.0 reworked `up -d`, the command spawner.py runs. Test a spawn before moving on.
+FROM golang:1.26.12-bookworm AS compose
 ARG COMPOSE_VERSION=v5.6.0
 RUN git clone --depth 1 --branch "${COMPOSE_VERSION}" https://github.com/docker/compose.git /src
 WORKDIR /src
-# x/net 0.62.0 (CVE-2026-78661) and containerd v2.4.2 (CVE-2026-95839): compose v5.6.0 pins older, flagged versions.
-RUN go get golang.org/x/net@v0.62.0 github.com/containerd/containerd/v2@v2.4.2 && \
+# x/net 0.64.0 (CVE-2026-97044), klauspost/compress 1.20.2 (CVE-2026-116591) and containerd v2.4.2 (CVE-2026-95839):
+# compose v5.6.0 pins older, flagged versions.
+RUN go get golang.org/x/net@v0.64.0 github.com/klauspost/compress@v1.20.2 github.com/containerd/containerd/v2@v2.4.2 && \
     CGO_ENABLED=0 go build -trimpath \
         -ldflags "-w -X github.com/docker/compose/v5/internal.Version=${COMPOSE_VERSION}" \
         -o /out/docker-compose ./cmd
