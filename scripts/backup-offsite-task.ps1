@@ -1,6 +1,6 @@
 <#
 .SYNOPSIS
-  Install / remove / inspect the Windows Task Scheduler job that runs the daily off-machine copy (second-disk mirror + AES-256 archive to the Google Drive folder).
+  Install / remove / inspect the Windows Task Scheduler job that runs the daily off-machine copy (second-folder mirror + AES-256 archive to the Brain Box Pi and the Google Drive folder).
 
 .DESCRIPTION
   Runs scripts\offsite_copy.ps1 once a day (default 12:15, 30 min after the Postgres backup, after the stores backup):
@@ -8,6 +8,7 @@
     - StartWhenAvailable: if the PC was off at the trigger time it runs at the next opportunity
     - never two copies (MultipleInstances = IgnoreNew); 30 min time limit; allowed on battery
   Exit code 2 = encrypted copy is queued because Google Drive for Desktop is not signed in yet (task shows non-zero until it is).
+  Exit code 4 = the copy to the Brain Box Pi failed; 6 = both. The Pi copy needs ssh key login as lyndz@brainbox.local.
   Output is appended to backups\offsite.log; the task's "last result" mirrors the backup script's exit code.
   Passphrase: secrets\offsite_backup_passphrase.txt - keep a copy in your password manager.
 
