@@ -2,6 +2,10 @@
 
 This file tracks documentation synchronization changes (what changed and why). It is separate from the product changelog.
 
+### 2026-12-22
+
+- `docs/WSL_RESTART_RUNBOOK.md` (Postgres damaged row): added the encrypted archive on the Brain Box Pi as a restore source, because the daily off-site job now copies it there (#890).
+
 ### 2026-12-05
 
 - `docs/testing-matrix.md` (Load & Performance Tests): removed the Prometheus regression-gate row and `prom-regression.py` from Config, because those files were deleted in #776 (only the retired `health.yml` used them). Corrected Frequency: `performance.yml` runs on `workflow_dispatch` only, not on push to `main`. This entry was missed in #776.
