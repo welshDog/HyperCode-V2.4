@@ -271,7 +271,7 @@ tomlkit==0.13.3
 tornado==6.6.2
 tqdm==4.67.1
 typer==0.24.2
-types-pyasn1==0.6.0.20260724
+types-pyasn1==0.6.0.20261220
 types-requests==2.32.4.20260324
 typing==3.7.4.3
 typing-inspect==0.9.0
