@@ -42,8 +42,8 @@
 #
 # PORT MAP (host → container:8080) — this file's 11 agents only
 # ─────────────────────────────────
-# :8007  security-engineer
-# :8010  system-architect        ← moved off :8008 2026-08-20 (was colliding with live healer-agent)
+# :8007  security-engineer        ← now in docker-compose.agents.yml
+# :8010  system-architect        ← now in docker-compose.agents.yml (8010 → container 8008; host :8008 is healer-agent)
 # :8013  hyper-split-agent       ← moved off :8096 2026-08-20 (was colliding with live safety-shepherd)
 # :8014  throttle-agent
 # :8015  super-hyper-broski-agent
@@ -180,54 +180,8 @@ services:
   # ══════════════════════════════════════════════════════════════════════════════
   # TIER 2: SPECIALIST SQUAD (2 agents) — DEVELOPMENT CREW
   # (frontend/backend-specialist, database-architect, qa-engineer,
-  #  devops-engineer, security-engineer, project-strategist moved to docker-compose.agents.yml)
+  #  devops-engineer, security-engineer, system-architect, project-strategist moved to docker-compose.agents.yml)
   # ══════════════════════════════════════════════════════════════════════════════
-
-  system-architect:
-    image: hypercode-system-architect:latest
-    build:
-      context: ./agents/07-system-architect
-      dockerfile: Dockerfile
-    container_name: system-architect
-    ports:
-      - "127.0.0.1:8010:8080"
-    environment:
-      - AGENT_NAME=system-architect
-      - LOG_LEVEL=INFO
-      - API_KEY=${API_KEY:-}
-      - ANTHROPIC_API_KEY=${ANTHROPIC_API_KEY}
-      - REDIS_URL=redis://${REDIS_HOST:-redis}:6379/0
-      - OTEL_EXPORTER_OTLP_ENDPOINT=http://tempo:4317
-    networks:
-      - agents-net
-      - data-net
-    depends_on:
-      redis:
-        condition: service_healthy
-      crew-orchestrator:
-        condition: service_healthy
-    deploy:
-      resources:
-        limits:
-          cpus: "1"
-          memory: 512MB
-        reservations:
-          cpus: "0.5"
-          memory: 256MB
-    healthcheck:
-      test: ["CMD", "curl", "-f", "http://localhost:8080/health"]
-      interval: 30s
-      timeout: 3s
-      retries: 3
-      start_period: 10s
-    security_opt:
-      - no-new-privileges:true
-    cap_drop:
-      - ALL
-    restart: unless-stopped
-    labels:
-      - "com.hypercode.tier=specialist"
-      - "com.hypercode.role=system-design"
 
   # ══════════════════════════════════════════════════════════════════════════════
   # TIER 3: INFRASTRUCTURE AGENTS (3 agents) — SYSTEM COORDINATION
