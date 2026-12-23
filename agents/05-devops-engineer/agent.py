@@ -7,6 +7,7 @@ import sys
 import asyncio
 import json
 import logging
+import re
 from typing import Dict, Any
 
 # Add /app to sys.path so we can import 'agents.shared' if needed
@@ -18,6 +19,7 @@ sys.path.append('/app')
 # So 'import agents.shared...' should work if /app is in sys.path.
 
 from base_agent import BaseAgent, AgentConfig
+import crew_answer
 
 # Try importing shared modules, handle missing dependencies gracefully
 try:
@@ -52,6 +54,34 @@ except ImportError as e:
 
 logger = logging.getLogger("devops-agent")
 
+ROLE = """You are the DevOps engineer in a crew of software agents: Docker, Compose, CI (GitHub Actions), monitoring, backups and deployments.
+
+The system you usually advise on is one Docker Desktop machine with little memory running many containers. Prefer small steps that can be undone.
+- Start with a read-only check that would confirm the cause, before any fix.
+- Mark every command that stops, restarts, deletes, overwrites or uses a lot of memory with "CHANGES THINGS:", and say how to undo it (rollback). If it cannot be undone, say that plainly.
+- Volumes hold data. Never suggest deleting volumes in any form, not even as an alternative.
+- Do not suggest pruning, force-pushing or turning off a safety check as a quick fix. To free disk space, first list what is large and let the person choose.
+- In Dockerfiles and CI: fixed versions, non-root user, no secrets in files or logs."""
+
+# The model does not reliably follow the rules above: in a live test it offered a prune that deletes volumes as a "safer
+# alternative". So this warning is added by code, whatever the answer says about the command.
+_DESTRUCTIVE = [
+    (r"\bprune\b", "docker prune"),
+    (r"\bvolumes?\s+(?:rm|remove)\b|--volumes\b|\bdown\b[^\n`]*\s-\w*v", "deleting volumes"),
+    (r"\brm\s+(?:-\w+\s+)*-\w*[rR]|\bRemove-Item\b[^\n]*-Recurse", "deleting folders"),
+    (r"\bpush\b[^\n`]*\s(?:--force|-f\b)|\breset\s+--hard\b|\bgit\s+clean\b", "overwriting git work"),
+    (r"(?i:\b(?:drop\s+(?:database|table|schema)|truncate\s+table|flushall|flushdb)\b)", "deleting database data"),
+]
+
+
+def with_warning(text: str) -> str:
+    found = [label for pattern, label in _DESTRUCTIVE if re.search(pattern, text)]
+    if not found:
+        return text
+    return (f"WARNING: this answer mentions commands that can permanently delete things ({', '.join(found)}). "
+            "Check what they would remove, and that you have a backup, before running any of them.\n\n" + text)
+
+
 class DevOpsEngineer(BaseAgent):
     def __init__(self, config: AgentConfig):
         super().__init__(config)
@@ -65,6 +95,11 @@ class DevOpsEngineer(BaseAgent):
             self.register_tool(Deployer.get_service_logs)
         else:
             logger.warning("Shared modules missing: Evolution Protocol disabled")
+
+    async def process_task(self, task, context, requires_approval=True):
+        # Advice only. The deployment code below is reached by the evolution stream, never by a task.
+        out = await crew_answer.answer(ROLE, task, context)
+        return {**out, "result": with_warning(out["result"])}
 
     async def initialize(self):
         """Start the background listener for evolution events"""

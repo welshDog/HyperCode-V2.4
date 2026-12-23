@@ -1757,6 +1757,10 @@ services:
     environment:
       - CORE_URL=http://hypercode-core:8000
       - AGENT_ROLE=devops-engineer
+      # Same crew model connection as qa-engineer. Empty = tasks report an error.
+      - CREW_LLM_BASE_URL=${CREW_LLM_BASE_URL:-}
+      - CREW_LLM_AUTH_TOKEN=${ANTHROPIC_AUTH_TOKEN:-freecc}
+      - CREW_LLM_MODEL=${CREW_LLM_MODEL:-claude-sonnet-5}
       - AGENT_PORT=8006
       - HYPERCODE_API_KEY=${API_KEY:-}
       - ANTHROPIC_API_KEY=${ANTHROPIC_API_KEY}
