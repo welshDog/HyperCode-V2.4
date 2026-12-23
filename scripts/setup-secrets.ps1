@@ -1,6 +1,6 @@
 #!/usr/bin/env pwsh
 # Secret Setup Script for HyperCode V2.0
-# Creates secret files required for docker-compose.prod.yml
+# Creates secret files in secrets/
 
 Write-Host "🔐 HyperCode Secret Setup Script" -ForegroundColor Cyan
 Write-Host "================================`n" -ForegroundColor Cyan
@@ -134,4 +134,4 @@ Write-Host "  2. Backup these files securely (encrypted)" -ForegroundColor Gray
 Write-Host "  3. Use a password manager for team access" -ForegroundColor Gray
 Write-Host "  4. Rotate secrets regularly in production" -ForegroundColor Gray
 
-Write-Host "`n✅ You can now run: docker compose -f docker-compose.prod.yml up -d" -ForegroundColor Green
+Write-Host "`n✅ Secret files created. To start the stack, see README.md" -ForegroundColor Green

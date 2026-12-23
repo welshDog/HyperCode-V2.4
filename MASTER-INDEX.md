@@ -41,7 +41,7 @@ docker compose -f docker-compose.yml -f docker-compose.dev.yml watch
 ### 🔒 If You're in Security/Compliance
 **Read these in order (1-2 hours):**
 1. **Docker_Skill.md** → Section 5: Security & Compliance
-2. **docker-compose.prod.yml** ← mTLS + hardening config
+2. **docker-compose.secrets.yml** ← Docker secrets config
 3. **scripts/docker-scout-audit.ps1** ← CVE scanning
 4. **scripts/sbom-and-sign.ps1** ← Supply chain
 5. **kubernetes/hypercode-deployment.yaml** → NetworkPolicy section
@@ -59,7 +59,7 @@ docker compose -f docker-compose.yml -f docker-compose.dev.yml watch
 ### 🚀 If You're DevOps/Infrastructure
 **Read these in order (1-2 hours):**
 1. **Docker_Skill.md** → Sections 3-4: Architecture, Deployment
-2. **docker-compose.prod.yml** ← Production setup
+2. **docker-compose.secrets.yml** ← Prod-like setup with Docker secrets
 3. **kubernetes/hypercode-deployment.yaml** ← K8s deployment
 4. **docker-bake.hcl** ← Build pipeline
 
@@ -67,8 +67,8 @@ docker compose -f docker-compose.yml -f docker-compose.dev.yml watch
 
 **Start deploying:**
 ```bash
-# Production
-docker compose -f docker-compose.yml -f docker-compose.prod.yml up -d
+# Prod-like, with Docker secrets
+docker compose -f docker-compose.yml -f docker-compose.secrets.yml up -d
 
 # Or Kubernetes
 kubectl apply -f kubernetes/hypercode-deployment.yaml
@@ -108,7 +108,7 @@ kubectl apply -f kubernetes/hypercode-deployment.yaml
 | `docker-compose.yml` | Core services (postgres, redis, ollama, core-api) | Setup time |
 | `docker-compose.agents-full.yml` | All 25 agents | Understanding architecture |
 | `docker-compose.dev.yml` | Development hot-reload | Starting development |
-| `docker-compose.prod.yml` | Production hardened (mTLS) | Going to production |
+| `docker-compose.secrets.yml` | Passwords and keys from `secrets/` files | Running the real stack |
 | `docker-bake.hcl` | Parallel builds for all 26 images | Build pipeline |
 | `Dockerfile.template-hardened` | Standard agent template | Building agents |
 
@@ -119,7 +119,6 @@ kubectl apply -f kubernetes/hypercode-deployment.yaml
 | `scripts/docker-scout-audit.ps1` | CVE scanning | Security audit |
 | `scripts/sbom-and-sign.ps1` | SBOM + signing | Supply chain |
 | `scripts/launch-all-agents.ps1` | One-click deploy | First-time setup |
-| `HYPERFOCUS-COMPLETE.ps1` | Master automation | Full 10-phase run |
 
 ### TESTING & VALIDATION
 | File | Purpose | When to Read |
@@ -165,9 +164,9 @@ kubectl apply -f kubernetes/hypercode-deployment.yaml
 ### Path 2: "I want to deploy to production" (1 hour)
 ```
 1. Read: Docker_Skill.md sections 4-5
-2. Read: docker-compose.prod.yml
-3. Setup: docker secret create tls_cert cert.pem (+ key + ca)
-4. Deploy: docker compose -f docker-compose.yml -f docker-compose.prod.yml up -d
+2. Read: docker-compose.secrets.yml
+3. Setup: .\scripts\init-secrets.ps1
+4. Deploy: docker compose -f docker-compose.yml -f docker-compose.secrets.yml up -d
 5. Verify: docker compose ps (all healthy)
 6. Monitor: http://localhost:3001 (Grafana)
 ```
@@ -223,7 +222,7 @@ H:\HYPERFOCUSZONE\HperCore\HyperCode-V2.4\
 │  ├─ docker-compose.yml                  (Core services)
 │  ├─ docker-compose.agents-full.yml      (All 25 agents)
 │  ├─ docker-compose.dev.yml              (Hot reload)
-│  ├─ docker-compose.prod.yml             (mTLS security)
+│  ├─ docker-compose.secrets.yml          (Docker secrets)
 │  ├─ docker-bake.hcl                     (Parallel builds)
 │  └─ Dockerfile.template-hardened        (Agent template)
 │
@@ -235,8 +234,7 @@ H:\HYPERFOCUSZONE\HperCore\HyperCode-V2.4\
 │  ├─ scripts/
 │  │  ├─ launch-all-agents.ps1            (One-click deploy)
 │  │  ├─ docker-scout-audit.ps1           (CVE scanning)
-│  │  ├─ sbom-and-sign.ps1                (SBOM + signing)
-│  │  └─ HYPERFOCUS-COMPLETE.ps1          (All 10 phases)
+│  │  └─ sbom-and-sign.ps1                (SBOM + signing)
 │
 ├─🧪 TESTS
 │  ├─ tests/
@@ -345,9 +343,9 @@ After reading all documentation and following paths, you will:
 
 ### Before Production
 - [ ] Read Docker_Skill.md sections 5 + 6
-- [ ] Read docker-compose.prod.yml
-- [ ] Generate TLS certificates
-- [ ] Run: `docker compose -f docker-compose.yml -f docker-compose.prod.yml up -d`
+- [ ] Read docker-compose.secrets.yml
+- [ ] Create the secret files: `.\scripts\init-secrets.ps1`
+- [ ] Run: `docker compose -f docker-compose.yml -f docker-compose.secrets.yml up -d`
 - [ ] Verify: `docker compose ps` (all healthy)
 - [ ] Run CVE scan: `.\scripts\docker-scout-audit.ps1`
 
@@ -367,7 +365,7 @@ After reading all documentation and following paths, you will:
 A: Read Docker_Skill.md sections 1-3. Takes 2 hours. You'll learn everything you need.
 
 **Q: I need to deploy today. What's fastest?**  
-A: Run `HYPERFOCUS-COMPLETE.ps1`. Takes 60-90 mins. Deploys everything.
+A: `docker compose -f docker-compose.yml -f docker-compose.secrets.yml up -d`. See README.md for the one-time setup.
 
 **Q: How do I develop locally?**  
 A: `docker compose -f docker-compose.yml -f docker-compose.dev.yml watch` — auto-rebuilds on code changes.
@@ -379,7 +377,7 @@ A: See Docker_Skill.md section 7 troubleshooting flowchart. Answers 99% of issue
 A: Dev for local → Prod for single-host → K8s for cloud/scaling.
 
 **Q: How do I ensure security?**  
-A: Use docker-compose.prod.yml (mTLS). Run docker-scout-audit.ps1 (CVE scan). That's it.
+A: Use docker-compose.secrets.yml (Docker secrets) and run docker-scout-audit.ps1 (CVE scan). mTLS between services is not set up yet.
 
 **Q: Can I as an AI agent understand this?**  
 A: Yes. Docker_Skill.md section 9 is written for you. Complete all 10 sections and you're ready.

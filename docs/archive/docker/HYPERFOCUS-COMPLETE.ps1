@@ -1,5 +1,6 @@
 #!/usr/bin/env pwsh
 # ════════════════════════════════════════════════════════════════════════════════
+# ARCHIVED 2026-12-23: never worked (parse error in Write-Phase). Kept for history only.
 # HYPERFOCUS-COMPLETE.ps1 — FULL PRODUCTION DEPLOYMENT
 # Executes all 10 phases: DHI → Build Cloud → Scout → Compose Watch → Perf → 
 # mTLS → SBOM → Load Test → K8s → Auto-Scale
@@ -172,24 +173,8 @@ $phases += "Performance"
 
 Write-Phase 6 "Zero-Trust Networking (mTLS)" Magenta
 
-Write-Host "Verifying docker-compose.prod.yml..." -ForegroundColor Cyan
-if (-not (Test-Path "docker-compose.prod.yml")) {
-    Write-Error "docker-compose.prod.yml not found. Skipping." $false
-} else {
-    Write-Success "Production hardening config ready"
-    Write-Host "  ✓ mTLS enabled (TLS 1.3)" -ForegroundColor Gray
-    Write-Host "  ✓ Read-only root filesystems" -ForegroundColor Gray
-    Write-Host "  ✓ Dropped all capabilities (CAP_DROP=ALL)" -ForegroundColor Gray
-    Write-Host "  ✓ Network policies + subnet isolation" -ForegroundColor Gray
-    Write-Host "  ✓ Secrets management via Docker Secrets" -ForegroundColor Gray
-    
-    Write-Host ""
-    Write-Host "To deploy production stack:" -ForegroundColor Cyan
-    Write-Host "  docker compose -f docker-compose.yml -f docker-compose.prod.yml up -d" -ForegroundColor Gray
-    Write-Host "  (Requires TLS certs in Docker Secrets)" -ForegroundColor Gray
-}
-
-$phases += "mTLS Security"
+# The mTLS overlay was a draft that never ran; archived 2026-12-23 in docs/archive/docker/.
+Write-Host "Skipped: mTLS between services is not set up yet." -ForegroundColor Yellow
 
 # ══════════════════════════════════════════════════════════════════════════════
 # PHASE 7: SUPPLY CHAIN SECURITY (SBOM + SIGNING)
@@ -299,7 +284,7 @@ Write-Host ""
 Write-Host "📊 DEPLOYMENT READINESS" -ForegroundColor Cyan
 Write-Host ""
 Write-Host "  Development:   ✅ docker compose -f docker-compose.yml -f docker-compose.dev.yml up" -ForegroundColor Green
-Write-Host "  Production:    ✅ docker compose -f docker-compose.yml -f docker-compose.prod.yml up" -ForegroundColor Green
+Write-Host "  With secrets:  ✅ docker compose -f docker-compose.yml -f docker-compose.secrets.yml up" -ForegroundColor Green
 Write-Host "  Kubernetes:    ✅ kubectl apply -f kubernetes/hypercode-deployment.yaml" -ForegroundColor Green
 Write-Host "  Load Testing:  ✅ pytest tests/test_swarm_load.py -v" -ForegroundColor Green
 Write-Host "  Security Scan: ✅ .\scripts\docker-scout-audit.ps1" -ForegroundColor Green
@@ -314,8 +299,8 @@ Write-Host ""
 Write-Host "2. 🔍 Run security audit:" -ForegroundColor Cyan
 Write-Host "   .\scripts\docker-scout-audit.ps1 -Severity critical" -ForegroundColor Gray
 Write-Host ""
-Write-Host "3. 🚀 Deploy to production:" -ForegroundColor Cyan
-Write-Host "   docker compose -f docker-compose.yml -f docker-compose.prod.yml up -d" -ForegroundColor Gray
+Write-Host "3. 🚀 Start the stack with Docker secrets:" -ForegroundColor Cyan
+Write-Host "   docker compose -f docker-compose.yml -f docker-compose.secrets.yml up -d" -ForegroundColor Gray
 Write-Host ""
 Write-Host "4. 📊 Monitor dashboards:" -ForegroundColor Cyan
 Write-Host "   Grafana:    http://localhost:3001" -ForegroundColor Gray

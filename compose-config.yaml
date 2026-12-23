@@ -51,12 +51,6 @@ profiles:
       - docker-compose.brain.yml
       - docker-compose.obsidian-sync.yml
 
-  # Production mode
-  prod:
-    description: "Production hardened stack"
-    files:
-      - docker-compose.prod.yml
-
   # Dev mode
   dev:
     description: "Development with hot reload"

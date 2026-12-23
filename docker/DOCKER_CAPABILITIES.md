@@ -193,7 +193,7 @@ Complete backup solution:
 ./scripts/docker-backup.sh
 
 # Backup specific compose file
-./scripts/docker-backup.sh docker-compose.prod.yml
+./scripts/docker-backup.sh docker-compose.core.yml
 
 # Custom backup location
 BACKUP_DIR=/mnt/backups ./scripts/docker-backup.sh
@@ -269,17 +269,17 @@ docker-compose -f docker-compose.ci.yml run security-scan
 # Build for production
 REGISTRY=myregistry.com VERSION=v2.0.0 docker buildx bake --push
 
-# Deploy
-docker-compose -f docker-compose.prod.yml up -d
+# Start (with Docker secrets)
+docker compose -f docker-compose.yml -f docker-compose.secrets.yml up -d
 
 # Monitor health
-./scripts/docker-health-monitor.sh docker-compose.prod.yml hypercode --watch
+./scripts/docker-health-monitor.sh docker-compose.yml hypercode --watch
 ```
 
 ### Backup & Restore
 ```bash
 # Create backup
-./scripts/docker-backup.sh docker-compose.prod.yml
+./scripts/docker-backup.sh
 
 # Restore backup
 tar xzf backups/hypercode-backup-20240209-120000.tar.gz
@@ -318,11 +318,11 @@ code .  # Opens in dev container
 
 ### Docker Secrets (Production)
 ```bash
-# Create secrets
-echo "secret_value" | docker secret create api_key -
+# Create the secret files (PowerShell)
+./scripts/init-secrets.ps1
 
-# Use in compose
-docker stack deploy -c docker-compose.prod.yml hypercode
+# Use in compose (secrets are read from files in secrets/)
+docker compose -f docker-compose.yml -f docker-compose.secrets.yml up -d
 ```
 
 ### Docker Context (Multi-Host)
@@ -371,8 +371,8 @@ docker-compose -f docker-compose.ci.yml up --abort-on-container-exit
 # 4. Build for production
 REGISTRY=myregistry VERSION=v2.0 docker buildx bake --push
 
-# 5. Deploy to production
-docker-compose -f docker-compose.prod.yml up -d
+# 5. Start with Docker secrets
+docker compose -f docker-compose.yml -f docker-compose.secrets.yml up -d
 
 # 6. Monitor
 ./scripts/docker-health-monitor.sh --watch
@@ -380,14 +380,10 @@ docker-compose -f docker-compose.prod.yml up -d
 # 7. Backup
 ./scripts/docker-backup.sh
 
-# 8. Scale
-docker-compose -f docker-compose.prod.yml up -d --scale hypercode-core=3
+# 8. Update one service
+docker compose -f docker-compose.yml -f docker-compose.secrets.yml up -d --no-deps <service>
 
-# 9. Update
-docker-compose -f docker-compose.prod.yml pull
-docker-compose -f docker-compose.prod.yml up -d
-
-# 10. Cleanup
+# 9. Cleanup
 ./scripts/docker-cleanup.sh
 ```
 

@@ -504,11 +504,9 @@ All on isolated networks (data-net, app-net, agent-net)
 - Mocked external services
 - Usage: `docker compose -f docker-compose.yml -f docker-compose.dev.yml watch`
 
-### 4. `docker-compose.prod.yml` (Production hardening)
-- mTLS certificates
-- Read-only filesystems
-- Security policies
-- Usage: `docker compose -f docker-compose.yml -f docker-compose.prod.yml up -d`
+### 4. `docker-compose.secrets.yml` (Docker secrets)
+- Passwords and keys come from files in `secrets/`, not from `.env`
+- Usage: `docker compose -f docker-compose.yml -f docker-compose.secrets.yml up -d`
 
 ### 5. `docker-bake.hcl` (Parallel builds)
 - Defines all 26 image builds
@@ -560,33 +558,22 @@ docker compose -f docker-compose.yml -f docker-compose.dev.yml watch
 
 ---
 
-## Production (mTLS + Hardening)
+## Prod-like Local (Docker secrets)
 
-**When:** Going live, security critical
+**When:** Running the real stack on one machine
+
+**Setup (one-time):**
+```powershell
+.\scripts\init-secrets.ps1
+```
 
 **Command:**
 ```bash
-docker compose -f docker-compose.yml -f docker-compose.prod.yml up -d
+docker compose -f docker-compose.yml -f docker-compose.secrets.yml up -d
 ```
 
-**What's enabled:**
-- ✅ mTLS 1.3 (encrypted inter-service comms)
-- ✅ Read-only filesystems
-- ✅ CAP_DROP=ALL (no Linux capabilities)
-- ✅ Non-root users
-- ✅ Docker Secrets (for credentials)
-- ✅ Network policies (zero-trust)
-
-**Setup (one-time):**
-```bash
-# Create TLS certificates (or provide your own)
-docker secret create tls_cert /path/to/cert.pem
-docker secret create tls_key /path/to/key.pem
-docker secret create ca_cert /path/to/ca.pem
-
-# Then deploy
-docker compose -f docker-compose.yml -f docker-compose.prod.yml up -d
-```
+**Not set up yet:** mTLS between services and read-only filesystems. A May 2026 draft
+is archived at `docs/archive/docker/docker-compose.prod-draft-2026-05.yml`. Do not run it: it would cut every service off from Redis.
 
 ---
 
@@ -693,8 +680,9 @@ services:
 
 ### Level 3: Network Security (mTLS)
 
+> Design example only. No service reads these TLS settings yet.
+
 ```yaml
-# docker-compose.prod.yml
 services:
   crew-orchestrator:
     environment:
@@ -1108,8 +1096,8 @@ COPY . /app/
 1. Scan images: `docker scout cves <image>`
 2. Update base image to DHI
 3. Add mTLS certificates
-4. Update docker-compose.prod.yml
-5. Test: `docker compose -f docker-compose.yml -f docker-compose.prod.yml up -d`
+4. Update the compose file that defines the service
+5. Test: `docker compose -f docker-compose.yml -f docker-compose.secrets.yml up -d`
 
 **Docker skill needed:**
 - Security best practices
@@ -1231,8 +1219,8 @@ docker volume prune                        # Remove unused volumes
 # Start development with hot reload
 docker compose -f docker-compose.yml -f docker-compose.dev.yml watch
 
-# Start production (hardened)
-docker compose -f docker-compose.yml -f docker-compose.prod.yml up -d
+# Start with Docker secrets (prod-like)
+docker compose -f docker-compose.yml -f docker-compose.secrets.yml up -d
 
 # Start with all 25 agents
 docker compose -f docker-compose.yml -f docker-compose.agents-full.yml up -d
@@ -1275,7 +1263,7 @@ H:\HYPERFOCUSZONE\HperCore\HyperCode-V2.4\
 ├─ docker-compose.yml                ← Core services
 ├─ docker-compose.agents-full.yml    ← All 25 agents
 ├─ docker-compose.dev.yml            ← Development mode
-├─ docker-compose.prod.yml           ← Production hardening
+├─ docker-compose.secrets.yml        ← Docker secrets (prod-like)
 ├─ docker-bake.hcl                   ← Parallel builds
 ├─ kubernetes/                        ← K8s deployment
 │  └─ hypercode-deployment.yaml

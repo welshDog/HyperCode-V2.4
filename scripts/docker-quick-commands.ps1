@@ -22,10 +22,8 @@ Write-Host "  docker-compose -f docker-compose.test.yml run e2e-tests`n"
 Write-Host "PRODUCTION" -ForegroundColor Yellow
 Write-Host "Build all images:"
 Write-Host "  `$env:REGISTRY='myregistry.com'; `$env:VERSION='v1.0.0'; docker buildx bake"
-Write-Host "Start production:"
-Write-Host "  docker-compose -f docker-compose.prod.yml up -d"
-Write-Host "Scale services:"
-Write-Host "  docker-compose -f docker-compose.prod.yml up -d --scale hypercode-core=5`n"
+Write-Host "Start with Docker secrets:"
+Write-Host "  docker compose -f docker-compose.yml -f docker-compose.secrets.yml up -d`n"
 
 # Monitoring
 Write-Host "MONITORING" -ForegroundColor Yellow
