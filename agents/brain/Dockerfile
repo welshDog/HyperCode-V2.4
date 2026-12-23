@@ -55,14 +55,24 @@ ENV PYTHONDONTWRITEBYTECODE=1 \
 COPY --from=builder /wheels /wheels
 RUN pip install --no-cache-dir /wheels/* && rm -rf /wheels
 
-COPY agent.py .
-COPY base_agent.py .
-COPY config.json .
-
 # Non-root user — security hardening
+# `useradd -r` creates no home folder, but chromadb caches its embedding model under $HOME/.cache. With no writable
+# HOME every recall and store failed, and agent.py only logs a warning, so the agent ran without memory.
 RUN groupadd -r appuser && useradd -r -g appuser appuser \
-    && chown -R appuser:appuser /app
+    && mkdir -p /app/cache \
+    && chown appuser:appuser /app /app/cache
+ENV HOME=/app/cache
 USER appuser
+
+# Bake the embedding model (as backend/Dockerfile does) so memory needs no download at runtime. Before the COPY of the
+# agent code, so a code change does not download it again. The build FAILS if the model cannot be fetched or loaded.
+RUN python -c "from chromadb.utils.embedding_functions import DefaultEmbeddingFunction as E; v = E()(['bake the model']); assert len(v) == 1 and len(v[0]) == 384, 'unexpected embedding shape'" \
+    && rm -f "$HOME/.cache/chroma/onnx_models/all-MiniLM-L6-v2/onnx.tar.gz"
+
+COPY --chown=appuser:appuser agent.py base_agent.py config.json ./
+
+# Same user, same HOME, no network: what the running agent needs for memory to work.
+RUN --network=none python -c "from chromadb.utils.embedding_functions import DefaultEmbeddingFunction as E; assert len(E()(['offline check'])[0]) == 384"
 
 EXPOSE 8080
 

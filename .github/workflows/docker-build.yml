@@ -50,6 +50,9 @@ jobs:
             dir: 02-backend-specialist
           - agent: database-architect
             dir: 03-database-architect
+          # Its Dockerfile loads the embedding model as the runtime user, so a broken memory fails here.
+          - agent: brain
+            dir: brain
     permissions:
       contents: read
       packages: write
