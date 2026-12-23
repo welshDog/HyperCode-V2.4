@@ -1,7 +1,12 @@
 # ════════════════════════════════════════════════════════════════════════════════
 # docker-compose.prod.yml — PRODUCTION HARDENED WITH ZERO-TRUST
 # mTLS, network policies, secrets management
-# Usage: docker compose -f docker-compose.yml -f docker-compose.prod.yml up -d
+# ⚠️ DO NOT RUN THIS ON THE LIVE STACK. It is an unfinished draft (checked 2026-12-23):
+#   - redis would accept TLS connections only, and no service is set up to use TLS
+#   - ENABLE_MTLS / TLS_*_PATH are not read by any code, so they protect nothing
+#   - its subnets (172.20-24.0.0/16) overlap networks the live stack already uses
+#   - the external secrets (tls_cert, redis_cert, ...) do not exist
+#   - read_only has not been tested with any of these services
 # Created: May 21, 2026
 # NOTE (2026-09-12): image refs point at
 # ghcr.io/welshdog/hypercode-v2.4/hypercode-SERVICE:latest, matching what
@@ -40,7 +45,7 @@ services:
           - crew-orchestrator.internal
     security_opt:
       - no-new-privileges:true
-    read_only_root_filesystem: true
+    read_only: true
     tmpfs:
       - /tmp
       - /run
@@ -70,7 +75,7 @@ services:
           - agent-x.internal
     security_opt:
       - no-new-privileges:true
-    read_only_root_filesystem: true
+    read_only: true
     tmpfs:
       - /tmp
       - /run
@@ -96,7 +101,7 @@ services:
           - brain-agent.internal
     security_opt:
       - no-new-privileges:true
-    read_only_root_filesystem: true
+    read_only: true
     tmpfs:
       - /tmp
       - /run
@@ -122,7 +127,7 @@ services:
           - coder-agent.internal
     security_opt:
       - no-new-privileges:true
-    read_only_root_filesystem: true
+    read_only: true
     tmpfs:
       - /tmp
       - /run
@@ -146,7 +151,7 @@ services:
           - tips-tricks-writer.internal
     security_opt:
       - no-new-privileges:true
-    read_only_root_filesystem: true
+    read_only: true
     tmpfs:
       - /tmp
       - /run
@@ -180,7 +185,7 @@ services:
       data-net:
     security_opt:
       - no-new-privileges:true
-    read_only_root_filesystem: true
+    read_only: true
     tmpfs:
       - /tmp
       - /run
@@ -205,7 +210,7 @@ services:
       - ca_cert
     security_opt:
       - no-new-privileges:true
-    read_only_root_filesystem: true
+    read_only: true
     tmpfs:
       - /run
     cap_drop:
@@ -230,7 +235,7 @@ services:
       - ca_cert
     security_opt:
       - no-new-privileges:true
-    read_only_root_filesystem: true
+    read_only: true
     tmpfs:
       - /tmp
     cap_drop:
