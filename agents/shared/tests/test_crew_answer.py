@@ -116,7 +116,7 @@ FAKE = "Zq7" * 9
 
 
 @pytest.mark.parametrize("template", [
-    'password = "{}"', "API_KEY: str = '{}'", '{{"client_secret": "{}"}}', "export DB_PASSWORD={}", "  - AUTH_TOKEN={}",
+    'password = "{}"', "API_KEY: str = '{}'", '{{"client_secret": "{}"}}', "export DB_PASSWORD={}", "  - AUTH_TOKEN={}", "+DB_PASSWORD={}", "+    api_key: {}",
     "    jwt_secret: {}", "sk-" + "{}", "Authorization: Bearer" + " {}", "postgresql://hyper:" + "{}@postgres:5432/db",
     "{0}.abc123.{0}", "-----BEGIN PRIVATE" + " KEY-----\n{}\n-----END PRIVATE KEY-----",
 ])
@@ -132,7 +132,8 @@ def test_secrets_never_leave_in_the_task_or_its_context(web, template, where):
 
 @pytest.mark.parametrize("code", [
     'password = os.getenv("DB_PASSWORD")', "API_KEY=${API_KEY:-}", "token = request.headers.get('x-api-key')",
-    "def check(password: str, token: str) -> bool:", "if token == expected_token:", "max_tokens = 3000", "secrets: inherit",
+    "def check(password: str, token: str) -> bool:", "if token == expected_token:", "max_tokens = 3000", "secrets: inherit", "+tokenizers==0.22.1", "      API_KEY_FILE: /run/secrets/api_key_v2", 'SECRET_PATH = "/run/secrets/jwt_secret1"',
+    "+  password: string", "    password=password", "token = settings.API_TOKEN", "+    api_key = config.api_key", "  secret: boolean",
     "postgresql://hyper:${PG_PASSWORD}@postgres/db", 'password = "${DB_PASSWORD}"', "password_hash = bcrypt.hashpw(password, salt)",
 ])
 def test_code_that_only_uses_a_secret_is_left_readable(code):

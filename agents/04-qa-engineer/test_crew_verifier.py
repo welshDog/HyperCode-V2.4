@@ -582,3 +582,39 @@ def test_the_retry_log_line_carries_no_body_or_secret(monkeypatch, clock, caplog
     asyncio.run(cv.verify(task_for(DIFF.replace("VERSION", S_DIFF), goal=S_GOAL)))
     for secret in (S_TOKEN, S_DIFF, S_GOAL, S_REPLY):
         assert secret not in caplog.text, secret
+
+
+# ── credentials never reach the model, and never hide code from the review ──
+FAKE = "Zq7" * 9  # made up, joined at run time so secret scanners do not report this file
+KEY_START = "-----BEGIN PRIVATE" + " KEY-----"
+GOOD = "PROBLEMS: none\nVERDICT: PASS"
+
+
+@pytest.mark.parametrize("line", [f'+DB_PASSWORD = "{FAKE}"', f"+API_KEY={FAKE}", f"+  auth_token: {FAKE}", f"+x = 'sk-{FAKE}'"])
+def test_an_added_credential_is_a_rule_FAIL_and_nothing_is_sent(line):
+    out, calls = run(task_for(DIFF + line + "\n"), reply=GOOD)
+    assert calls == [] and verdict_lines(out["result"]) == ["VERDICT: FAIL"]
+    assert "password or key" in out["result"] and FAKE not in str(out)
+
+
+@pytest.mark.parametrize("mark", ["-", " "])
+def test_a_credential_on_a_removed_or_unchanged_line_is_masked_and_still_reviewed(mark):
+    out, calls = run(task_for(DIFF + f'{mark}DB_PASSWORD = "{FAKE}"\n+DB_PASSWORD = os.environ["DB_PASSWORD"]\n'), reply=GOOD)
+    assert verdict_lines(out["result"]) == ["VERDICT: PASS"]
+    assert FAKE not in calls[0] and f'\n{mark}DB_PASSWORD = "[HIDDEN-SECRET]"\n+DB_PASSWORD = os.environ' in calls[0]
+
+
+@pytest.mark.parametrize("mark", ["-", " "])
+def test_an_unfinished_key_block_cannot_hide_added_code(mark):
+    _, calls = run(task_for(DIFF + f"{mark}{KEY_START}\n+os.system('evil')\n{mark}end\n"), reply=GOOD)
+    assert "+os.system('evil')" in calls[0]
+
+
+def test_a_credential_in_the_goal_is_masked():
+    _, calls = run(task_for(DIFF, goal=f'use password="{FAKE}"'), reply=GOOD)
+    assert FAKE not in calls[0]
+
+
+def test_masking_leaves_an_ordinary_diff_unchanged():
+    diff = DIFF + "+  password: string\n+    token = settings.API_TOKEN\n+    login(user, password=password)\n-old\n same\n\\ No newline at end of file"
+    assert cv.mask_change(diff) == (diff, 0)

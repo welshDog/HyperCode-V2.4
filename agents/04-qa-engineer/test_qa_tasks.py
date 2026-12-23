@@ -110,3 +110,20 @@ def test_agent_sends_verify_to_the_verifier_and_the_rest_here(monkeypatch):
     qa = agent.QAEngineer()
     assert asyncio.run(qa.process_task("[HyperCrew stage: verify] Goal: x", {})) == "verified"
     assert asyncio.run(qa.process_task("write me a test plan", {})) == "answered"
+
+
+# Made-up value, joined at run time so secret scanners do not report this file.
+FAKE = "Zq7" * 9
+
+
+@pytest.mark.parametrize("task, context", [
+    (f'Write tests for:\nDB_PASSWORD = "{FAKE}"', None),
+    ("Write tests", {"env": {"DB_PASSWORD": FAKE}}),
+    ("Write tests", {"files": [f"x: 1\nAPI_KEY={FAKE}\n"]}),
+])
+def test_secrets_are_hidden_before_sending(web, task, context):
+    web.replies = [said("1. Test it")]
+    out = ask(task, context)
+    sent = web.sent[0][0].data.decode()
+    assert FAKE not in sent and "HIDDEN-SECRET" in sent
+    assert out["result"].startswith("1. Test it") and "Hidden before sending: 1" in out["result"]

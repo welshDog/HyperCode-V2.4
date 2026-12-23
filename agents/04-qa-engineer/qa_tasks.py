@@ -10,11 +10,11 @@ token, bounded retries, and a failure is an error - never an echo, never a fallb
 from __future__ import annotations
 
 import asyncio
-import json
 import os
 import time
 from typing import Any, Callable, Optional
 
+import crew_answer
 import crew_verifier as cv
 
 # The orchestrator waits 120 s for this agent. The verifier's 105 s limit is pinned by its own tests.
@@ -31,6 +31,7 @@ How to answer:
 - Follow any length or format the task asks for. Otherwise be short and concrete.
 - Base claims about their code only on what is in the task. If something important is missing, say what, and state the assumption you made.
 - Test code: pytest for Python, Playwright for browser flows, unless the task says otherwise.
+- "[HIDDEN-SECRET]" marks a real value that was removed before you saw the task. Treat it as a credential written in the text.
 - The task may end with bracketed notes about skills or past work. Use them only if they help, and do not mention them."""
 
 
@@ -45,15 +46,16 @@ def _max_tokens() -> int:
         return DEFAULT_MAX_TOKENS
 
 
-def build_prompt(task: str, context: Optional[dict[str, Any]] = None) -> str:
-    extra = f"\n\nCONTEXT:\n{json.dumps(context, default=str)}" if context else ""
-    return f"{INSTRUCTIONS}\n\nTASK:\n{task.strip()}{extra}"
+def build_prompt(task: str, context: Optional[dict[str, Any]] = None) -> tuple[str, int]:
+    """(prompt with likely credentials masked, how many): the model runs outside this machine."""
+    material, hidden = crew_answer.hide_task(task, context)
+    return f"{INSTRUCTIONS}\n\nTASK:\n{material}", hidden
 
 
 async def answer(
     task: str, context: Optional[dict[str, Any]] = None, *, generate: Optional[Callable[[str], str]] = None
 ) -> dict[str, Any]:
-    prompt = build_prompt(task, context)
+    prompt, hidden = build_prompt(task, context)
     if len(prompt) > MAX_TASK_CHARS:  # answering from a cut-off task would look complete and not be
         raise QATaskError(f"task too long ({len(prompt)} > {MAX_TASK_CHARS} characters); split it")
     proxy = (os.getenv("CREW_LLM_BASE_URL") or "").strip().rstrip("/")
@@ -82,4 +84,4 @@ async def answer(
             max_tokens=max_tokens, text_chars=len(text))
     if stop == "max_tokens":
         text += "\n\n(Answer cut short: it reached the length limit.)"
-    return {"status": "completed", "result": text, "model": model}
+    return {"status": "completed", "result": text + crew_answer.hidden_note(hidden), "model": model}
