@@ -119,7 +119,6 @@ kubectl apply -f kubernetes/hypercode-deployment.yaml
 | `scripts/docker-scout-audit.ps1` | CVE scanning | Security audit |
 | `scripts/sbom-and-sign.ps1` | SBOM + signing | Supply chain |
 | `scripts/launch-all-agents.ps1` | One-click deploy | First-time setup |
-| `HYPERFOCUS-COMPLETE.ps1` | Master automation | Full 10-phase run |
 
 ### TESTING & VALIDATION
 | File | Purpose | When to Read |
@@ -235,8 +234,7 @@ H:\HYPERFOCUSZONE\HperCore\HyperCode-V2.4\
 │  ├─ scripts/
 │  │  ├─ launch-all-agents.ps1            (One-click deploy)
 │  │  ├─ docker-scout-audit.ps1           (CVE scanning)
-│  │  ├─ sbom-and-sign.ps1                (SBOM + signing)
-│  │  └─ HYPERFOCUS-COMPLETE.ps1          (All 10 phases)
+│  │  └─ sbom-and-sign.ps1                (SBOM + signing)
 │
 ├─🧪 TESTS
 │  ├─ tests/
@@ -367,7 +365,7 @@ After reading all documentation and following paths, you will:
 A: Read Docker_Skill.md sections 1-3. Takes 2 hours. You'll learn everything you need.
 
 **Q: I need to deploy today. What's fastest?**  
-A: Run `HYPERFOCUS-COMPLETE.ps1`. Takes 60-90 mins. Deploys everything.
+A: `docker compose -f docker-compose.yml -f docker-compose.secrets.yml up -d`. See README.md for the one-time setup.
 
 **Q: How do I develop locally?**  
 A: `docker compose -f docker-compose.yml -f docker-compose.dev.yml watch` — auto-rebuilds on code changes.

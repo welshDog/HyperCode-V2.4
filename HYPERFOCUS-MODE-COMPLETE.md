@@ -173,7 +173,7 @@ Planned, not working:
 | **scripts/docker-scout-audit.ps1** | CVE scanning | Automated compliance |
 | **scripts/sbom-and-sign.ps1** | Supply chain | SLSA Level 3 |
 | **tests/test_swarm_load.py** | Load testing | SLA verified |
-| **HYPERFOCUS-COMPLETE.ps1** | One-click deployment | 60-90 min full stack |
+| `HYPERFOCUS-COMPLETE.ps1` (archived) | One-click deployment script | Never worked |
 | Plus 2 documentation files | Reference guides | — |
 
 ---

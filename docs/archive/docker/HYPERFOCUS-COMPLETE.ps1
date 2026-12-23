@@ -1,5 +1,6 @@
 #!/usr/bin/env pwsh
 # ════════════════════════════════════════════════════════════════════════════════
+# ARCHIVED 2026-12-23: never worked (parse error in Write-Phase). Kept for history only.
 # HYPERFOCUS-COMPLETE.ps1 — FULL PRODUCTION DEPLOYMENT
 # Executes all 10 phases: DHI → Build Cloud → Scout → Compose Watch → Perf → 
 # mTLS → SBOM → Load Test → K8s → Auto-Scale
