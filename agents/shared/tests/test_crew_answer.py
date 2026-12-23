@@ -4,6 +4,7 @@ import asyncio
 import importlib.util
 import io
 import json
+import time
 import types
 import urllib.error
 from pathlib import Path
@@ -108,3 +109,50 @@ def test_every_copy_matches_and_is_in_its_image():
     for copy in copies:
         assert copy.read_text(encoding="utf-8") == SOURCE.read_text(encoding="utf-8"), f"{copy} differs from {SOURCE}"
         assert "crew_answer.py" in (copy.parent / "Dockerfile").read_text(encoding="utf-8")
+
+
+# Made-up value, joined at run time so secret scanners do not report this file.
+FAKE = "Zq7" * 9
+
+
+@pytest.mark.parametrize("template", [
+    'password = "{}"', "API_KEY: str = '{}'", '{{"client_secret": "{}"}}', "export DB_PASSWORD={}", "  - AUTH_TOKEN={}",
+    "    jwt_secret: {}", "sk-" + "{}", "Authorization: Bearer" + " {}", "postgresql://hyper:" + "{}@postgres:5432/db",
+    "{0}.abc123.{0}", "-----BEGIN PRIVATE" + " KEY-----\n{}\n-----END PRIVATE KEY-----",
+])
+@pytest.mark.parametrize("where", ["task", "context"])
+def test_secrets_never_leave_in_the_task_or_its_context(web, template, where):
+    web.replies = [said("Finding 1")]
+    text = "# config\n" + template.format(FAKE) + "\nprint('x')"
+    out = ask(text) if where == "task" else ask(context={"files": [{"text": text}]})
+    sent = web.sent[0][0].data.decode()
+    assert FAKE not in sent and "HIDDEN-SECRET" in sent
+    assert "Hidden before sending" in out["result"]
+
+
+@pytest.mark.parametrize("code", [
+    'password = os.getenv("DB_PASSWORD")', "API_KEY=${API_KEY:-}", "token = request.headers.get('x-api-key')",
+    "def check(password: str, token: str) -> bool:", "if token == expected_token:", "max_tokens = 3000", "secrets: inherit",
+    "postgresql://hyper:${PG_PASSWORD}@postgres/db", 'password = "${DB_PASSWORD}"', "password_hash = bcrypt.hashpw(password, salt)",
+])
+def test_code_that_only_uses_a_secret_is_left_readable(code):
+    assert ca.hide_secrets(code) == (code, 0)
+
+
+def test_a_secret_named_by_its_context_key_is_hidden(web):
+    web.replies = [said("ok")]
+    ask(context={"db": {"password": FAKE, "port": 5432}})
+    sent = web.sent[0][0].data.decode()
+    assert FAKE not in sent and "5432" in sent
+
+
+@pytest.mark.parametrize("text", ["x" * 24_000, "token" * 4_800, "a-" * 12_000, "password = " * 2_000], ids=["long word", "token run", "dashes", "assignments"])
+def test_hiding_is_quick_on_awkward_text(text):
+    start = time.perf_counter()
+    ca.hide_secrets(text)
+    assert time.perf_counter() - start < 2
+
+
+def test_no_note_when_nothing_was_hidden(web):
+    web.replies = [said("fine")]
+    assert ask()["result"] == "fine"
