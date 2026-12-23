@@ -24,12 +24,19 @@ _FAILED = {"error", "failed", "failure", "rejected", "timeout", "blocked"}
 
 # What agents/base-agent/agent.py answers when an agent has no logic of its own: the task repeated back, no work done.
 _ECHO_PREFIX = "Task received by "
+# HyperCrew tasks (backend/app/crew/dispatch.py) stay out of memory both ways. The verifier takes the proposed change to
+# end at the LAST "--- END ---" in its task, so a recalled older run placed after it could alter what gets reviewed.
+_HYPERCREW_MARK = "[hypercrew stage:"
 
 _pending: Set["asyncio.Task[None]"] = set()
 
 
 def _url() -> str:
     return os.getenv("BRAIN_MEMORY_URL", DEFAULT_URL).strip().rstrip("/")
+
+
+def _in_use(description: str) -> bool:
+    return bool(_url()) and bool(description.strip()) and _HYPERCREW_MARK not in description.lower()
 
 
 def _warn(event: str, reason: str) -> None:
@@ -62,9 +69,9 @@ def result_text(result: Any, depth: int = 0) -> str:
 
 async def recall_block(description: str, headers: Dict[str, str]) -> str:
     """A prompt block with similar past tasks, or "". Never raises."""
-    url = _url()
-    if not url or not description.strip():
+    if not _in_use(description):
         return ""
+    url = _url()
     try:
         async with httpx.AsyncClient(timeout=RECALL_TIMEOUT) as client:
             # wait_for: httpx's timeout is per network step, this is the limit for the whole call
@@ -114,7 +121,7 @@ async def _remember(task_id: str, agent: str, description: str, text: str, heade
 def remember_later(task_id: str, agent: str, description: str, result: Any, headers: Dict[str, str]) -> None:
     """Save a finished task in the background. Failures, empty replies and echoes are not saved. Never raises."""
     try:
-        if not _url() or not description.strip() or is_failure(result):
+        if not _in_use(description) or is_failure(result):
             return
         text = result_text(result)
         if not text or text.startswith(_ECHO_PREFIX):
