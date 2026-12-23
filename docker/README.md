@@ -232,7 +232,7 @@ docker-compose -f docker-compose.test.yml up --abort-on-container-exit
 
 # Production
 REGISTRY=myregistry VERSION=v1.0 docker buildx bake --push
-docker-compose -f docker-compose.prod.yml up -d
+docker compose -f docker-compose.yml -f docker-compose.secrets.yml up -d
 
 # Monitor
 ./scripts/docker-health-monitor.sh --watch

@@ -1,7 +1,7 @@
 # ════════════════════════════════════════════════════════════════════════════════
-# docker-compose.prod.yml — PRODUCTION HARDENED WITH ZERO-TRUST
+# ARCHIVED 2026-12-23 (was docker-compose.prod.yml): an unfinished draft that never ran.
 # mTLS, network policies, secrets management
-# ⚠️ DO NOT RUN THIS ON THE LIVE STACK. It is an unfinished draft (checked 2026-12-23):
+# ⚠️ DO NOT RUN THIS ON THE LIVE STACK (checked 2026-12-23):
 #   - redis would accept TLS connections only, and no service is set up to use TLS
 #   - ENABLE_MTLS / TLS_*_PATH are not read by any code, so they protect nothing
 #   - its subnets (172.20-24.0.0/16) overlap networks the live stack already uses
