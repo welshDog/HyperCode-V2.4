@@ -10,8 +10,8 @@
 #   agents        → coder-agent, mcp-gateway, broski-pets-bridge,
 #                   crew-orchestrator, goal-keeper, project-strategist,
 #                   frontend-specialist, backend-specialist, database-architect,
-#                   qa-engineer, devops-engineer
-#   (super-hyper-broski-agent, security-engineer, system-architect,
+#                   qa-engineer, devops-engineer, security-engineer
+#   (super-hyper-broski-agent, system-architect,
 #    test-agent, throttle-agent, tips-tricks-writer live ONLY in
 #    docker-compose.agents-full.yml — not in this file)
 #   discord       → broski-bot
@@ -1781,6 +1781,61 @@ services:
         condition: service_healthy
     healthcheck:
       test: ["CMD", "curl", "-f", "http://localhost:8006/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+    deploy:
+      resources:
+        limits:
+          cpus: "0.5"
+          memory: 512M
+        reservations:
+          cpus: "0.1"
+          memory: 128M
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "10m"
+        max-file: "3"
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+
+  security-engineer:
+    profiles: ["agents"]
+    build:
+      context: ./agents/06-security-engineer
+      dockerfile: Dockerfile
+    container_name: security-engineer
+    restart: unless-stopped
+    environment:
+      - CORE_URL=http://hypercode-core:8000
+      - AGENT_ROLE=security-engineer
+      # Same crew model connection as qa-engineer. Empty = tasks report an error.
+      - CREW_LLM_BASE_URL=${CREW_LLM_BASE_URL:-}
+      - CREW_LLM_AUTH_TOKEN=${ANTHROPIC_AUTH_TOKEN:-freecc}
+      - CREW_LLM_MODEL=${CREW_LLM_MODEL:-claude-sonnet-5}
+      - AGENT_PORT=8007
+      - HYPERCODE_API_KEY=${API_KEY:-}
+      - ANTHROPIC_API_KEY=${ANTHROPIC_API_KEY}
+    volumes:
+      - ./agents/06-security-engineer:/app
+      - ./Configuration_Kit:/app/hive_mind:ro
+      - ./agents/shared:/app/shared:ro
+      - ./agents/base-agent/agent.py:/app/base_agent.py:ro
+      - ./agents/HYPER-AGENT-BIBLE.md:/app/HYPER-AGENT-BIBLE.md:ro
+      - agent_memory:/app/memory
+    networks:
+      - agents-net
+      - data-net
+    ports:
+      - "127.0.0.1:8007:8007"
+    depends_on:
+      hypercode-core:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8007/health"]
       interval: 30s
       timeout: 10s
       retries: 3

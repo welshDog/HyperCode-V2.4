@@ -62,7 +62,7 @@ RUN pip install --no-cache-dir /wheels/* && \
     rm -rf /wheels
 
 # Copy application code (after deps for better caching)
-COPY agent.py .
+COPY agent.py crew_answer.py ./
 COPY base_agent.py .
 COPY config.json .
 

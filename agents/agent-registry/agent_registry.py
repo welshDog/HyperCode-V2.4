@@ -100,7 +100,7 @@ ROSTER: dict[str, dict[str, Any]] = {
     "hyper-worker":            {"role": "General task execution agent", "source": "agents.yml [hyper]", "expected": False},
     "agent-x":                 {"role": "Experimental agent X", "source": "agents.yml [hyper]", "expected": False},
     # Full-roster extras (docker-compose.agents-full.yml only)
-    "security-engineer":       {"role": "Security review specialist (port 8007)", "source": "agents-full.yml", "expected": False},
+    "security-engineer":       {"role": "Security review specialist (port 8007)", "source": "agents.yml [agents]", "expected": False},
     "system-architect":        {"role": "System design specialist (port 8008)", "source": "agents-full.yml", "expected": False},
     "tips-tricks-writer":      {"role": "ND-friendly docs writer (port 8009)", "source": "agents-full.yml", "expected": False},
     "throttle-agent":          {"role": "Resource throttling governor", "source": "agents-full.yml", "expected": False},
