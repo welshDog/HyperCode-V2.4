@@ -18,7 +18,7 @@ services:
       - /tmp:rw,noexec,nosuid,size=64m
     cap_drop:
       - ALL
-    security_opt:
+    security_opt: !override  # the base file sets this too; replace it, don't add a duplicate
       - no-new-privileges:true
     restart: unless-stopped
     ports:
@@ -86,7 +86,7 @@ services:
       - /tmp:rw,noexec,nosuid,size=64m
     cap_drop:
       - ALL
-    security_opt:
+    security_opt: !override  # the base file sets this too; replace it, don't add a duplicate
       - no-new-privileges:true
     restart: unless-stopped
     command: ["python", "-m", "worker"]

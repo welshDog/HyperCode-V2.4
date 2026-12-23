@@ -162,9 +162,7 @@ jobs:
   compose-validate:
     name: Docker Compose Validate
     runs-on: ubuntu-latest
-    # Advisory until the last 7 files are fixed (measured 2026-12-23, Compose v5.1.3):
-    #   hyperhealth, mcp-gateway, agents-full, hyper-agents: repeat a security_opt line
-    #     the base already has; this Compose version rejects the merged duplicate
+    # Advisory until the last 3 files are fixed (measured 2026-12-23, Compose v5.1.3):
     #   agents-lite, memory-limits: tune services the base stack does not define
     #   trae: needs crew-orchestrator, which only exists with --profile agents
     # Remove continue-on-error once they pass.

@@ -5,6 +5,7 @@ import subprocess
 import sys
 from pathlib import Path
 
+import pytest
 import yaml
 
 ROOT = Path(__file__).resolve().parents[3]
@@ -166,3 +167,15 @@ def test_cli_check_mode_passes_and_fails_on_drift(tmp_path):
     )
     assert result.returncode == 1
     assert "DHI SOURCE CONTRACT: FAIL" in result.stdout
+
+
+@pytest.mark.parametrize("value, ok", [("no-new-privileges:true", True), ("no-new-privileges:false", False)])
+def test_override_tag_is_read_and_still_checked(tmp_path, value, ok):
+    compose, _ = _fixture(tmp_path)
+    text = compose.read_text(encoding="utf-8")
+    plain = "security_opt:\n    - no-new-privileges:true"
+    assert plain in text
+    compose.write_text(text.replace(plain, f"security_opt: !override\n    - {value}"), encoding="utf-8")
+    failures = _check(compose)
+    assert not any("cannot read" in item for item in failures)
+    assert any("no-new-privileges:true" in item for item in failures) is not ok
