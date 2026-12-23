@@ -48,6 +48,7 @@ How to answer:
 MASK = "[HIDDEN-SECRET]"
 _WORD = r"(?:password|passwd|passphrase|pwd|secret|token|api[_\-]?key|private[_\-]?key)[\w\-]{0,40}"
 _NAME = r"[\w\-]{0,60}" + _WORD  # bounded, and only used anchored: open-ended repeats crawl on very long words
+_REF = r"[${<\[]|\.{0,2}/[\w.\-]+/"  # value that points elsewhere: ${VAR}, <placeholder>, [LIST], /path/to/file
 _SECRETS = [
     (re.compile(r"-----BEGIN [A-Z ]*PRIVATE KEY-----.*?(?:-----END [A-Z ]*PRIVATE KEY-----|\Z)", re.S), MASK),
     (re.compile(r"\b(?:sk|pk|rk|whsec|ghp|gho|ghs|ghu|github_pat|xox[abposr]|glpat|hf|nvapi)[-_][A-Za-z0-9_\-]{12,}"), MASK),
@@ -57,9 +58,11 @@ _SECRETS = [
     (re.compile(r"(?i)\b(bearer\s+)[A-Za-z0-9._\-]{12,}"), r"\g<1>" + MASK),
     (re.compile(r"(://[^\s:/@]*:)(?![${<\[])[^\s@/]+(?=@)"), r"\g<1>" + MASK),
     # name = "value", "name": "value" (also with escaped quotes)
-    (re.compile(r"(?i)(" + _WORD + r"\\?[\"']?\s*(?::\s*\w+\s*)?[:=]\s*\\?([\"']))(?![${<\[])[^\"'\\\n]{4,}(?=\\?\2)"), r"\g<1>" + MASK),
-    # NAME=value or name: value on a line of its own (.env, YAML)
-    (re.compile(r"(?im)^([ \t\-]*(?:export\s+)?" + _NAME + r"\s*[:=][ \t]*)(?![${<\[\"']|(?:inherit|required|optional)\b)[^\s\"'(){}\[\],;]{6,}[ \t]*$"), r"\g<1>" + MASK),
+    (re.compile(r"(?i)(" + _WORD + r"\\?[\"']?\s*(?::\s*\w+\s*)?[:=]\s*\\?([\"']))(?!" + _REF + r")[^\"'\\\n]{4,}(?=\\?\2)"), r"\g<1>" + MASK),
+    # NAME=value on a line of its own (.env, also in a diff): any value
+    (re.compile(r"(?m)^([ \t+\-]*(?:export\s+)?(?=[A-Z0-9_]+=)(?i:" + _NAME + r")=)(?!" + _REF + r"|[\"'])[^\s\"'(){}\[\],;]{6,}[ \t]*$"), r"\g<1>" + MASK),
+    # name: value or name = value (YAML, ini): not when the value is just a word, which is usually a type or a variable
+    (re.compile(r"(?im)^([ \t+\-]*" + _NAME + r"\s*[:=][ \t]*)(?!" + _REF + r"|[=\"']|[a-z_.\-]+[ \t]*$)[^\s\"'(){}\[\],;]{6,}[ \t]*$"), r"\g<1>" + MASK),
 ]
 
 
@@ -91,6 +94,23 @@ def _hide_in(value: Any) -> tuple[Any, int]:
     return value, 0
 
 
+def hide_task(task: str, context: Optional[dict[str, Any]] = None) -> tuple[str, int]:
+    """(the task and its context as one text with likely credentials masked, how many)."""
+    material, hidden = hide_secrets(task.strip())
+    if context:
+        safe, n = _hide_in(context)
+        material += f"\n\nCONTEXT:\n{json.dumps(safe, default=str)}"
+        hidden += n
+    return material, hidden
+
+
+def hidden_note(hidden: int) -> str:
+    if not hidden:
+        return ""
+    return (f"\n\n(Hidden before sending: {hidden} value(s) that looked like a password or key. "
+            "If any is real, change it and keep it out of code and messages.)")
+
+
 class CrewAnswerError(Exception):
     """No usable answer."""
 
@@ -118,11 +138,7 @@ def _call(url: str, body: bytes, headers: dict[str, str]) -> Any:
 
 async def answer(role: str, task: str, context: Optional[dict[str, Any]] = None) -> dict[str, Any]:
     """`role` is the agent's own instructions. Returns base-agent's result dict."""
-    material, hidden = hide_secrets(task.strip())
-    if context:
-        safe, n = _hide_in(context)
-        material += f"\n\nCONTEXT:\n{json.dumps(safe, default=str)}"
-        hidden += n
+    material, hidden = hide_task(task, context)
     prompt = f"{role.strip()}\n{_COMMON}\n\nTASK:\n{material}"
     if len(prompt) > MAX_PROMPT_CHARS:  # an answer to a cut-off task would look complete and not be
         raise CrewAnswerError(f"task too long ({len(prompt)} > {MAX_PROMPT_CHARS} characters); split it")
@@ -149,7 +165,4 @@ async def answer(role: str, task: str, context: Optional[dict[str, Any]] = None)
     _LOG.info("crew_answer model=%s elapsed=%.1fs stop=%s chars=%d", model, _clock() - started, str(stop)[:30], len(text))
     if stop == "max_tokens":
         text += "\n\n(Answer cut short: it reached the length limit.)"
-    if hidden:
-        text += (f"\n\n(Hidden before sending: {hidden} value(s) that looked like a password or key. "
-                 "If any is real, change it and keep it out of code and messages.)")
-    return {"status": "completed", "result": text, "model": model}
+    return {"status": "completed", "result": text + hidden_note(hidden), "model": model}
