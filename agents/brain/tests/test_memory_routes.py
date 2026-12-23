@@ -1,13 +1,14 @@
 """/remember and /recall over a fake collection: auth, honest failures, relevance cut-off, no stored secrets."""
 import asyncio
 import sys
+import types
 from pathlib import Path
 
 import pytest
 from fastapi.testclient import TestClient
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from agent import AgentConfig, BrainAgent, load_once_embedding, redact  # noqa: E402
+from agent import AgentConfig, BrainAgent, TextModel, redact  # noqa: E402
 
 KEY = {"X-API-Key": "k"}
 
@@ -16,12 +17,13 @@ class FakeCollection:
     def __init__(self):
         self.rows, self.distance, self.broken = {}, 0.1, False
 
-    def upsert(self, documents, metadatas, ids):
+    # No defaults: Chroma must be given vectors. From text alone it loads its own model again on every call.
+    def upsert(self, documents, embeddings, metadatas, ids):
         if self.broken:
             raise RuntimeError("chroma gone")
         self.rows[ids[0]] = (documents[0], metadatas[0])
 
-    def query(self, query_texts, n_results, include):
+    def query(self, query_embeddings, n_results, include):
         if self.broken:
             raise RuntimeError("chroma gone")
         rows = list(self.rows.values())[:n_results]
@@ -35,6 +37,7 @@ def brain(monkeypatch):
     monkeypatch.delenv("HYPERCODE_API_KEY_FILE", raising=False)
     agent = BrainAgent(AgentConfig())
     agent._collection = FakeCollection()
+    agent._text_model = lambda text: [1.0, 0.0]
     return agent
 
 
@@ -95,36 +98,83 @@ def test_ordinary_text_is_untouched():
     assert redact(text) == text
 
 
-def test_the_model_is_loaded_once_and_the_collection_name_is_kept(monkeypatch):
+def test_the_model_is_loaded_once_for_many_calls(brain, monkeypatch):
     from chromadb.utils import embedding_functions as ef
     loads = []
+    batches, unpadded = [], []
 
     class Model:
         def __init__(self):
             loads.append(1)
+            self.tokenizer = types.SimpleNamespace(no_padding=lambda: unpadded.append(len(batches)))
 
         def __call__(self, input):
+            batches.append(len(input))
             return [[1.0, 0.0] for _ in input]
 
     monkeypatch.setattr(ef, "ONNXMiniLM_L6_V2", Model)
-    embed = load_once_embedding()
+    brain._text_model = None
     for _ in range(3):
-        assert len(embed(["a", "b"])) == 2
-    assert len(loads) == 1
-    assert embed.name() == ef.DefaultEmbeddingFunction.name()  # a different name would lock us out of saved collections
+        assert brain._vector("a") == [1.0, 0.0]
+    assert isinstance(brain._text_model, TextModel) and len(loads) == 1
+    assert batches == [1, 1, 1] and unpadded == [1]  # padding off once, after the first call
 
 
 def test_starts_warm_without_waiting(brain):
     async def go():
-        searched = asyncio.Event()
+        never = asyncio.Event()
 
         async def search(query, limit, max_distance):
-            await searched.wait()
+            await never.wait()
 
         brain._search = search
         await asyncio.wait_for(brain.initialize(), 1)  # returns while the warm-up is still running
         assert not brain._warm_up.done()
-        searched.set()
-        await brain._warm_up
+        brain._warm_up.cancel()
 
     asyncio.run(go())
+
+
+def test_keeps_searching_even_after_a_failed_round(brain, monkeypatch):
+    agent = sys.modules[type(brain).__module__]
+    monkeypatch.setattr(agent, "keep_warm_seconds", lambda: 0.01)
+
+    async def go():
+        rounds, enough = [], asyncio.Event()
+
+        async def search(query, limit, max_distance):
+            rounds.append(query)
+            if len(rounds) == 1:
+                raise RuntimeError("chroma away")
+            if len(rounds) == 3:
+                enough.set()
+
+        brain._search = search
+        await brain.initialize()
+        await asyncio.wait_for(enough.wait(), 5)
+        brain._warm_up.cancel()
+
+    asyncio.run(go())
+
+
+def test_off_means_one_warm_up_only(brain, monkeypatch):
+    monkeypatch.setenv("BRAIN_KEEP_WARM_SECONDS", "0")
+
+    async def go():
+        rounds = []
+
+        async def search(query, limit, max_distance):
+            rounds.append(query)
+
+        brain._search = search
+        await brain.initialize()
+        await asyncio.wait_for(brain._warm_up, 5)
+        assert len(rounds) == 1
+
+    asyncio.run(go())
+
+
+@pytest.mark.parametrize("value, seconds", [("", 240), ("600", 600), ("0", 0), ("-5", 0), ("1", 30), ("soon", 240), ("nan", 0)])
+def test_keep_warm_setting(brain, monkeypatch, value, seconds):
+    monkeypatch.setenv("BRAIN_KEEP_WARM_SECONDS", value)
+    assert sys.modules[type(brain).__module__].keep_warm_seconds() == seconds
