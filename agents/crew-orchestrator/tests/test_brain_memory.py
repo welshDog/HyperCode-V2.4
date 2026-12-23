@@ -143,6 +143,8 @@ async def test_saving_does_not_delay_the_answer(net):
     {"status": "completed", "result": {"status": "error", "message": "LLM proxy unreachable"}},
     {"status": "error", "message": "boom"},
     {"status": "success", "result": ""},
+    # the real reply of an agent that has no logic of its own (base-agent's default process_task)
+    {"status": "completed", "result": {"message": "Task received by qa-engineer: Speed up the orders query"}},
 ])
 async def test_failures_and_empty_replies_are_not_saved(net, run, bad):
     net.agent = lambda: httpx.Response(200, json=bad)
