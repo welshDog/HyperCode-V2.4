@@ -56,6 +56,12 @@ try:
 except ImportError:
     from result_writer import write_and_sync
 
+# Swarm memory: the Brain agent's /recall and /remember
+try:
+    from . import brain_memory
+except ImportError:
+    import brain_memory
+
 # Safety Shepherd gate for downstream dispatch (P0-2 remaining intercept)
 try:
     from . import safety_gate
@@ -764,6 +770,8 @@ async def execute_task(
     # Loadout first (agent's mandatory skills), then routed situational skills.
     plan_description += loadout_block(resolve_loadout_skills(task.agent))
     plan_description += _routed_skills_block(routed_skills)
+    # Background from similar finished tasks. "" when the Brain agent is off, slow or has nothing close.
+    plan_description += await brain_memory.recall_block(task.description, _agent_auth_headers())
     logger.info(
         json.dumps(
             {
@@ -908,6 +916,10 @@ async def execute_task(
          "routed_skills": [s.get("id") for s in routed_skills]},
     )
 
+    # Remember each agent's result for future tasks (runs in the background, never fails this one)
+    for _name, _result in results.items():
+        brain_memory.remember_later(task.id, _name, task.description, _result, _agent_auth_headers())
+
     # ── Post-run: write results to ./results (obsidian-watcher pushes them) ────
     _duration = perf_counter() - _t_start
     obsidian_sync_info: dict = {"status": "skipped"}
@@ -987,9 +999,12 @@ async def dispatch_task(
             )
         )
 
+    memory_block = await brain_memory.recall_block(task_text, _agent_auth_headers())
+
     payload = {
         "id": task_id,
-        "task": task_text + loadout_block(resolve_loadout_skills(agent_name)) + _routed_skills_block(routed_skills),
+        "task": task_text + loadout_block(resolve_loadout_skills(agent_name)) + _routed_skills_block(routed_skills)
+        + memory_block,
         "type": task_type,
         "context": request.context or {},
         "requires_approval": False,
@@ -1020,6 +1035,7 @@ async def dispatch_task(
             "task", task_id, "completed",
             {"agent": agent_name, "routed_skills": [s.get("id") for s in routed_skills]},
         )
+        brain_memory.remember_later(task_id, agent_name, task_text, resp.json(), _agent_auth_headers())
         return {
             "status": "completed",
             "task_id": task_id,
