@@ -1,4 +1,5 @@
 """/remember and /recall over a fake collection: auth, honest failures, relevance cut-off, no stored secrets."""
+import asyncio
 import sys
 from pathlib import Path
 
@@ -6,7 +7,7 @@ import pytest
 from fastapi.testclient import TestClient
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from agent import AgentConfig, BrainAgent, redact  # noqa: E402
+from agent import AgentConfig, BrainAgent, load_once_embedding, redact  # noqa: E402
 
 KEY = {"X-API-Key": "k"}
 
@@ -92,3 +93,38 @@ def test_credentials_are_masked_before_saving(http, brain, template):
 def test_ordinary_text_is_untouched():
     text = "TASK: count tokens per request\nRESPONSE: 512 tokens; see https://example.com/a:b and rotate the key"
     assert redact(text) == text
+
+
+def test_the_model_is_loaded_once_and_the_collection_name_is_kept(monkeypatch):
+    from chromadb.utils import embedding_functions as ef
+    loads = []
+
+    class Model:
+        def __init__(self):
+            loads.append(1)
+
+        def __call__(self, input):
+            return [[1.0, 0.0] for _ in input]
+
+    monkeypatch.setattr(ef, "ONNXMiniLM_L6_V2", Model)
+    embed = load_once_embedding()
+    for _ in range(3):
+        assert len(embed(["a", "b"])) == 2
+    assert len(loads) == 1
+    assert embed.name() == ef.DefaultEmbeddingFunction.name()  # a different name would lock us out of saved collections
+
+
+def test_starts_warm_without_waiting(brain):
+    async def go():
+        searched = asyncio.Event()
+
+        async def search(query, limit, max_distance):
+            await searched.wait()
+
+        brain._search = search
+        await asyncio.wait_for(brain.initialize(), 1)  # returns while the warm-up is still running
+        assert not brain._warm_up.done()
+        searched.set()
+        await brain._warm_up
+
+    asyncio.run(go())

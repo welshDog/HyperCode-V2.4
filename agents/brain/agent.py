@@ -10,6 +10,7 @@ Obsidian-vault knowledge system. This is the crew-orchestrator-integrated
 short-term/working memory for the agent swarm itself, backed by the `chroma`
 service already provisioned in docker-compose.observability.yml.
 """
+import asyncio
 import os
 import re
 import sys
@@ -40,6 +41,26 @@ def redact(text: str) -> str:
     return text
 
 
+def load_once_embedding():
+    """chromadb's default embedding, but with the model kept in memory.
+
+    DefaultEmbeddingFunction builds a new ONNX session on every call. That was almost the whole time of a lookup (Chroma
+    itself answers in ~0.03 s), and after an idle spell the file came from disk again: 11 s, past the crew's 4 s limit.
+    A subclass, so the name saved with the collection stays "default" and existing collections still open.
+    """
+    from chromadb.utils import embedding_functions
+
+    class LoadOnce(embedding_functions.DefaultEmbeddingFunction):
+        def __init__(self) -> None:
+            super().__init__()
+            self._model = embedding_functions.ONNXMiniLM_L6_V2()
+
+        def __call__(self, input):
+            return self._model(input)
+
+    return LoadOnce()
+
+
 class RememberRequest(BaseModel):
     task: str = Field(min_length=1, max_length=20_000)
     response: str = Field(min_length=1, max_length=20_000)
@@ -67,6 +88,10 @@ class BrainAgent(BaseAgent):
         self._chroma_client = None
         self._collection = None
         self._setup_memory_routes()
+
+    async def initialize(self) -> None:
+        # In the background, so /health answers at once. Failures are logged by _search and retried on first use.
+        self._warm_up = asyncio.create_task(self._search("warm up", 1, 0))
 
     def _setup_memory_routes(self) -> None:
         """Plain store/search for other agents: no LLM call. The base class's key check covers both routes."""
@@ -122,15 +147,13 @@ MEMORY SNAPSHOT (semantic recall, may be empty):
         if self._collection is not None:
             return self._collection
         try:
-            import asyncio
             import chromadb
-            from chromadb.utils import embedding_functions
 
             def _connect():
                 client = chromadb.HttpClient(host=self._chroma_host, port=self._chroma_port)
                 collection = client.get_or_create_collection(
                     name=self._collection_name,
-                    embedding_function=embedding_functions.DefaultEmbeddingFunction(),
+                    embedding_function=load_once_embedding(),
                     metadata={"hnsw:space": "cosine"},
                 )
                 return client, collection
@@ -147,7 +170,6 @@ MEMORY SNAPSHOT (semantic recall, may be empty):
         if collection is None:
             return "Chroma unavailable — no memory recall possible for this request."
         try:
-            import asyncio
 
             def _query():
                 return collection.query(query_texts=[task], n_results=n_results)
@@ -167,7 +189,6 @@ MEMORY SNAPSHOT (semantic recall, may be empty):
         if collection is None:
             return None
         try:
-            import asyncio
 
             def _query():
                 return collection.query(
@@ -194,7 +215,6 @@ MEMORY SNAPSHOT (semantic recall, may be empty):
         if collection is None:
             return False
         try:
-            import asyncio
             import uuid
             from datetime import datetime, timezone
 
