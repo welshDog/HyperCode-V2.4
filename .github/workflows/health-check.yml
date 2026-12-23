@@ -53,7 +53,7 @@ jobs:
       - name: 🔍 Check .env not committed
         run: |
           echo "Checking .env files are not committed..."
-          if find . -name ".env" -not -path "./.git/*" | grep -q .; then
+          if [ -n "$(find . -name ".env" -not -path "./.git/*" -print -quit)" ]; then
             echo "FAIL: .env file found in repo! Remove immediately."
             exit 1
           else
