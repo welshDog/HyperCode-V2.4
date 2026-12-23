@@ -14,6 +14,7 @@ import asyncio
 import os
 import re
 import sys
+import threading
 from typing import Any, Dict, List, Optional
 
 from fastapi import HTTPException
@@ -21,6 +22,20 @@ from pydantic import BaseModel, Field
 
 sys.path.append("/app")
 from base_agent import BaseAgent, AgentConfig
+
+DEFAULT_KEEP_WARM_S = 240.0
+
+
+def keep_warm_seconds() -> float:
+    """Seconds between wake-ups; 0 or less = only once at start. Not below 30, so a typo cannot keep the CPU busy."""
+    try:
+        value = float(os.getenv("BRAIN_KEEP_WARM_SECONDS", "") or DEFAULT_KEEP_WARM_S)
+    except ValueError:
+        return DEFAULT_KEEP_WARM_S
+    if value != value or value <= 0:  # nan or off
+        return 0.0
+    return max(value, 30.0)
+
 
 # Stored text is shown to other agents later, so anything that looks like a credential is masked before it is saved.
 _SECRET_PATTERNS = [
@@ -41,24 +56,28 @@ def redact(text: str) -> str:
     return text
 
 
-def load_once_embedding():
-    """chromadb's default embedding, but with the model kept in memory.
+class TextModel:
+    """chromadb's default text model, kept in memory and without the padding. Same vectors, so saved collections stay valid.
 
-    DefaultEmbeddingFunction builds a new ONNX session on every call. That was almost the whole time of a lookup (Chroma
-    itself answers in ~0.03 s), and after an idle spell the file came from disk again: 11 s, past the crew's 4 s limit.
-    A subclass, so the name saved with the collection stays "default" and existing collections still open.
+    Give Chroma these vectors, never the text: for the default model it ignores the function it was given and builds its own,
+    which loads the model again on every call (over 1 s of CPU, and far more on a busy laptop). Padding every text to 256
+    tokens cost another 0.5 s; without it a short question takes about 0.01-0.04 s.
     """
-    from chromadb.utils import embedding_functions
 
-    class LoadOnce(embedding_functions.DefaultEmbeddingFunction):
-        def __init__(self) -> None:
-            super().__init__()
-            self._model = embedding_functions.ONNXMiniLM_L6_V2()
+    def __init__(self) -> None:
+        from chromadb.utils.embedding_functions import ONNXMiniLM_L6_V2
 
-        def __call__(self, input):
-            return self._model(input)
+        self._model = ONNXMiniLM_L6_V2()
+        self._padded = True
+        self._lock = threading.Lock()  # the tokenizer must not be changed while another thread uses it
 
-    return LoadOnce()
+    def __call__(self, text: str) -> List[float]:
+        with self._lock:
+            vector = self._model([text])[0]
+            if self._padded:  # after the first call, which makes sure that the tokenizer's file is there
+                self._model.tokenizer.no_padding()
+                self._padded = False
+        return [float(x) for x in vector]
 
 
 class RememberRequest(BaseModel):
@@ -87,11 +106,26 @@ class BrainAgent(BaseAgent):
         self._collection_name = "hypercode_swarm_memory"
         self._chroma_client = None
         self._collection = None
+        self._text_model: Optional[TextModel] = None
+        self._text_model_lock = threading.Lock()
         self._setup_memory_routes()
 
     async def initialize(self) -> None:
         # In the background, so /health answers at once. Failures are logged by _search and retried on first use.
-        self._warm_up = asyncio.create_task(self._search("warm up", 1, 0))
+        self._warm_up = asyncio.create_task(self._keep_warm())
+
+    async def _keep_warm(self) -> None:
+        """A small search at start and then every few minutes. On a machine short of memory an idle agent is moved out to disk;
+        the next lookup then took over 8 s and the crew went on without memories."""
+        pause = keep_warm_seconds()
+        while True:
+            try:
+                await self._search("warm up", 1, 0)
+            except Exception as exc:  # one bad round must not end the loop
+                self.logger.warning("keep_warm_failed", error=str(exc))
+            if not pause:
+                return
+            await asyncio.sleep(pause)
 
     def _setup_memory_routes(self) -> None:
         """Plain store/search for other agents: no LLM call. The base class's key check covers both routes."""
@@ -143,6 +177,13 @@ MEMORY SNAPSHOT (semantic recall, may be empty):
         await self._remember(task, response)
         return response
 
+    def _vector(self, text: str) -> List[float]:
+        """Blocking: call it in a worker thread."""
+        with self._text_model_lock:
+            if self._text_model is None:
+                self._text_model = TextModel()
+        return self._text_model(text)
+
     async def _get_collection(self):
         if self._collection is not None:
             return self._collection
@@ -153,7 +194,6 @@ MEMORY SNAPSHOT (semantic recall, may be empty):
                 client = chromadb.HttpClient(host=self._chroma_host, port=self._chroma_port)
                 collection = client.get_or_create_collection(
                     name=self._collection_name,
-                    embedding_function=load_once_embedding(),
                     metadata={"hnsw:space": "cosine"},
                 )
                 return client, collection
@@ -172,7 +212,7 @@ MEMORY SNAPSHOT (semantic recall, may be empty):
         try:
 
             def _query():
-                return collection.query(query_texts=[task], n_results=n_results)
+                return collection.query(query_embeddings=[self._vector(task)], n_results=n_results)
 
             results = await asyncio.to_thread(_query)
             documents = results.get("documents", [[]])[0] if results.get("documents") else []
@@ -192,7 +232,7 @@ MEMORY SNAPSHOT (semantic recall, may be empty):
 
             def _query():
                 return collection.query(
-                    query_texts=[query], n_results=limit, include=["documents", "metadatas", "distances"]
+                    query_embeddings=[self._vector(query)], n_results=limit, include=["documents", "metadatas", "distances"]
                 )
 
             found = await asyncio.to_thread(_query)
@@ -223,7 +263,7 @@ MEMORY SNAPSHOT (semantic recall, may be empty):
             meta = {"source": source or self.config.name, "stored_at": datetime.now(timezone.utc).isoformat()}
 
             def _store():
-                collection.upsert(documents=[entry], metadatas=[meta], ids=[doc_id])
+                collection.upsert(documents=[entry], embeddings=[self._vector(entry)], metadatas=[meta], ids=[doc_id])
 
             await asyncio.to_thread(_store)
             return True
