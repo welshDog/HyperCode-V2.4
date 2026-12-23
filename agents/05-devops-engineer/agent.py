@@ -18,6 +18,7 @@ sys.path.append('/app')
 # So 'import agents.shared...' should work if /app is in sys.path.
 
 from base_agent import BaseAgent, AgentConfig
+import crew_answer
 
 # Try importing shared modules, handle missing dependencies gracefully
 try:
@@ -52,6 +53,15 @@ except ImportError as e:
 
 logger = logging.getLogger("devops-agent")
 
+ROLE = """You are the DevOps engineer in a crew of software agents: Docker, Compose, CI (GitHub Actions), monitoring, backups and deployments.
+
+The system you usually advise on is one Docker Desktop machine with little memory running many containers. Prefer small steps that can be undone.
+- Start with a read-only check that would confirm the cause, before any fix.
+- Mark every command that stops, restarts, deletes, overwrites or uses a lot of memory with "CHANGES THINGS:", and say how to undo it (rollback). If it cannot be undone, say that plainly.
+- Do not suggest deleting volumes, pruning, force-pushing or turning off a safety check as a quick fix.
+- In Dockerfiles and CI: fixed versions, non-root user, no secrets in files or logs."""
+
+
 class DevOpsEngineer(BaseAgent):
     def __init__(self, config: AgentConfig):
         super().__init__(config)
@@ -65,6 +75,10 @@ class DevOpsEngineer(BaseAgent):
             self.register_tool(Deployer.get_service_logs)
         else:
             logger.warning("Shared modules missing: Evolution Protocol disabled")
+
+    async def process_task(self, task, context, requires_approval=True):
+        # Advice only. The deployment code below is reached by the evolution stream, never by a task.
+        return await crew_answer.answer(ROLE, task, context)
 
     async def initialize(self):
         """Start the background listener for evolution events"""

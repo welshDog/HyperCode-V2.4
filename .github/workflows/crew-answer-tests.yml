@@ -1,0 +1,40 @@
+name: Crew Answer Tests
+
+# The shared "written answer" module, its per-agent copies, and the agents that use it. Standard library + pytest only.
+on:
+  pull_request:
+    paths:
+      - 'agents/shared/crew_answer.py'
+      - 'agents/shared/tests/test_crew_answer.py'
+      - 'agents/*/crew_answer.py'
+      - 'agents/05-devops-engineer/**'
+      - '.github/workflows/crew-answer-tests.yml'
+  push:
+    branches: [main]
+    paths:
+      - 'agents/shared/crew_answer.py'
+      - 'agents/shared/tests/test_crew_answer.py'
+      - 'agents/*/crew_answer.py'
+      - 'agents/05-devops-engineer/**'
+      - '.github/workflows/crew-answer-tests.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  crew-answer:
+    name: crew answer (pytest, Python 3.11)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: pip install pytest
+      - name: Shared module and copies
+        run: python -m pytest agents/shared/tests/test_crew_answer.py -q -p no:cacheprovider
+      - name: devops-engineer
+        working-directory: agents/05-devops-engineer
+        run: python -m pytest . -q -p no:cacheprovider

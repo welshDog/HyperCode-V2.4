@@ -78,7 +78,7 @@ RUN --mount=type=cache,target=/root/.cache/pip \
     rm -rf /wheels
 
 # Copy application code
-COPY agent.py .
+COPY agent.py crew_answer.py ./
 COPY base_agent.py .
 COPY config.json .
 
