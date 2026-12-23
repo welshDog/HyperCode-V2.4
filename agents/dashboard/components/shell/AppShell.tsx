@@ -9,6 +9,7 @@ import { PanicButton, PanicNotice } from '@/components/crew/PanicControl'
 import { FocusSessionControl } from '@/components/crew/FocusSessionControl'
 import { useSensory } from '@/components/sensory/SensoryProvider'
 import { ViewModeToggle, type ViewMode } from '@/components/shell/ViewModeToggle'
+import { TokenExpiryNotice } from '@/components/shell/TokenExpiryNotice'
 import { ToastProvider, useToast } from '@/components/ui/ToastProvider'
 
 type ShellContextValue = {
@@ -299,6 +300,7 @@ function AppShellInner({
       </aside>
 
       <main className="hc-main" role="main">
+        <TokenExpiryNotice />
         <PanicNotice />
         {children}
       </main>
