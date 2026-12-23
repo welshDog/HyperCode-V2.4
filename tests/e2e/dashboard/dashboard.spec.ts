@@ -140,6 +140,37 @@ test.describe('HyperCode dashboard e2e', () => {
     api.assertNoUnhandledApi()
   })
 
+  test('Token expiry warning shows on a phone, and stays hidden for the day after a reload', async ({ page }) => {
+    await seedLocalStorage(page)
+    await installDeterministicRouting(page, [
+      {
+        method: 'GET',
+        path: '/api/token-status',
+        json: { state: 'soon', daysLeft: 3, expiresAt: new Date(Date.now() + 3.5 * 86_400_000).toISOString() },
+      },
+      { method: 'GET', path: '/api/health', json: { healthy: true, timestamp: '2026-01-01T00:00:00Z' } },
+      { method: 'GET', path: '/api/orchestrator', json: { status: 'healthy' } },
+      { method: 'GET', path: '/api/healer/health', json: { status: 'healthy', timestamp: '2026-01-01T00:00:00Z' } },
+    ])
+
+    await page.setViewportSize({ width: 375, height: 812 })
+    await page.goto('/health')
+
+    const notice = page.getByTestId('token-expiry-notice')
+    await expect(notice).toContainText('runs out in 3 days')
+    const ok = await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth)
+    expect(ok).toBeTruthy()
+
+    await notice.getByRole('button', { name: 'Hide for today' }).click()
+    await expect(notice).toBeHidden()
+
+    const checked = page.waitForResponse((r) => r.url().endsWith('/api/token-status'))
+    await page.reload()
+    await checked
+    await expect(page.locator('.hc-topbar')).toBeVisible()
+    await expect(notice).toBeHidden()
+  })
+
   test('Health sweep shows toast sequence', async ({ page }) => {
     await seedLocalStorage(page)
     const api = await installDeterministicRouting(page, [
