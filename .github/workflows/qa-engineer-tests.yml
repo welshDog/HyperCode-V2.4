@@ -1,0 +1,33 @@
+name: QA Engineer Tests
+
+# Runs agents/04-qa-engineer's pytest suite: the HyperCrew verifier's safety tests and the ordinary-task answers.
+# The repo-level pytest config only covers backend/ and k8s/, so nothing else runs these. Standard library + pytest only.
+on:
+  pull_request:
+    paths:
+      - 'agents/04-qa-engineer/**'
+      - '.github/workflows/qa-engineer-tests.yml'
+  push:
+    branches: [main]
+    paths:
+      - 'agents/04-qa-engineer/**'
+      - '.github/workflows/qa-engineer-tests.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  qa-engineer:
+    name: qa-engineer (pytest, Python 3.11)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: pip install pytest
+      - name: Run the tests
+        working-directory: agents/04-qa-engineer
+        run: python -m pytest . -q -p no:cacheprovider

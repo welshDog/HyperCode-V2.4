@@ -6,13 +6,14 @@ import sys
 sys.path.append('/app')
 from base_agent import BaseAgent, AgentConfig
 import crew_verifier
+import qa_tasks
 
 class QAEngineer(BaseAgent):
     async def process_task(self, task, context, requires_approval=True):
-        # HyperCrew's verify stage gets a real (rules + model) review; every other task keeps the base behaviour.
+        # HyperCrew's verify stage gets a strict (rules + model) review with a verdict; other tasks get a written answer.
         if crew_verifier.is_verify_task(task):
             return await crew_verifier.verify(task)
-        return await super().process_task(task, context, requires_approval)
+        return await qa_tasks.answer(task, context)
 
     def build_system_prompt(self) -> str:
         base_prompt = super().build_system_prompt()
