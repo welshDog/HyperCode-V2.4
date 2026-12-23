@@ -15,7 +15,9 @@ import httpx
 logger = logging.getLogger("crew-orchestrator")
 
 DEFAULT_URL = "http://brain-agent:8080"
-RECALL_TIMEOUT = 4.0      # a task waits for this
+# A task waits for this. The first lookup after ~10 idle minutes measured 4.4-5.3 s (then under 1 s). Keep it small: an agent
+# may take 100 s after it, and hypercode-core gives up on the crew at 120 s.
+RECALL_TIMEOUT = 8.0
 REMEMBER_TIMEOUT = 120.0  # nothing waits; the Brain agent's first use loads its model (~40 s on a busy laptop)
 MAX_BLOCK_CHARS = 1500
 MAX_STORED_CHARS = 4000
