@@ -129,13 +129,12 @@ services:
         reservations:
           cpus: '2'
           memory: 4G
-
-    # Start policies
-    restart_policy:
-      condition: on-failure
-      delay: 5s
-      max_attempts: 3
-      window: 60s
+      # Start policies
+      restart_policy:
+        condition: on-failure
+        delay: 5s
+        max_attempts: 3
+        window: 60s
 
     # Logging
     logging:

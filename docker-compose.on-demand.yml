@@ -27,18 +27,8 @@ services:
     # No profile change — always on
     restart: always
 
-  # Infrastructure — always on
-  hypercode-core:
-    # No profile — core service always on
-
-  redis:
-    # No profile — always on
-
-  postgres:
-    # No profile — always on
-
-  hypercode-ollama:
-    # No profile — always on
+  # Infrastructure — always on: hypercode-core, redis, postgres and hypercode-ollama
+  # need no entry here (an empty one is invalid), they come from docker-compose.yml.
 
   # Observability — always on (unless profiled)
   prometheus:

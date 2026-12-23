@@ -176,15 +176,25 @@ jobs:
         env:
           MCP_GATEWAY_API_KEY: ci-placeholder
           POSTGRES_PASSWORD: ci-placeholder
+          ANTHROPIC_API_KEY: ci-placeholder
+          GF_SECURITY_ADMIN_PASSWORD: ci-placeholder
         run: |
+          docker compose version
+          # Real env files are never committed; empty ones let env_file: resolve.
+          touch .env agents/broski-bot/.env
           # Many files are overlays that only make sense on top of docker-compose.yml
           # (they reference its services and networks), so a file passes if it validates
           # on its own OR merged onto docker-compose.yml. Snippets, the vendored .claude
           # skill pack and archives are not part of the stack.
+          # Files that docker-compose.yml already includes are checked as part of it:
+          # adding them again as an overlay would load each of them twice.
+          INCLUDED=$(python3 -c "import yaml; print('\n'.join(i if isinstance(i, str) else i['path'] for i in yaml.safe_load(open('docker-compose.yml'))['include']))")
           FAILED=0
           while IFS= read -r -d '' f; do
             echo "Validating: $f"
-            if docker compose -f "$f" config --quiet 2>/dev/null; then
+            if grep -qxF "${f#./}" <<< "$INCLUDED"; then
+              echo "  SKIPPED (included by docker-compose.yml, checked there)"
+            elif docker compose -f "$f" config --quiet 2>/dev/null; then
               echo "  OK"
             elif docker compose -f docker-compose.yml -f "$f" config --quiet 2>/tmp/overlay.err; then
               echo "  OK (as an overlay of docker-compose.yml)"
