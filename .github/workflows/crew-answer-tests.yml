@@ -1,6 +1,6 @@
 name: Crew Answer Tests
 
-# The shared "written answer" module, its per-agent copies, and the agents that use it. Standard library + pytest only.
+# The shared "written answer" module, its per-agent copies, and the agents that use it. The code under test is standard library only.
 on:
   pull_request:
     paths:
@@ -32,7 +32,7 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.11'
-      - run: pip install pytest
+      - run: pip install pytest aiohttp   # aiohttp: imported by agents/shared/__init__.py
       - name: Shared module and copies
         run: python -m pytest agents/shared/tests/test_crew_answer.py -q -p no:cacheprovider
       - name: devops-engineer
