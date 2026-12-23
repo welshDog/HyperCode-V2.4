@@ -162,11 +162,12 @@ jobs:
   compose-validate:
     name: Docker Compose Validate
     runs-on: ubuntu-latest
-    # Advisory: on the CI runner's Compose, docker-compose.yml itself is rejected
-    # ("networks.agents-net conflicts with imported resource": the root file and its
-    # includes both define the same networks), and almost every overlay inherits that.
-    # Fixing it means editing the stack's network definitions, so it is tracked in
-    # NEXT_TASKS C11 instead of being changed here. The per-file reasons are printed.
+    # Advisory until the last 7 files are fixed (measured 2026-12-23, Compose v5.1.3):
+    #   hyperhealth, mcp-gateway, agents-full, hyper-agents: repeat a security_opt line
+    #     the base already has; this Compose version rejects the merged duplicate
+    #   agents-lite, memory-limits: tune services the base stack does not define
+    #   trae: needs crew-orchestrator, which only exists with --profile agents
+    # Remove continue-on-error once they pass.
     continue-on-error: true
     steps:
       - uses: actions/checkout@v4
