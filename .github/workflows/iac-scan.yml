@@ -162,9 +162,9 @@ jobs:
   compose-validate:
     name: Docker Compose Validate
     runs-on: ubuntu-latest
-    # Advisory until the last 3 files are fixed (measured 2026-12-23, Compose v5.1.3):
+    # Advisory until the last 4 files are fixed (measured 2026-12-23, Compose v5.1.3):
     #   agents-lite, memory-limits: tune services the base stack does not define
-    #   trae: needs crew-orchestrator, which only exists with --profile agents
+    #   agents-full, trae: need crew-orchestrator, which only exists with --profile agents
     # Remove continue-on-error once they pass.
     continue-on-error: true
     steps:
