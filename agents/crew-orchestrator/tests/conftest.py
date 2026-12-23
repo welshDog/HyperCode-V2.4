@@ -26,6 +26,12 @@ def _isolate_results_dir(tmp_path, monkeypatch):
     monkeypatch.setattr(result_writer, "RESULTS_DIR", tmp_path / "results")
 
 
+@pytest.fixture(autouse=True)
+def _brain_memory_off(monkeypatch):
+    """No test reaches a real Brain agent; test_brain_memory.py turns it on against a fake one."""
+    monkeypatch.setenv("BRAIN_MEMORY_URL", "")
+
+
 @pytest.fixture
 def mock_redis():
     mock = AsyncMock()

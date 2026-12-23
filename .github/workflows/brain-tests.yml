@@ -1,0 +1,36 @@
+name: Brain Agent Tests
+
+# Runs agents/brain's pytest suite (memory store/search routes) with the same requirements the image installs.
+# The repo-level pytest config only covers backend/ and k8s/, so nothing else would run these.
+on:
+  pull_request:
+    paths:
+      - 'agents/brain/**'
+      - '.github/workflows/brain-tests.yml'
+  push:
+    branches: [main]
+    paths:
+      - 'agents/brain/**'
+      - '.github/workflows/brain-tests.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  brain:
+    name: brain (pytest, Python 3.11)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'   # matches agents/brain/Dockerfile
+          cache: pip
+          cache-dependency-path: agents/brain/requirements.txt
+      - name: Install the agent's requirements
+        run: pip install -r agents/brain/requirements.txt pytest
+      - name: Run the tests
+        working-directory: agents/brain
+        run: python -m pytest tests -q -p no:cacheprovider
