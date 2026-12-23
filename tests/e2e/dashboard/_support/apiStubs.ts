@@ -29,6 +29,7 @@ function matchStub(stub: ApiStub, method: string, pathname: string): boolean {
 // method + path wins, because stubs.find() returns the first match.
 const DEFAULT_STUBS: ApiStub[] = [
   { method: 'GET', path: '/api/crew/panic', json: { paused: [] } },
+  { method: 'GET', path: '/api/token-status', json: { state: 'none' } },
   { method: 'GET', path: '/api/ops/dlq/stats', json: {} },
   { method: 'GET', path: '/api/ops/dlq', json: { items: [] } },
   // Browser calls to core go through the dashboard's same-origin proxy (/api/core/... -> core /api/v1/...),
