@@ -70,7 +70,7 @@ docker ps --format 'table {{.Names}}\t{{.Status}}'
 docker compose -f docker-compose.agents.yml up -d
 
 # Or lite mode (faster, fewer containers — great for low-RAM machines)
-docker compose -f docker-compose.agents-lite.yml up -d
+docker compose -f docker-compose.yml -f docker-compose.agents-lite.yml --profile agents up -d
 ```
 
 ---

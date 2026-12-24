@@ -64,7 +64,7 @@ docker compose -f docker-compose.yml -f docker-compose.nano.yml up
 
 ### Agents-lite (from existing docker-compose.agents-lite.yml)
 ```bash
-docker compose -f docker-compose.agents-lite.yml up
+docker compose -f docker-compose.yml -f docker-compose.agents-lite.yml --profile agents up -d
 ```
 
 ---

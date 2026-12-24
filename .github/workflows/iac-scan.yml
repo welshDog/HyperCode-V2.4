@@ -176,10 +176,6 @@ jobs:
   compose-validate:
     name: Docker Compose Validate
     runs-on: ubuntu-latest
-    # Advisory until the last 2 files are fixed (measured 2026-12-24, Compose v5.1.3):
-    #   agents-lite, memory-limits: tune services the base stack does not define
-    # Remove continue-on-error once they pass.
-    continue-on-error: true
     steps:
       - uses: actions/checkout@v4
 
