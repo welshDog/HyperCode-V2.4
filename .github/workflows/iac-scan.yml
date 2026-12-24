@@ -11,7 +11,20 @@ on:
       - 'helm/**'
       - 'k8s/**'
       - '.github/workflows/**'
+  # Same checks before the merge, so a broken file is caught in its own PR.
+  pull_request:
+    branches: [main, master]
+    paths:
+      - '**Dockerfile*'
+      - '**/docker-compose*.yml'
+      - 'helm/**'
+      - 'k8s/**'
+      - '.github/workflows/**'
   workflow_dispatch:
+
+concurrency:
+  group: iac-scan-${{ github.event_name }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   hadolint:
@@ -34,7 +47,7 @@ jobs:
           ignore: DL3008,DL3009,DL3018   # pin versions — advisory, not blocking
 
       - name: Upload Hadolint SARIF
-        if: always() && github.event.repository.private == false
+        if: always() && github.event.repository.private == false && github.event_name != 'pull_request'
         uses: github/codeql-action/upload-sarif@v4
         with:
           sarif_file: hadolint-results.sarif
@@ -79,7 +92,7 @@ jobs:
           severity: CRITICAL,HIGH,MEDIUM
 
       - name: Upload Trivy IaC SARIF
-        if: always() && github.event.repository.private == false
+        if: always() && github.event.repository.private == false && github.event_name != 'pull_request'
         uses: github/codeql-action/upload-sarif@v4
         with:
           sarif_file: trivy-iac.sarif
