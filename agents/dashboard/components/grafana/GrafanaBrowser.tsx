@@ -130,7 +130,7 @@ export function GrafanaBrowser(): React.JSX.Element {
               }}
             >
               <span style={{ fontSize: 11, fontWeight: 700 }}>{b.name}</span>
-              <span style={{ fontSize: 9, opacity: 0.65, whiteSpace: 'normal', lineHeight: 1.3 }}>{b.when}</span>
+              <span style={{ fontSize: 9, whiteSpace: 'normal', lineHeight: 1.3 }}>{b.when}</span>
             </button>
           )
         })}

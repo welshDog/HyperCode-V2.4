@@ -15,7 +15,7 @@ function getStatusStyle(status: ServiceStatus) {
       return {
         card: "bg-green-500/5 border-green-500/20 text-green-200",
         icon: <CheckCircle className="w-3 h-3 text-green-500" />,
-        badge: <span className="text-zinc-500" />,
+        badge: <span className="text-zinc-400" />,
       };
     case "starting":
     case "degraded":
@@ -27,8 +27,8 @@ function getStatusStyle(status: ServiceStatus) {
     case "unknown":
       return {
         card: "bg-zinc-800/50 border-zinc-700 text-zinc-400",
-        icon: <Activity className="w-3 h-3 text-zinc-500" />,
-        badge: <span className="text-zinc-500 font-medium">UNKNOWN</span>,
+        icon: <Activity className="w-3 h-3 text-zinc-400" />,
+        badge: <span className="text-zinc-400 font-medium">UNKNOWN</span>,
       };
     case "down":
     case "unhealthy":
@@ -131,7 +131,7 @@ export function SystemHealth() {
                   <SparkLine data={history} width={48} height={16} />
                 )}
                 {service.status === "healthy" ? (
-                  <span className="text-zinc-500 tabular-nums">{Math.round(service.latency_ms || 0)}ms</span>
+                  <span className="text-zinc-400 tabular-nums">{Math.round(service.latency_ms || 0)}ms</span>
                 ) : (
                   badge
                 )}
@@ -145,7 +145,7 @@ export function SystemHealth() {
       <div className="mt-3 border-t border-zinc-800 pt-3">
         <button
           onClick={() => setShowOffline((v) => !v)}
-          className="flex items-center gap-1.5 text-xs text-zinc-500 hover:text-zinc-300 transition-colors"
+          className="flex items-center gap-1.5 bg-transparent text-xs text-zinc-400 hover:text-zinc-200 transition-colors"
         >
           {showOffline ? <ChevronUp className="w-3 h-3" /> : <ChevronDown className="w-3 h-3" />}
           Ghost Agents

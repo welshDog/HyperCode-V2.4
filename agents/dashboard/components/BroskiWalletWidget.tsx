@@ -126,18 +126,18 @@ export function BroskiWalletWidget() {
 
       <div className="flex items-end justify-between gap-3">
         <div className="min-w-0">
-          <div className="text-xs text-zinc-500">Coins</div>
+          <div className="text-xs text-zinc-400">Coins</div>
           <div
             data-testid="coins-value"
             className="text-2xl font-bold text-yellow-300 tracking-tight"
           >
             {wallet.coins.toLocaleString()}
           </div>
-          <div className="text-[10px] text-zinc-500 truncate" title={wallet.level_name}>
+          <div className="text-[10px] text-zinc-400 truncate" title={wallet.level_name}>
             {wallet.level_name}
           </div>
         </div>
-        <div className="flex items-center gap-2 text-zinc-500 shrink-0">
+        <div className="flex items-center gap-2 text-zinc-400 shrink-0">
           <GraduationCap className="w-4 h-4" />
           <span className="text-[10px] font-bold uppercase tracking-wider">
             XP
@@ -146,7 +146,7 @@ export function BroskiWalletWidget() {
       </div>
 
       <div className="mt-3">
-        <div className="flex justify-between text-[10px] text-zinc-500 mb-1">
+        <div className="flex justify-between text-[10px] text-zinc-400 mb-1">
           <span data-testid="xp-label">
             {progress?.isMax ? `${wallet.xp.toLocaleString()} XP` : `${wallet.xp.toLocaleString()} / ${progress?.next.toLocaleString()} XP`}
           </span>

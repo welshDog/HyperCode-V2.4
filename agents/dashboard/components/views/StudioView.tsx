@@ -18,8 +18,8 @@ const SAMPLE_TASKS: string[] = [
 
 const STATUS_META: Record<StudioStatus, { label: string; color: string; live: boolean }> = {
   idle: { label: 'ready', color: 'var(--text-secondary)', live: false },
-  pending: { label: 'starting', color: 'var(--accent-cyan)', live: true },
-  running: { label: 'building', color: 'var(--accent-cyan)', live: true },
+  pending: { label: 'starting', color: 'var(--accent-text)', live: true },
+  running: { label: 'building', color: 'var(--accent-text)', live: true },
   review: { label: 'review the diff', color: 'var(--accent-amber)', live: false },
   merged: { label: 'merged', color: 'var(--accent-green)', live: false },
   discarded: { label: 'discarded', color: 'var(--text-secondary)', live: false },
@@ -164,7 +164,7 @@ export function StudioView(): React.JSX.Element {
               </button>
             )}
             <span style={{ flex: 1 }} />
-            <span style={{ color: 'var(--text-secondary)', fontSize: 10, opacity: 0.6 }}>⌘⏎</span>
+            <span style={{ color: 'var(--text-secondary)', fontSize: 10 }}>⌘⏎</span>
           </div>
 
           {pending.map((ap) => (
@@ -197,7 +197,7 @@ export function StudioView(): React.JSX.Element {
           )}
 
           <div style={{ flex: 1 }} />
-          <p style={{ color: 'var(--text-secondary)', fontSize: 10, opacity: 0.55, lineHeight: 1.5, margin: 0 }}>
+          <p style={{ color: 'var(--text-secondary)', fontSize: 10, lineHeight: 1.5, margin: 0 }}>
             The agent works in a throwaway git worktree. Nothing touches your working tree until you merge.
           </p>
         </div>

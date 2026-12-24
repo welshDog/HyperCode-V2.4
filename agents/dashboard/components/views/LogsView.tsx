@@ -219,6 +219,9 @@ export function LogsView(): React.JSX.Element {
       <div
         ref={scrollerRef}
         className="hc-logs-body"
+        role="region"
+        aria-label="Log entries"
+        tabIndex={0}
         onScroll={() => {
           const el = scrollerRef.current
           if (!el) return

@@ -38,15 +38,15 @@ function FeedRow({ event }: { event: SafetyEvent }): React.JSX.Element {
       aria-label={`${event.decision} — ${event.agent}`}
     >
       <div className="flex items-center gap-2 text-[11px]">
-        <span className="text-gray-600 tabular-nums shrink-0">{eventTime(event.ts)}</span>
+        <span className="text-gray-400 tabular-nums shrink-0">{eventTime(event.ts)}</span>
         <span className={`rounded px-1.5 py-px font-semibold ${cfg.badge}`}>{event.decision}</span>
         <span className="text-gray-300 truncate">{event.agent}</span>
         {event.decision === 'ESCALATE' && event.approval_id && (
           <span className="ml-auto shrink-0 text-amber-400/70">awaiting human</span>
         )}
       </div>
-      {detail && <p className="mt-0.5 text-[10px] text-gray-600 truncate">{detail}</p>}
-      {event.reason && <p className="mt-0.5 text-[10px] text-gray-500 truncate">{event.reason}</p>}
+      {detail && <p className="mt-0.5 text-[10px] text-gray-400 truncate">{detail}</p>}
+      {event.reason && <p className="mt-0.5 text-[10px] text-gray-400 truncate">{event.reason}</p>}
     </li>
   )
 }
@@ -98,7 +98,7 @@ export default function SafetyFeedPanel(): React.JSX.Element {
       </div>
 
       {/* operator status strip */}
-      <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[10px] text-gray-500">
+      <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[10px] text-gray-400">
         <span className={stats.pending > 0 ? 'text-amber-400 font-semibold' : ''}>
           {stats.pending} awaiting approval
         </span>
@@ -119,7 +119,7 @@ export default function SafetyFeedPanel(): React.JSX.Element {
             onClick={() => setBucket(t.id)}
             aria-pressed={bucket === t.id}
             className={`rounded px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider ${
-              bucket === t.id ? 'bg-gray-800 text-gray-200' : 'text-gray-500 hover:text-gray-300'
+              bucket === t.id ? 'bg-gray-800 text-gray-200' : 'bg-transparent text-gray-400 hover:text-gray-200'
             }`}
           >
             {t.label}
@@ -137,15 +137,15 @@ export default function SafetyFeedPanel(): React.JSX.Element {
       )}
 
       {loading && !error && (
-        <p className="text-xs text-gray-500 animate-pulse">Listening for verdicts…</p>
+        <p className="text-xs text-gray-400 animate-pulse">Listening for verdicts…</p>
       )}
 
       {!loading && !error && events.length === 0 && (
-        <p className="text-xs text-gray-500">No verdicts yet — the Shepherd is watching.</p>
+        <p className="text-xs text-gray-400">No verdicts yet — the Shepherd is watching.</p>
       )}
 
       {!loading && !error && events.length > 0 && shown.length === 0 && (
-        <p className="text-xs text-gray-500">
+        <p className="text-xs text-gray-400">
           {bucket === 'action' ? 'Nothing awaiting a human right now.' : 'Nothing blocked in this view.'}
         </p>
       )}

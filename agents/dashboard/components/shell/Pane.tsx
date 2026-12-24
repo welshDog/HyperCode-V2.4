@@ -8,11 +8,13 @@ export interface PaneProps {
   gridArea:      string
   focused:       boolean
   onFocusToggle: () => void
+  /** Set when nothing inside can take focus, so the keyboard can still scroll the pane. */
+  keyboardScroll?: boolean
   children:      React.ReactNode
 }
 
 export function Pane({
-  id, title, gridArea, focused, onFocusToggle, children
+  id, title, gridArea, focused, onFocusToggle, keyboardScroll = false, children
 }: PaneProps): React.JSX.Element {
   const titleId = `pane-${id}-title`
   return (
@@ -36,7 +38,10 @@ export function Pane({
           {focused ? '\u2715 Exit Focus' : '\u26F6 Focus'}
         </button>
       </div>
-      <div className="pane-body">
+      <div
+        className="pane-body"
+        {...(keyboardScroll ? { role: 'group', 'aria-labelledby': titleId, tabIndex: 0 } : {})}
+      >
         {children}
       </div>
     </div>

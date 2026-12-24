@@ -141,24 +141,24 @@ export function ApprovalModal() {
           {/* Content */}
           <div className="p-6 space-y-4 font-mono text-sm">
              <div className="grid grid-cols-[100px_1fr] gap-2">
-                <span className="text-zinc-500 uppercase text-xs">Task ID</span>
+                <span className="text-zinc-400 uppercase text-xs">Task ID</span>
                 <span className="text-zinc-300">{currentRequest.task_id}</span>
                 
-                <span className="text-zinc-500 uppercase text-xs">Agent</span>
+                <span className="text-zinc-400 uppercase text-xs">Agent</span>
                 <span className="text-cyan-400 font-bold">{currentRequest.agent || "Orchestrator"}</span>
                 
-                <span className="text-zinc-500 uppercase text-xs">Risk Level</span>
+                <span className="text-zinc-400 uppercase text-xs">Risk Level</span>
                 <span className="text-emerald-400">{currentRequest.risk_level || "Unknown"}</span>
              </div>
              
              <div id="approval-description" className="bg-black/40 border border-zinc-800 p-3 rounded text-zinc-300">
-                <p className="text-xs text-zinc-500 mb-1 uppercase">Description</p>
+                <p className="text-xs text-zinc-400 mb-1 uppercase">Description</p>
                 {currentRequest.description}
              </div>
              
              {currentRequest.plan && (
                  <div className="bg-black/40 border border-zinc-800 p-3 rounded text-zinc-300 max-h-32 overflow-y-auto">
-                    <p className="text-xs text-zinc-500 mb-1 uppercase">Proposed Plan</p>
+                    <p className="text-xs text-zinc-400 mb-1 uppercase">Proposed Plan</p>
                     {currentRequest.plan}
                  </div>
              )}

@@ -19,7 +19,7 @@ export default function MissionControlPage(): React.JSX.Element {
           <span className="font-mono text-cyan-400">HyperCode</span>{' '}
           <span className="text-white">Mission Control</span>
         </h1>
-        <span className="text-xs text-gray-600">fleet · safety · live</span>
+        <span className="text-xs text-gray-400">fleet · safety · live</span>
       </header>
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-4 items-start">

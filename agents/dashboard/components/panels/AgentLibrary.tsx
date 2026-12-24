@@ -85,7 +85,7 @@ export const AgentLibrary = () => {
                   <div className="text-xs font-bold text-gray-200 group-hover:text-white truncate">
                     {agent.name}
                   </div>
-                  <div className="text-[10px] text-gray-500 group-hover:text-cyan-400 truncate mt-0.5">
+                  <div className="text-[10px] text-gray-400 group-hover:text-cyan-400 truncate mt-0.5">
                     {agent.tools.join(' · ')}
                   </div>
                 </div>

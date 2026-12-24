@@ -77,7 +77,7 @@ export function MCPGatewayView(): React.JSX.Element {
         lineHeight: 1.6,
       }}>
         Tools are exposed over SSE (MCP transport). Use an MCP-capable client to list/call tools via{' '}
-        <span style={{ color: 'var(--accent-cyan)', fontFamily: 'var(--font-mono)' }}>http://localhost:8823/sse</span>.
+        <span style={{ color: 'var(--accent-text)', fontFamily: 'var(--font-mono)' }}>http://localhost:8823/sse</span>.
       </div>
     </div>
   )

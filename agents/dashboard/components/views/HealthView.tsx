@@ -101,7 +101,7 @@ export function HealthView(): React.JSX.Element {
     <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
       {initialLoading && <div style={{ color: 'var(--text-secondary)', padding: 16 }}>⏳ Loading health…</div>}
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 10 }}>
-        <div style={{ fontSize: 11, color: 'var(--text-secondary)' }}>Live checks via <span style={{ color: 'var(--accent-cyan)', fontFamily: 'var(--font-mono)' }}>/api/*</span>{' '}+ Docker feed via <span style={{ color: 'var(--accent-cyan)', fontFamily: 'var(--font-mono)' }}>/api/v1/orchestrator/system/health</span></div>
+        <div style={{ fontSize: 11, color: 'var(--text-secondary)' }}>Live checks via <span style={{ color: 'var(--accent-text)', fontFamily: 'var(--font-mono)' }}>/api/*</span>{' '}+ Docker feed via <span style={{ color: 'var(--accent-text)', fontFamily: 'var(--font-mono)' }}>/api/v1/orchestrator/system/health</span></div>
         <div style={{ display: 'flex', gap: 8 }}><button className="btn" onClick={() => void load(true)}>↻ Refresh</button><button className="btn" onClick={() => void refetchServices()}>↻ Services</button></div>
       </div>
 

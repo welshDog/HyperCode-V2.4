@@ -30,6 +30,7 @@
   --text-primary:     #e8f0fe;
   --text-secondary:   #8899aa;
   --accent-cyan:      #6366F1;
+  --accent-text:      #818CF8; /* the accent, light enough to read as small text (WCAG AA) */
   --accent-green:     #00ff88;
   --accent-amber:     #ffaa00;
   --accent-red:       #ff4466;
@@ -194,7 +195,7 @@ h1, h2, h3, h4, h5, h6, .pane-title {
 
 .hc-nav-item:hover {
   border-color: rgba(99,102,241,0.45);
-  color: var(--accent-cyan);
+  color: var(--accent-text);
 }
 
 .hc-nav-item.active {
@@ -369,7 +370,7 @@ h1, h2, h3, h4, h5, h6, .pane-title {
 .skill-card-name {
   font-size: 12px;
   font-weight: 700;
-  color: var(--accent-cyan);
+  color: var(--accent-text);
 }
 
 .skill-card-rationale {
@@ -612,7 +613,7 @@ h1, h2, h3, h4, h5, h6, .pane-title {
   cursor:        pointer;
   transition:    all var(--transition-fast);
 }
-.btn:hover  { border-color: var(--accent-cyan); color: var(--accent-cyan); }
+.btn:hover  { border-color: var(--accent-cyan); color: var(--accent-text); }
 .btn.active { border-color: var(--accent-purple); color: var(--accent-purple); background: rgba(168,85,247,0.1); }
 
 .hc-timeline {
@@ -1018,7 +1019,7 @@ h1, h2, h3, h4, h5, h6, .pane-title {
 
 .hc-logs-copy:hover {
   border-color: rgba(99,102,241,0.45);
-  color: var(--accent-cyan);
+  color: var(--accent-text);
 }
 
 .hc-logs-empty {
@@ -1167,7 +1168,7 @@ h1, h2, h3, h4, h5, h6, .pane-title {
   border-radius: 10px;
   border: 1px solid rgba(0,255,255,0.35);
   background: rgba(0,255,255,0.12);
-  color: var(--accent-cyan);
+  color: var(--accent-text);
   font-weight: 900;
   cursor: pointer;
 }
@@ -1439,7 +1440,7 @@ h1, h2, h3, h4, h5, h6, .pane-title {
 .hc-tasks-latest:hover {
   border-color: rgba(0,255,255,0.35);
   background: rgba(0,255,255,0.10);
-  color: var(--accent-cyan);
+  color: var(--accent-text);
 }
 
 .hc-metrics {
@@ -1722,7 +1723,7 @@ h1, h2, h3, h4, h5, h6, .pane-title {
 
 .hc-toast-action:hover {
   border-color: rgba(99,102,241,0.45);
-  color: var(--accent-cyan);
+  color: var(--accent-text);
 }
 
 .hc-toast-title {
@@ -1752,7 +1753,7 @@ h1, h2, h3, h4, h5, h6, .pane-title {
 
 .hc-toast-close:hover {
   border-color: rgba(99,102,241,0.45);
-  color: var(--accent-cyan);
+  color: var(--accent-text);
 }
 
 .hc-notify {

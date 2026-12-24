@@ -101,7 +101,7 @@ export function AgentDetailPopout({ agent, onClose }: AgentDetailPopoutProps) {
         <div className="flex items-center justify-between px-5 py-4 border-b border-zinc-800">
           <div>
             <h2 className="text-sm font-bold text-white">{agent.name}</h2>
-            <p className="font-mono text-[10px] text-zinc-500">{agent.id}</p>
+            <p className="font-mono text-[10px] text-zinc-400">{agent.id}</p>
           </div>
           <button
             onClick={onClose}
@@ -118,7 +118,7 @@ export function AgentDetailPopout({ agent, onClose }: AgentDetailPopoutProps) {
           {/* Status row */}
           <div className="grid grid-cols-2 gap-3">
             <div className="rounded-lg border border-zinc-800 bg-zinc-900 p-3">
-              <div className="flex items-center gap-1 text-[10px] text-zinc-500 mb-1 uppercase tracking-wider">
+              <div className="flex items-center gap-1 text-[10px] text-zinc-400 mb-1 uppercase tracking-wider">
                 <Activity className="w-3 h-3" /> Status
               </div>
               <p className={`text-sm font-bold capitalize ${statusColour(agent.status)}`}>
@@ -126,13 +126,13 @@ export function AgentDetailPopout({ agent, onClose }: AgentDetailPopoutProps) {
               </p>
             </div>
             <div className="rounded-lg border border-zinc-800 bg-zinc-900 p-3">
-              <div className="flex items-center gap-1 text-[10px] text-zinc-500 mb-1 uppercase tracking-wider">
+              <div className="flex items-center gap-1 text-[10px] text-zinc-400 mb-1 uppercase tracking-wider">
                 <Cpu className="w-3 h-3" /> Circuit Breaker
               </div>
               <p className={`text-sm font-bold ${circuitColour(cbState)}`}>
                 {cbState.replace('_', ' ').toUpperCase()}
                 {(agent.circuitFailures ?? 0) > 0 && (
-                  <span className="ml-1 text-xs text-zinc-500">({agent.circuitFailures} fails)</span>
+                  <span className="ml-1 text-xs text-zinc-400">({agent.circuitFailures} fails)</span>
                 )}
               </p>
             </div>
@@ -141,7 +141,7 @@ export function AgentDetailPopout({ agent, onClose }: AgentDetailPopoutProps) {
           {/* Last activity */}
           {(agent.lastActivity || agent.last_seen) && (
             <div className="rounded-lg border border-zinc-800 bg-zinc-900 p-3">
-              <div className="flex items-center gap-1 text-[10px] text-zinc-500 mb-1 uppercase tracking-wider">
+              <div className="flex items-center gap-1 text-[10px] text-zinc-400 mb-1 uppercase tracking-wider">
                 <Clock className="w-3 h-3" /> Last Activity
               </div>
               <p className="text-xs text-zinc-300">{agent.lastActivity ?? agent.last_seen}</p>
@@ -151,7 +151,7 @@ export function AgentDetailPopout({ agent, onClose }: AgentDetailPopoutProps) {
           {/* Skills */}
           {agent.skills && agent.skills.length > 0 && (
             <div>
-              <p className="text-[10px] uppercase tracking-wider text-zinc-500 mb-2">Skills</p>
+              <p className="text-[10px] uppercase tracking-wider text-zinc-400 mb-2">Skills</p>
               <div className="flex flex-wrap gap-1.5">
                 {agent.skills.map((skill) => (
                   <span
@@ -168,17 +168,17 @@ export function AgentDetailPopout({ agent, onClose }: AgentDetailPopoutProps) {
           {/* Logs */}
           <div>
             <div className="flex items-center justify-between mb-2">
-              <p className="text-[10px] uppercase tracking-wider text-zinc-500">Last 10 Logs</p>
+              <p className="text-[10px] uppercase tracking-wider text-zinc-400">Last 10 Logs</p>
               <button
                 onClick={() => fetchLogs(agent.id)}
-                className="text-[10px] text-zinc-500 hover:text-zinc-300 transition-colors"
+                className="bg-transparent text-[10px] text-zinc-400 hover:text-zinc-200 transition-colors"
               >
                 ↺ Refresh
               </button>
             </div>
 
             {logsLoading ? (
-              <div className="flex items-center gap-2 text-xs text-zinc-500">
+              <div className="flex items-center gap-2 text-xs text-zinc-400">
                 <Loader2 className="w-3 h-3 animate-spin" /> Fetching logs...
               </div>
             ) : logs.length === 0 ? (
@@ -202,7 +202,7 @@ export function AgentDetailPopout({ agent, onClose }: AgentDetailPopoutProps) {
                     <span className={`shrink-0 w-12 ${
                       log.level === 'ERROR' ? 'text-red-400' :
                       log.level === 'WARNING' ? 'text-yellow-400' :
-                      'text-zinc-500'
+                      'text-zinc-400'
                     }`}>{log.level}</span>
                     <span className="break-all">{log.message}</span>
                   </li>

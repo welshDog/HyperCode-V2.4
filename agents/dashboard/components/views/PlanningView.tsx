@@ -101,6 +101,7 @@ export function PlanningView(): React.JSX.Element {
         />
         <div style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
           <select
+            aria-label="Document type"
             value={docType}
             onChange={(e) => setDocType(e.target.value as typeof docType)}
             style={{
@@ -162,7 +163,7 @@ export function PlanningView(): React.JSX.Element {
             fontSize: 11,
             color: 'var(--text-primary)',
           }}>
-            <div style={{ fontWeight: 700, color: 'var(--accent-cyan)', marginBottom: 4 }}>📋 Summary</div>
+            <div style={{ fontWeight: 700, color: 'var(--accent-text)', marginBottom: 4 }}>📋 Summary</div>
             {plan.summary}
           </div>
 
@@ -232,7 +233,7 @@ export function PlanningView(): React.JSX.Element {
                   }}>
                     {fc.change_type}
                   </span>
-                  <span style={{ color: 'var(--accent-cyan)', fontFamily: 'var(--font-mono)', flex: 1 }}>
+                  <span style={{ color: 'var(--accent-text)', fontFamily: 'var(--font-mono)', flex: 1 }}>
                     {fc.file_path}
                   </span>
                 </div>

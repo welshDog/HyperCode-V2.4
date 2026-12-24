@@ -51,6 +51,9 @@ export function DiffPanel({ diff, status, mergeSha, onMerge, onDiscard, busy }: 
       )}
 
       <div
+        role="region"
+        aria-label="Diff"
+        tabIndex={0}
         style={{
           flex: 1,
           overflow: 'auto',
@@ -64,7 +67,7 @@ export function DiffPanel({ diff, status, mergeSha, onMerge, onDiscard, busy }: 
         }}
       >
         {diff.trim().length === 0 ? (
-          <div style={{ color: 'var(--text-secondary)', opacity: 0.6 }}>
+          <div style={{ color: 'var(--text-secondary)' }}>
             No diff yet. It appears when the agent finishes and the run is ready to review.
           </div>
         ) : (

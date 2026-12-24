@@ -41,7 +41,7 @@ function relativeTime(iso: string): string {
 function XPStatusBar(): React.JSX.Element | null {
   const { data, loading, error } = useHealerXP();
 
-  if (loading) return <p className="text-xs text-gray-500 animate-pulse">Loading XP...</p>;
+  if (loading) return <p className="text-xs text-gray-400 animate-pulse">Loading XP...</p>;
   if (error || !data) return <p className="text-xs text-red-400">Healer offline</p>;
 
   const xpForNextLevel = data.level * 100;
@@ -76,7 +76,7 @@ export default function HealerMissionLog(): React.JSX.Element {
       <XPStatusBar />
 
       {loading && (
-        <p className="text-xs text-gray-500 animate-pulse">Connecting to healer...</p>
+        <p className="text-xs text-gray-400 animate-pulse">Connecting to healer...</p>
       )}
 
       {error && !loading && (
@@ -84,7 +84,7 @@ export default function HealerMissionLog(): React.JSX.Element {
       )}
 
       {!loading && events.length === 0 && (
-        <p className="text-xs text-gray-500">No heal events yet - all systems healthy</p>
+        <p className="text-xs text-gray-400">No heal events yet - all systems healthy</p>
       )}
 
       <ul className="flex flex-col gap-2">
@@ -100,7 +100,7 @@ export default function HealerMissionLog(): React.JSX.Element {
               <span className="font-semibold text-white">
                 {event.healed_agent_id}
               </span>
-              <span className="ml-auto font-mono text-gray-500">
+              <span className="ml-auto font-mono text-gray-400">
                 {relativeTime(event.timestamp)}
               </span>
             </div>
@@ -112,7 +112,7 @@ export default function HealerMissionLog(): React.JSX.Element {
               <span className="text-gray-400">
                 +{event.xp_earned} XP &middot; {event.broski_coins} coins
               </span>
-              <span className="text-gray-600 capitalize">
+              <span className="text-gray-400 capitalize">
                 {event.heal_pattern.replace(/_/g, ' ')}
               </span>
             </div>

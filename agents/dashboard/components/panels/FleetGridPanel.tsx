@@ -12,7 +12,7 @@ const STATUS_CONFIG: Record<string, { dot: string; text: string; label: string; 
   down:         { dot: 'bg-red-500',               text: 'text-red-400',     label: 'Down',       rank: 1 },
   running:      { dot: 'bg-cyan-400',              text: 'text-cyan-400/80', label: 'Running',    rank: 2 },
   healthy:      { dot: 'bg-emerald-400',           text: 'text-emerald-400', label: 'Healthy',    rank: 3 },
-  not_deployed: { dot: 'bg-gray-700',              text: 'text-gray-600',    label: 'Not deployed', rank: 4 },
+  not_deployed: { dot: 'bg-gray-700',              text: 'text-gray-400',    label: 'Not deployed', rank: 4 },
 }
 
 function statusKey(agent: FleetAgent): string {
@@ -28,7 +28,7 @@ function FleetSummaryStrip({ summary }: { summary: FleetSummary }): React.JSX.El
         <span className="text-3xl font-bold text-emerald-400 tabular-nums">{live}</span>
         <span className="ml-1.5 text-xs text-gray-400">live</span>
       </span>
-      <span className="text-xs text-gray-500 tabular-nums">
+      <span className="text-xs text-gray-400 tabular-nums">
         {summary.down > 0 && <span className="text-red-400 font-medium">{summary.down} down · </span>}
         {summary.crash_looping > 0 && (
           <span className="text-red-400 font-medium">{summary.crash_looping} crash-looping · </span>
@@ -62,9 +62,9 @@ function FleetCard({ agent }: { agent: FleetAgent }): React.JSX.Element {
         <span className="font-semibold text-white truncate">{agent.name}</span>
         <span className={`ml-auto font-medium shrink-0 ${cfg.text}`}>{cfg.label}</span>
       </div>
-      <p className="mt-1 text-gray-500 truncate">{agent.role}</p>
+      <p className="mt-1 text-gray-400 truncate">{agent.role}</p>
       {!dormant && (
-        <div className="mt-2 flex gap-3 font-mono text-[10px] text-gray-600 tabular-nums">
+        <div className="mt-2 flex gap-3 font-mono text-[10px] text-gray-400 tabular-nums">
           {typeof agent.memory_usage_mb === 'number' && <span>{agent.memory_usage_mb.toFixed(0)} MB</span>}
           {(agent.restart_count ?? 0) > 0 && <span>{agent.restart_count} restarts</span>}
           {(agent.auto_restarts_issued ?? 0) > 0 && (
@@ -106,11 +106,11 @@ export default function FleetGridPanel(): React.JSX.Element {
       )}
 
       {loading && !error && (
-        <p className="text-xs text-gray-500 animate-pulse">Scanning the fleet…</p>
+        <p className="text-xs text-gray-400 animate-pulse">Scanning the fleet…</p>
       )}
 
       {!loading && !error && agents.length === 0 && (
-        <p className="text-xs text-gray-500">No agents in the registry yet.</p>
+        <p className="text-xs text-gray-400">No agents in the registry yet.</p>
       )}
 
       <ul className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-2">

@@ -91,7 +91,7 @@ export function CognitiveLoadMeter({
 
       <div className="flex items-end gap-2 mb-2">
         <span className="text-3xl font-bold text-white">{score}</span>
-        <span className="text-sm text-zinc-500 mb-1">/ 100</span>
+        <span className="text-sm text-zinc-400 mb-1">/ 100</span>
       </div>
 
       <meter
@@ -102,7 +102,7 @@ export function CognitiveLoadMeter({
         aria-label="Cognitive load"
       />
 
-      <div id={meterTextId} className="mt-2 text-[10px] text-zinc-500">
+      <div id={meterTextId} className="mt-2 text-[10px] text-zinc-400">
         {recommendation}
       </div>
     </motion.div>

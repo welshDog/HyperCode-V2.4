@@ -43,7 +43,7 @@ const MODE_CONFIG: Record<Mode, { label: string; colour: string; icon: React.Rea
   agents:   { label: 'Agents Mode',   colour: 'bg-emerald-500/20 border-emerald-500/40 text-emerald-300', icon: <Layers className="w-3 h-3" />, desc: 'Agents profile active' },
   hyper:    { label: '⚡ Hyper Mode',  colour: 'bg-purple-500/20 border-purple-500/40 text-purple-300', icon: <Zap className="w-3 h-3" />,    desc: 'All systems GO' },
   full:     { label: 'Full Stack',    colour: 'bg-cyan-500/20 border-cyan-500/40 text-cyan-300',      icon: <Layers className="w-3 h-3" />, desc: 'Health + agents active' },
-  unknown:  { label: 'Unknown',       colour: 'bg-zinc-800 border-zinc-700 text-zinc-500',            icon: <Server className="w-3 h-3" />, desc: 'Waiting for data...' },
+  unknown:  { label: 'Unknown',       colour: 'bg-zinc-800 border-zinc-700 text-zinc-400',            icon: <Server className="w-3 h-3" />, desc: 'Waiting for data...' },
 };
 
 export function LeanModeBadge({ services, loading }: LeanModeBadgeProps) {
