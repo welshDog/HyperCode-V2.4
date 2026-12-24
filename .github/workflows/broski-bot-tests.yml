@@ -61,6 +61,8 @@ jobs:
         run: |
           pipx install poetry==2.5.1
           poetry install --no-root --no-interaction
+          # the tests use these two, but pyproject.toml does not list them
+          poetry run pip install "aiosqlite<1" "testcontainers[postgres]<5"
       - name: Run every test
-        # The 4 tests that need testcontainers (a real Postgres) skip here; -rs lists them.
+        # testcontainers starts a throwaway Postgres in the runner's Docker; -rs lists anything skipped.
         run: poetry run python -m pytest -q -rs -p no:cacheprovider -o addopts= tests
