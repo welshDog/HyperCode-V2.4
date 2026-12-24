@@ -5,13 +5,26 @@
 // everything else is JSON.
 
 import { NextRequest, NextResponse } from 'next/server'
+import { readFileSync } from 'fs'
 
 const STUDIO_URL = process.env.STUDIO_AGENT_URL ?? 'http://coder-studio:8087'
-const STUDIO_KEY = process.env.HYPERCODE_API_KEY ?? process.env.API_KEY ?? ''
+let cachedKey: string | null = null
+
+// Same order as coder-studio itself: the secret file wins over the environment.
+function studioKey(): string {
+  if (cachedKey) return cachedKey
+  let key = ''
+  if (process.env.HYPERCODE_API_KEY_FILE) {
+    try { key = readFileSync(process.env.HYPERCODE_API_KEY_FILE, 'utf8').trim() } catch { key = '' }
+  }
+  cachedKey = key || process.env.HYPERCODE_API_KEY || process.env.API_KEY || ''
+  return cachedKey
+}
 
 function authHeaders(extra: Record<string, string> = {}): Record<string, string> {
   const headers: Record<string, string> = { ...extra }
-  if (STUDIO_KEY) headers['X-Agent-Key'] = STUDIO_KEY
+  const key = studioKey()
+  if (key) headers['X-Agent-Key'] = key
   return headers
 }
 
