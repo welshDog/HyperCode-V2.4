@@ -62,10 +62,20 @@ _STAGE_LABELS = {
 }
 
 
+def _read_secret_file(path: str) -> str:
+    try:
+        with open(path, "r", encoding="utf-8") as f:
+            return f.read().strip()
+    except OSError:
+        return ""
+
+
 def _bridge_key() -> str:
-    # shared ${API_KEY} via compose — the bridge compares against the same
-    # expansion (per-agent _FILE keys were removed as dead config 2026-06-12)
-    return os.getenv("PETS_BRIDGE_API_KEY", "").strip()
+    # The bridge accepts the master key, which lives in a secret file; ${API_KEY}
+    # in the env is blank there, so fall back to the file like the other cogs do.
+    return os.getenv("PETS_BRIDGE_API_KEY", "").strip() or _read_secret_file(
+        os.getenv("BOT_API_KEY_FILE", "/run/secrets/api_key")
+    )
 
 
 async def _supa_get(path: str, params: dict | None = None) -> tuple[int, list | dict]:
