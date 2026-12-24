@@ -1,17 +1,20 @@
-# 🚀 HyperCode V2.0 - Agent Stack (Lean Profile)
-# 
-# For systems with limited RAM (4GB-8GB), use this override to start only essential agents.
-# 
-# USAGE:
-#   docker compose -f docker-compose.yml -f docker-compose.agents-lite.yml up -d
+# 🚀 HyperCode V2.4 - Agent Stack (Lean Profile)
 #
-# WHAT'S INCLUDED:
-#   • crew-orchestrator  — Task routing brain (512M RAM, 0.5 CPU)
-#   • coder-agent        — Primary coding agent (512M RAM, 0.5 CPU)
-#   • tips-tricks-writer — Content generation agent (512M RAM, 0.5 CPU)
-#   • healer-agent       — System health monitor (512M RAM, 0.5 CPU)
+# For machines with limited RAM: with --profile agents, starts only the essential
+# agents instead of all of them.
 #
-# TOTAL FOOTPRINT: ~2GB RAM, 2 CPU cores (fits in 4GB systems)
+# USAGE (the --profile flag is needed, without it no crew agents start):
+#   docker compose -f docker-compose.yml -f docker-compose.agents-lite.yml --profile agents up -d
+#
+# WHAT RUNS, on top of the always-on services in docker-compose.yml:
+#   • crew-orchestrator  — Task routing brain (512M RAM limit)
+#   • coder-agent        — Primary coding agent (512M here, 1G normally)
+#   • safety-shepherd    — Checks what the crew does. Keep it: without it the
+#                          crew's routine dispatch checks fail open
+#   • healer-agent       — System health monitor (always on in the base stack)
+#
+# The other agents move to the "agents-extra" profile, or keep the extra profile they
+# already had. Start one by name: docker compose <same -f files> up -d qa-engineer
 #
 # ⚠️  IMPORTANT: healer-agent will ONLY monitor core services by default:
 #   hypercode-core, redis, postgres, celery-worker, hypercode-ollama
@@ -43,21 +46,7 @@ services:
           cpus: "0.25"
           memory: 256M
 
-  tips-tricks-writer:
-    profiles: ["agents"]
-    restart: unless-stopped
-    deploy:
-      resources:
-        limits:
-          cpus: "0.5"
-          memory: 512M
-        reservations:
-          cpus: "0.25"
-          memory: 256M
-
   healer-agent:
-    profiles: ["agents"]
-    restart: unless-stopped
     deploy:
       resources:
         limits:
@@ -68,32 +57,65 @@ services:
           memory: 256M
 
   # ====================
-  # DISABLE SPECIALIST AGENTS (saves ~4GB RAM)
+  # EVERYTHING ELSE IN THE "agents" PROFILE
   # ====================
+  # !override is needed: Compose merges profiles, so "profiles: []" changes nothing,
+  # and "!override []" would make the agent always on.
+  # tests/unit/test_compose_agent_overlays.py fails if an agent is missing here.
 
-  frontend-specialist:
-    profiles: [] # Remove from "agents" profile
+  mcp-gateway:
+    profiles: !override ["agents-extra"]
 
-  backend-specialist:
-    profiles: [] # Remove from "agents" profile
+  mcp-rest-adapter:
+    profiles: !override ["agents-extra"]
 
-  database-architect:
-    profiles: [] # Remove from "agents" profile
+  broski-pets-bridge:
+    profiles: !override ["agents-extra"]
 
-  qa-engineer:
-    profiles: [] # Remove from "agents" profile
+  nemoclaw-agent:
+    profiles: !override ["nemoclaw"]
 
-  devops-engineer:
-    profiles: [] # Remove from "agents" profile
+  coder-studio:
+    profiles: !override ["studio"]
 
-  security-engineer:
-    profiles: [] # Remove from "agents" profile
-
-  system-architect:
-    profiles: [] # Remove from "agents" profile
+  goal-keeper:
+    profiles: !override ["goal-keeper"]
 
   project-strategist:
-    profiles: [] # Remove from "agents" profile
+    profiles: !override ["agents-extra"]
 
-  test-agent:
-    profiles: [] # Remove from "agents" profile
+  frontend-specialist:
+    profiles: !override ["agents-extra"]
+
+  backend-specialist:
+    profiles: !override ["agents-extra"]
+
+  database-architect:
+    profiles: !override ["agents-extra"]
+
+  qa-engineer:
+    profiles: !override ["agents-extra"]
+
+  devops-engineer:
+    profiles: !override ["agents-extra"]
+
+  security-engineer:
+    profiles: !override ["agents-extra"]
+
+  system-architect:
+    profiles: !override ["agents-extra"]
+
+  meta-research-architect:
+    profiles: !override ["agents-extra"]
+
+  agent-factory:
+    profiles: !override ["agents-extra"]
+
+  broski-coo:
+    profiles: !override ["agents-extra"]
+
+  obsidian-watcher:
+    profiles: !override ["agents-extra"]
+
+  evolve-relay:
+    profiles: !override ["agents-extra"]
