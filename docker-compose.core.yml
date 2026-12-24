@@ -335,9 +335,8 @@ services:
     environment:
       HYPERCODE_API_URL: http://hypercode-core:8000
       NEMOCLAW_URL: http://nemoclaw-agent:8099
-      # pets cog auth — the bridge compares against ITS HYPERCODE_API_KEY,
-      # which expands from the same ${API_KEY} (the per-agent _FILE secret
-      # is dead config: the bridge code never reads _FILE variants)
+      # pets cog auth — the bridge accepts the master key. When ${API_KEY} is
+      # blank (key kept in secrets/), the cog reads BOT_API_KEY_FILE instead.
       PETS_BRIDGE_API_KEY: ${API_KEY:-}
       PETS_AUTOFEED_ENABLED: ${PETS_AUTOFEED_ENABLED:-true}
       PETS_AUTOFEED_HOUR_UTC: ${PETS_AUTOFEED_HOUR_UTC:-7}

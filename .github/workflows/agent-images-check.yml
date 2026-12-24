@@ -88,6 +88,8 @@ jobs:
             check: |
               test "$(id -u)" != 0
               test ! -e /app/.env
+              echo ci-key > /tmp/k
+              PETS_BRIDGE_API_KEY= BOT_API_KEY_FILE=/tmp/k python -c "from cogs import pets; assert pets._bridge_key() == 'ci-key'"
               python - <<'PY'
               import asyncio
               import cogs.bot as b
