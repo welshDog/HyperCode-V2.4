@@ -1,12 +1,12 @@
 fastapi>=0.136.1
 uvicorn[standard]>=0.55.0
 pydantic>=2.11.9,<2.13.0
-redis>=4.2.0,<6.0.0
+redis>=5.3.1,<6.0.0
 # httpx 0.29.0 (2026-11-26) cannot be installed with the chromadb/crewai pins below. The
 # Dockerfile builds wheels with `pip wheel --no-deps`, so the cap has to be stated here.
 httpx>=0.28.1,<0.29
-python-dotenv>=1.2.2,<2.0.0
-chromadb>=0.4.22,<1.2.0
+python-dotenv>=1.2.4,<2.0.0
+chromadb>=1.1.1,<1.2.0
 structlog>=24.1.0
 python-json-logger>=2.0.7
 # crewai 1.15.24+ requires chromadb>=1.5.9,<1.6, which clashes with the chromadb<1.2.0 cap above
@@ -18,7 +18,7 @@ crewai[anthropic,litellm]>=1.14.4,<1.15.24
 # Explicit, first-class LLM deps. REQUIRED, not redundant: this image's Dockerfile
 # builds wheels with `pip wheel --no-deps`, which ignores crewai's [anthropic,litellm]
 # extras — so anthropic (extra-only) must be listed directly or it never installs.
-litellm>=1.60.0
+litellm>=1.112.2
 anthropic>=0.40.0
 arq>=0.25.0
 prometheus-client>=0.25.0
