@@ -1,3 +1,9 @@
+# Secrets and local data: compose passes the env file in at run time, never bake it in
+.env
+.env.*
+secrets/
+*.db
+
 # Git
 .git
 .gitignore
