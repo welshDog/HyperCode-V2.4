@@ -73,7 +73,7 @@ export default function PatternReviewPage(): React.JSX.Element {
   }
 
   return (
-    <main className="hyper-shell" aria-labelledby="pattern-review-title">
+    <div className="hyper-shell">
       <section className="pane" style={{ gridArea: '1 / 1 / auto / -1', maxWidth: 1120, width: '100%', margin: '24px auto' }}>
         <header className="pane-header">
           <div>
@@ -151,6 +151,6 @@ export default function PatternReviewPage(): React.JSX.Element {
           )}
         </div>
       </section>
-    </main>
+    </div>
   )
 }

@@ -27,7 +27,7 @@ export function useShellContext(): ShellContextValue {
   return ctx
 }
 
-const NAV_ITEMS: { href: string; label: string }[] = [
+export const NAV_ITEMS: { href: string; label: string }[] = [
   { href: '/',        label: 'Hyper Station' },
   { href: '/ide',     label: '🏗️ Studio' },
   { href: '/agents',  label: 'Agents' },
@@ -42,6 +42,17 @@ const NAV_ITEMS: { href: string; label: string }[] = [
   { href: '/sensory', label: 'Sensory settings' },
   { href: '/grafana', label: '📈 Grafana' },
 ]
+
+// These pages already show their own <h1> (Docker Zone's is inside its embedded page).
+const PAGES_WITH_OWN_H1 = new Set(['/pattern-review', '/resources', '/control', '/docker-zone'])
+
+/** The page name for a screen-reader-only <h1>, or null when the page brings its own. */
+export function getPageHeading(pathname: string): string | null {
+  if (PAGES_WITH_OWN_H1.has(pathname)) return null
+  const item = NAV_ITEMS.find((i) => i.href === pathname)
+  // Drop the leading emoji, which a screen reader would read out before the name.
+  return item ? item.label.replace(/^\P{L}+/u, '') : null
+}
 
 function getHyperBrainUrl(): string {
   if (process.env.NEXT_PUBLIC_HYPER_BRAIN_URL) return process.env.NEXT_PUBLIC_HYPER_BRAIN_URL
@@ -132,6 +143,7 @@ function AppShellInner({
   const universeUrl = useMemo(() => getUniverseUrl(), [])
 
   const isMission = pathname === '/mission'
+  const pageHeading = getPageHeading(pathname)
   
   // Track the most recent timestamp we have "seen"
   const [lastSeenTimestamp, setLastSeenTimestamp] = useState<number>(INITIAL_LAST_SEEN_TIMESTAMP)
@@ -300,6 +312,7 @@ function AppShellInner({
       </aside>
 
       <main className="hc-main" role="main">
+        {pageHeading && <h1 className="sr-only">{pageHeading}</h1>}
         <TokenExpiryNotice />
         <PanicNotice />
         {children}
