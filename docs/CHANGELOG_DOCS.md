@@ -2,6 +2,10 @@
 
 This file tracks documentation synchronization changes (what changed and why). It is separate from the product changelog.
 
+### 2026-12-24
+
+- `QUICKSTART.md`, `docs/performance/resource-caps.md`, `agents/README.md` and `agents/agent-factory/README.md`: corrected the lite-mode command, which was missing `--profile agents` (and in the first two the base compose file), so no crew agents started. Updated the list of lite agents to match `docker-compose.agents-lite.yml` (#913).
+
 ### 2026-12-22
 
 - `docs/WSL_RESTART_RUNBOOK.md` (Postgres damaged row): added the encrypted archive on the Brain Box Pi as a restore source, because the daily off-site job now copies it there (#890).
