@@ -23,7 +23,8 @@ on:
   workflow_dispatch:
 
 concurrency:
-  group: iac-scan-${{ github.event_name }}-${{ github.ref }}
+  # New pushes to a PR replace its older run; every run on main finishes.
+  group: iac-scan-${{ github.event_name == 'pull_request' && github.ref || github.run_id }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
