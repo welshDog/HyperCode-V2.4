@@ -162,9 +162,8 @@ jobs:
   compose-validate:
     name: Docker Compose Validate
     runs-on: ubuntu-latest
-    # Advisory until the last 4 files are fixed (measured 2026-12-23, Compose v5.1.3):
+    # Advisory until the last 2 files are fixed (measured 2026-12-24, Compose v5.1.3):
     #   agents-lite, memory-limits: tune services the base stack does not define
-    #   agents-full, trae: need crew-orchestrator, which only exists with --profile agents
     # Remove continue-on-error once they pass.
     continue-on-error: true
     steps:
@@ -197,6 +196,9 @@ jobs:
               echo "  OK"
             elif docker compose -f docker-compose.yml -f "$f" config --quiet 2>/tmp/overlay.err; then
               echo "  OK (as an overlay of docker-compose.yml)"
+            elif docker compose --profile '*' -f docker-compose.yml -f "$f" config --quiet 2>/tmp/overlay.err; then
+              # Some overlays depend on services that only exist with a profile switched on.
+              echo "  OK (as an overlay, with all profiles on)"
             else
               echo "  FAILED: $f"
               docker compose -f "$f" config --quiet 2>&1 | grep -v 'level=warning' | head -3 | sed 's/^/    standalone: /'
