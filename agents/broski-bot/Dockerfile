@@ -6,7 +6,10 @@ WORKDIR /app
 RUN groupadd -r broski && useradd -r -g broski broski
 
 COPY requirements.txt .
-RUN pip install --no-cache-dir -r requirements.txt
+# setuptools and wheel are install tools the bot never uses, and the copies in the base
+# image have known HIGH CVEs (CVE-2026-23949, CVE-2026-24049), so remove them.
+RUN pip install --no-cache-dir -r requirements.txt \
+  && pip uninstall -y setuptools wheel
 
 COPY . .
 

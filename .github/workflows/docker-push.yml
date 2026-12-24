@@ -120,6 +120,9 @@ jobs:
           # running a local `next build`, which dipped WSL available RAM to 976 MB on 2026-10-13.
           - agent: dashboard
             context: ./agents/dashboard
+          # --- Live Discord bot (cogs.bot). Published so the laptop pulls it instead of building it. ---
+          - agent: broski-bot
+            context: ./agents/broski-bot
     permissions:
       contents: read
       packages: write
@@ -358,6 +361,7 @@ jobs:
           - hypercode-governor
           - hypercode-hypercode-mcp-server
           - hypercode-dashboard
+          - hypercode-broski-bot
     steps:
       - name: Log in to Container Registry
         uses: docker/login-action@v3
