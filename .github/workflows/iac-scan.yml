@@ -162,11 +162,9 @@ jobs:
   compose-validate:
     name: Docker Compose Validate
     runs-on: ubuntu-latest
-    # Advisory: on the CI runner's Compose, docker-compose.yml itself is rejected
-    # ("networks.agents-net conflicts with imported resource": the root file and its
-    # includes both define the same networks), and almost every overlay inherits that.
-    # Fixing it means editing the stack's network definitions, so it is tracked in
-    # NEXT_TASKS C11 instead of being changed here. The per-file reasons are printed.
+    # Advisory until the last 2 files are fixed (measured 2026-12-24, Compose v5.1.3):
+    #   agents-lite, memory-limits: tune services the base stack does not define
+    # Remove continue-on-error once they pass.
     continue-on-error: true
     steps:
       - uses: actions/checkout@v4
@@ -176,18 +174,31 @@ jobs:
         env:
           MCP_GATEWAY_API_KEY: ci-placeholder
           POSTGRES_PASSWORD: ci-placeholder
+          ANTHROPIC_API_KEY: ci-placeholder
+          GF_SECURITY_ADMIN_PASSWORD: ci-placeholder
         run: |
+          docker compose version
+          # Real env files are never committed; empty ones let env_file: resolve.
+          touch .env agents/broski-bot/.env discord-bot/.env
           # Many files are overlays that only make sense on top of docker-compose.yml
           # (they reference its services and networks), so a file passes if it validates
           # on its own OR merged onto docker-compose.yml. Snippets, the vendored .claude
           # skill pack and archives are not part of the stack.
+          # Files that docker-compose.yml already includes are checked as part of it:
+          # adding them again as an overlay would load each of them twice.
+          INCLUDED=$(python3 -c "import yaml; print('\n'.join(i if isinstance(i, str) else i['path'] for i in yaml.safe_load(open('docker-compose.yml'))['include']))")
           FAILED=0
           while IFS= read -r -d '' f; do
             echo "Validating: $f"
-            if docker compose -f "$f" config --quiet 2>/dev/null; then
+            if grep -qxF "${f#./}" <<< "$INCLUDED"; then
+              echo "  SKIPPED (included by docker-compose.yml, checked there)"
+            elif docker compose -f "$f" config --quiet 2>/dev/null; then
               echo "  OK"
             elif docker compose -f docker-compose.yml -f "$f" config --quiet 2>/tmp/overlay.err; then
               echo "  OK (as an overlay of docker-compose.yml)"
+            elif docker compose --profile '*' -f docker-compose.yml -f "$f" config --quiet 2>/tmp/overlay.err; then
+              # Some overlays depend on services that only exist with a profile switched on.
+              echo "  OK (as an overlay, with all profiles on)"
             else
               echo "  FAILED: $f"
               docker compose -f "$f" config --quiet 2>&1 | grep -v 'level=warning' | head -3 | sed 's/^/    standalone: /'

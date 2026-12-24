@@ -249,8 +249,8 @@ services:
       timeout: 3s
       retries: 3
       start_period: 10s
-    security_opt:
-      - no-new-privileges:true
+    # security_opt (no-new-privileges) comes from docker-compose.throttle.yml. Repeating it
+    # here is rejected as a duplicate, and !override would break the tools that safe_load this file.
     cap_drop:
       - ALL
     restart: unless-stopped

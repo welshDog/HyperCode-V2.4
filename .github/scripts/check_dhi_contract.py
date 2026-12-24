@@ -17,6 +17,8 @@ from typing import Any
 
 import yaml
 
+from validate_compose_yaml import ComposeLoader
+
 ROOT = Path(__file__).resolve().parents[2]
 DEFAULT_COMPOSE = ROOT / "docker-compose.hyperhealth.yml"
 
@@ -70,7 +72,7 @@ def _has_secret_exclusions(ignore_text: str) -> bool:
 def inspect_service(compose_path: Path, service_name: str) -> list[str]:
     errors: list[str] = []
     try:
-        document = yaml.safe_load(compose_path.read_text(encoding="utf-8"))
+        document = yaml.load(compose_path.read_text(encoding="utf-8"), Loader=ComposeLoader)
     except (OSError, yaml.YAMLError) as exc:
         return [f"cannot read Compose file {compose_path}: {exc}"]
 

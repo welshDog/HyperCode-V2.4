@@ -70,7 +70,7 @@ services:
     networks:
       - backend-net
     restart: unless-stopped
-    security_opt:
+    security_opt: !override  # the base file sets this too; replace it, don't add a duplicate
       - no-new-privileges:true
     logging:
       driver: "json-file"
