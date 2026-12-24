@@ -123,7 +123,7 @@ export default function ResourcesPage(): React.JSX.Element {
   const maxMb = snap && snap.available ? Math.max(...snap.containers.map((c) => c.workingSetMb), 1) : 1
 
   return (
-    <main className="hyper-shell" aria-labelledby="resources-title">
+    <div className="hyper-shell">
       <div style={{ gridArea: '1 / 1 / auto / -1', maxWidth: 1120, width: '100%', margin: '24px auto', display: 'grid', gap: 18 }}>
         <header>
           <h1 id="resources-title">📊 Stack Resources · Memory Map</h1>
@@ -170,6 +170,6 @@ export default function ResourcesPage(): React.JSX.Element {
           </>
         )}
       </div>
-    </main>
+    </div>
   )
 }

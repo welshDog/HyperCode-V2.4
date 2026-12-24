@@ -11,7 +11,7 @@ import { ApprovalModal } from '@/components/ApprovalModal'
 
 export default function MissionControlPage(): React.JSX.Element {
   return (
-    <main className="min-h-screen bg-[#0a0a0a] p-4 lg:p-6">
+    <div className="min-h-screen bg-[#0a0a0a] p-4 lg:p-6">
       <ApprovalModal />
 
       <header className="mb-5 flex items-baseline gap-2">
@@ -28,6 +28,6 @@ export default function MissionControlPage(): React.JSX.Element {
         </div>
         <SafetyFeedPanel />
       </div>
-    </main>
+    </div>
   )
 }
