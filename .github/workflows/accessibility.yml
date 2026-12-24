@@ -4,11 +4,20 @@ on:
   schedule:
     - cron: "0 2 * * *"
   workflow_dispatch:
+  pull_request:
+    paths:
+      - "agents/dashboard/**"
+      - "scripts/check_a11y_gate.py"
+      - ".github/scripts/tests/test_check_a11y_gate.py"
+      - ".github/workflows/accessibility.yml"
 permissions:
   contents: read
 jobs:
   a11y-dashboard:
     runs-on: ubuntu-latest
+    env:
+      # Every page in the dashboard menu (NAV_ITEMS in AppShell.tsx).
+      A11Y_PAGES: / /ide /agents /mission /pattern-review /resources /control /flows /mcp /docker-zone /health /sensory /grafana
     defaults:
       run:
         shell: bash
@@ -30,6 +39,11 @@ jobs:
         working-directory: agents/dashboard
         run: npm ci
 
+      - name: Test the gate script
+        run: |
+          pip install -q pytest
+          python -m pytest -q .github/scripts/tests/test_check_a11y_gate.py
+
       - name: Build dashboard
         working-directory: agents/dashboard
         run: npm run build
@@ -42,8 +56,8 @@ jobs:
         run: |
           OUT="$(npx -y browser-driver-manager install chrome)"
           echo "$OUT"
-          CHROME_PATH="$(echo "$OUT" | sed -n 's/^CHROME_TEST_PATH="\\(.*\\)"$/\\1/p')"
-          CHROMEDRIVER_PATH="$(echo "$OUT" | sed -n 's/^CHROMEDRIVER_TEST_PATH="\\(.*\\)"$/\\1/p')"
+          CHROME_PATH="$(echo "$OUT" | sed -n 's/^CHROME_TEST_PATH="\(.*\)"$/\1/p')"
+          CHROMEDRIVER_PATH="$(echo "$OUT" | sed -n 's/^CHROMEDRIVER_TEST_PATH="\(.*\)"$/\1/p')"
           if [ -z "$CHROME_PATH" ] || [ -z "$CHROMEDRIVER_PATH" ]; then
             echo "failed to extract chrome paths" >&2
             exit 1
@@ -59,7 +73,8 @@ jobs:
         run: |
           npm run start:standalone &
           for i in {1..60}; do
-            if curl -fsS http://127.0.0.1:8088/api/health >/dev/null; then
+            # Not /api/health: that is 503 here on purpose, because no backend is running.
+            if curl -fsS http://127.0.0.1:8088/ >/dev/null; then
               exit 0
             fi
             sleep 1
@@ -69,16 +84,13 @@ jobs:
       - name: Run axe-core scan
         run: |
           mkdir -p reports
-          npx -y @axe-core/cli http://127.0.0.1:8088/ -d reports -s axe.json --timeout 90 --chrome-path "$CHROME_PATH" --chromedriver-path "$CHROMEDRIVER_PATH"
-
-      - name: Run axe-core scan (auth dialog)
-        run: |
-          npx -y @axe-core/cli http://127.0.0.1:8088/ -d reports -s axe-auth.json --timeout 90 --load-delay 2000 -i 'div[role="dialog"]' --chrome-path "$CHROME_PATH" --chromedriver-path "$CHROMEDRIVER_PATH"
+          urls=()
+          for page in $A11Y_PAGES; do urls+=("http://127.0.0.1:8088$page"); done
+          npx -y @axe-core/cli "${urls[@]}" -d reports -s axe.json --timeout 90 --load-delay 2000 --chrome-path "$CHROME_PATH" --chromedriver-path "$CHROMEDRIVER_PATH"
 
       - name: Enforce a11y gate
         run: |
-          python scripts/check_a11y_gate.py --report reports/axe.json --fail-on CRITICAL,HIGH
-          python scripts/check_a11y_gate.py --report reports/axe-auth.json --fail-on CRITICAL,HIGH
+          python scripts/check_a11y_gate.py --report reports/axe.json --fail-on CRITICAL,HIGH --expect-pages "$(wc -w <<<"$A11Y_PAGES")"
 
       - name: Upload a11y report
         if: always()
