@@ -11,6 +11,7 @@ Resurrected 2026-05-22 from agents/broski-bot/src/cogs/ops_alerts.py. Only
 change from the orphan: the Core host is now env-driven (HYPERCODE_API_URL)
 instead of a hardcoded Docker hostname, so it works in any deployment.
 """
+import asyncio
 import os
 import logging
 
@@ -27,6 +28,11 @@ OPS_ALERTS_CHANNEL_NAME = "ops-alerts"
 _CORE_URL = os.getenv("HYPERCODE_API_URL", "http://hypercode-core:8000").rstrip("/")
 HEALTH_URL = f"{_CORE_URL}/api/v1/health"  # deep health: Postgres/Redis/Discord + breakers
 
+# A busy laptop can make one check slow. Only call Core unreachable when a second
+# try, RETRY_SECONDS later, fails as well.
+TIMEOUT_SECONDS = 10
+RETRY_SECONDS = 30
+
 
 class OpsAlerts(commands.Cog):
     """Monitors /api/v1/health and fires Discord alerts in #ops-alerts when degraded."""
@@ -39,22 +45,33 @@ class OpsAlerts(commands.Cog):
     def cog_unload(self):
         self.health_poll.cancel()
 
+    async def _check(self) -> tuple[str, dict]:
+        for attempt in (1, 2):
+            try:
+                async with httpx.AsyncClient(timeout=TIMEOUT_SECONDS) as client:
+                    data = (await client.get(HEALTH_URL)).json()
+                    return data.get("status", "unknown"), data
+            except Exception as e:
+                # timeouts have an empty message, so log the type too
+                log.warning("Health check try %d of 2 failed: %s %s", attempt, type(e).__name__, e)
+            if attempt == 1:
+                await asyncio.sleep(RETRY_SECONDS)
+        return "unreachable", {}
+
     @tasks.loop(minutes=5)
     async def health_poll(self):
-        data = {}
-        try:
-            async with httpx.AsyncClient(timeout=5) as client:
-                resp = await client.get(HEALTH_URL)
-                data = resp.json()
-                status = data.get("status", "unknown")
-        except Exception as e:
-            status = "unreachable"
-            log.error(f"Health check failed: {e}")
+        status, data = await self._check()
 
         # Only alert on status change to avoid spam
-        if status != self.last_status:
-            await self._send_alert(status, data if status != "unreachable" else {})
-            self.last_status = status
+        if status == self.last_status:
+            return
+        try:
+            await self._send_alert(status, data)
+        except Exception as e:
+            # an uncaught error would stop this loop for good; try again next poll
+            log.error("Could not post the %s alert: %s %s", status, type(e).__name__, e)
+            return
+        self.last_status = status
 
     async def _send_alert(self, status: str, data: dict):
         for guild in self.bot.guilds:

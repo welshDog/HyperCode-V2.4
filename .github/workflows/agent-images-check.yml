@@ -17,6 +17,7 @@ on:
       - "memstream/**"
       - "services/skillweaver/**"
       - "agents/dashboard/**"
+      - "agents/broski-bot/**"
       - ".github/workflows/agent-images-check.yml"
   workflow_dispatch:
 
@@ -80,6 +81,26 @@ jobs:
               wget -q -O /dev/null http://127.0.0.1:3000/health
               wget -q -O /dev/null http://127.0.0.1:3000/
               echo "dashboard serves / and /health"
+          - name: broski-bot
+            context: agents/broski-bot
+            file: agents/broski-bot/Dockerfile
+            decoy_env: true
+            check: |
+              test "$(id -u)" != 0
+              test ! -e /app/.env
+              echo ci-key > /tmp/k
+              PETS_BRIDGE_API_KEY= BOT_API_KEY_FILE=/tmp/k python -c "from cogs import pets; assert pets._bridge_key() == 'ci-key'"
+              python - <<'PY'
+              import asyncio
+              import cogs.bot as b
+              async def main():
+                  async with b.bot:  # loads the cogs, never connects to Discord
+                      await b.load_cogs()
+                      missing = set(b.COGS) - set(b.bot.extensions)
+                      assert not missing, f"cogs failed to load: {missing}"
+                      print(len(b.COGS), "cogs,", len(b.bot.tree.get_commands()), "slash commands")
+              asyncio.run(main())
+              PY
           - name: coder
             context: agents/coder
             file: agents/coder/Dockerfile
@@ -91,6 +112,11 @@ jobs:
       - name: Build agent-base (coder only)
         if: matrix.base
         run: docker build -t agent-base:latest -f agents/Dockerfile.base agents/
+
+      # Laptops keep a real .env in this folder; the build must leave it out of the image.
+      - name: Plant a decoy .env
+        if: matrix.decoy_env
+        run: echo "DECOY=1" > "${{ matrix.context }}/.env"
 
       - name: Build ${{ matrix.name }}
         run: docker build -t check:ci -f "${{ matrix.file }}" "${{ matrix.context }}"
