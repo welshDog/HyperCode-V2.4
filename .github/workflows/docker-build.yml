@@ -112,7 +112,7 @@ jobs:
       - uses: actions/checkout@v4
 
       - name: Set up Python
-        uses: actions/setup-python@v5
+        uses: actions/setup-python@v7
         with:
           python-version: '3.11'
 
@@ -139,7 +139,7 @@ jobs:
       # "networks.agents-net conflicts with imported resource"; the Compose this
       # repo is developed with (v5.x) accepts it. Validate with the same Compose.
       - name: Set up Docker Compose
-        uses: docker/setup-compose-action@v1
+        uses: docker/setup-compose-action@v2
         with:
           version: v5.5.1
 
