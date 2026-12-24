@@ -1,0 +1,68 @@
+name: BROski Bot Tests
+
+# Runs the Discord bot's pytest suites. No other workflow did, so the pets cog sent no key for months
+# before anyone noticed (fixed in #927).
+#
+#   live bot - cogs/, what the container runs (python -m cogs.bot), with the exact image requirements
+#   old app  - src/, the earlier version of the bot, with its own locked dependencies
+on:
+  pull_request:
+    paths:
+      - 'agents/broski-bot/**'
+      - '.github/workflows/broski-bot-tests.yml'
+  push:
+    branches: [main]
+    paths:
+      - 'agents/broski-bot/**'
+      - '.github/workflows/broski-bot-tests.yml'
+  workflow_dispatch:
+
+# `-o addopts=` below turns off the coverage options in pyproject.toml: they fail any run under 80% of src/,
+# which the live bot's tests never touch.
+permissions:
+  contents: read
+
+defaults:
+  run:
+    working-directory: agents/broski-bot
+
+jobs:
+  live-bot:
+    name: live bot (pytest, Python 3.11)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.11'   # matches agents/broski-bot/Dockerfile (python:3.11-slim)
+          cache: pip
+          cache-dependency-path: agents/broski-bot/requirements.txt
+      - name: Install the image's requirements
+        run: pip install -r requirements.txt pytest pytest-asyncio
+      - name: Run the tests
+        # New files in tests/unit/cogs run here by default. The two ignored files test src/, so they run below.
+        run: >-
+          python -m pytest -q -p no:cacheprovider -o addopts=
+          tests/unit/cogs tests/unit/test_metrics_server.py
+          --ignore=tests/unit/cogs/test_briefing.py
+          --ignore=tests/unit/cogs/test_focus.py
+
+  old-app:
+    name: old app (pytest, Python 3.11)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.11'
+      - name: Install the locked dependencies
+        run: |
+          pipx install poetry==2.5.1
+          poetry install --no-root --no-interaction
+          # src/ or its tests use these, but pyproject.toml does not list them
+          poetry run pip install "aiosqlite<1" "fastapi<1" "nest-asyncio<2" "testcontainers[postgres]<5"
+      - name: Run every test
+        # testcontainers starts a throwaway Postgres in the runner's Docker; -rs lists anything skipped.
+        run: poetry run python -m pytest -q -rs -p no:cacheprovider -o addopts= tests
