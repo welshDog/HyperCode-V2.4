@@ -19,7 +19,7 @@ function Row({ item }: { item: StreamItem }): React.JSX.Element | null {
           {item.decision}
         </span>
         <span style={{ color: 'var(--text-secondary)' }}>{item.tool}</span>
-        <span style={{ color: 'var(--text-secondary)', opacity: 0.7 }}>— {item.reason || item.rule}</span>
+        <span style={{ color: 'var(--text-secondary)' }}>— {item.reason || item.rule}</span>
       </div>
     )
   }
@@ -35,7 +35,7 @@ function Row({ item }: { item: StreamItem }): React.JSX.Element | null {
 
   if (item.kind === 'status') {
     return (
-      <div style={{ padding: '4px 0', color: 'var(--accent-cyan)', opacity: 0.75 }}>
+      <div style={{ padding: '4px 0', color: 'var(--accent-text)' }}>
         <span aria-hidden>{'›'}</span> {item.status}
       </div>
     )
@@ -53,15 +53,15 @@ function Row({ item }: { item: StreamItem }): React.JSX.Element | null {
       <div style={{ display: 'flex', gap: 8, padding: '2px 0', color: 'var(--text-secondary)' }}>
         <span aria-hidden style={{ width: 14, flexShrink: 0, opacity: 0.6 }}>{'⚙'}</span>
         <span>
-          <span style={{ color: 'var(--accent-cyan)' }}>{item.tool}</span>
-          <span style={{ opacity: 0.6 }}>({shortInput(item.input)})</span>
+          <span style={{ color: 'var(--accent-text)' }}>{item.tool}</span>
+          <span style={{ color: 'var(--text-secondary)' }}>({shortInput(item.input)})</span>
         </span>
       </div>
     )
   }
   if (item.role === 'result') {
     return (
-      <div style={{ padding: '4px 0', color: 'var(--text-secondary)', opacity: 0.7 }}>
+      <div style={{ padding: '4px 0', color: 'var(--text-secondary)' }}>
         {'—'} run complete
         {typeof item.cost_usd === 'number' && item.cost_usd > 0 && (
           <span style={{ color: 'var(--accent-amber)', marginLeft: 8 }}>${item.cost_usd.toFixed(4)}</span>
@@ -96,6 +96,7 @@ export function StreamFeed({ items, live }: { items: StreamItem[]; live: boolean
       role="log"
       aria-live="polite"
       aria-label="Agent activity"
+      tabIndex={0}
       style={{
         height: '100%',
         overflow: 'auto',
@@ -109,7 +110,7 @@ export function StreamFeed({ items, live }: { items: StreamItem[]; live: boolean
       }}
     >
       {items.length === 0 ? (
-        <div style={{ color: 'var(--text-secondary)', opacity: 0.6 }}>
+        <div style={{ color: 'var(--text-secondary)' }}>
           {live
             ? <>Waiting for the agent<span className="studio-caret">{'█'}</span></>
             : 'Hand the agent a task above and watch it work — every tool call is gated by Safety Shepherd.'}

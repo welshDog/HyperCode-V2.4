@@ -99,6 +99,9 @@ export function TimelineView(): React.JSX.Element {
       <div
         ref={scrollerRef}
         className="hc-timeline-body"
+        role="region"
+        aria-label="Timeline events"
+        tabIndex={0}
         onScroll={() => {
           const el = scrollerRef.current
           if (!el) return

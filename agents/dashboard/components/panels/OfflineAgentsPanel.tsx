@@ -71,7 +71,7 @@ export function OfflineAgentsPanel({ services, loading }: OfflineAgentsPanelProp
 
       {Object.entries(grouped).map(([profile, agents]) => (
         <div key={profile}>
-          <p className="text-[10px] uppercase tracking-wider text-zinc-500 mb-1">
+          <p className="text-[10px] uppercase tracking-wider text-zinc-400 mb-1">
             profile: <span className="text-zinc-400">{profile}</span>
           </p>
           <ul className="space-y-1">

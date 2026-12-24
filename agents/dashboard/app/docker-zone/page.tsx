@@ -49,7 +49,7 @@ export default function DockerZonePage(): React.JSX.Element {
   }, [pushToast])
 
   return (
-    <div style={{ height: '100%', overflow: 'auto' }}>
+    <div role="region" aria-label="Docker dashboard" tabIndex={0} style={{ height: '100%', overflow: 'auto' }}>
       <iframe
         ref={iframeRef}
         title="Docker Command Centre"

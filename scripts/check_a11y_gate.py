@@ -26,21 +26,25 @@ def _normalize_fail_on(values: str) -> set[str]:
     return mapped
 
 
-def _load_axe_report(path: Path) -> dict:
+def _load_pages(path: Path) -> list[dict] | None:
+    """Return one result per scanned page, or None if any page was not really scanned.
+
+    A page where no rule ran at all has no "passes" and no "violations". That is a
+    broken scan, not an accessible page, so it must never count as a pass.
+    """
     data = json.loads(path.read_text(encoding="utf-8"))
-    if isinstance(data, list):
-        if len(data) == 1 and isinstance(data[0], dict):
-            return data[0]
-        return {"violations": []}
-    if isinstance(data, dict):
-        return data
-    return {"violations": []}
+    pages = data if isinstance(data, list) else [data]
+    for page in pages:
+        if not isinstance(page, dict) or not (page.get("passes") or page.get("violations")):
+            return None
+    return pages or None
 
 
 def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("--report", required=True)
     parser.add_argument("--fail-on", required=True)
+    parser.add_argument("--expect-pages", type=int, help="fail unless this many pages were scanned")
     args = parser.parse_args()
 
     report_path = Path(args.report)
@@ -49,13 +53,19 @@ def main() -> int:
         return 2
 
     fail_on = _normalize_fail_on(args.fail_on)
-    report = _load_axe_report(report_path)
-    violations = report.get("violations", []) or []
+    pages = _load_pages(report_path)
+    if pages is None:
+        print(f"nothing_scanned={report_path}", file=sys.stderr)
+        return 2
+    if args.expect_pages is not None and len(pages) != args.expect_pages:
+        print(f"pages_scanned={len(pages)} expected={args.expect_pages}", file=sys.stderr)
+        return 2
+    violations = [(page.get("url"), v) for page in pages for v in page.get("violations") or []]
 
     counts: dict[str, int] = {"critical": 0, "serious": 0, "moderate": 0, "minor": 0, "unknown": 0}
     blockers: list[dict] = []
 
-    for v in violations:
+    for url, v in violations:
         if not isinstance(v, dict):
             continue
         impact = (v.get("impact") or "unknown").lower()
@@ -66,6 +76,7 @@ def main() -> int:
         if impact in fail_on:
             blockers.append(
                 {
+                    "page": url,
                     "id": v.get("id"),
                     "impact": impact,
                     "help": v.get("help"),
@@ -74,14 +85,14 @@ def main() -> int:
             )
 
     print(
-        "axe_summary "
+        f"axe_summary pages={len(pages)} "
         + " ".join([f"{k}={v}" for k, v in counts.items()])
         + f" fail_on={','.join(sorted(fail_on))}"
     )
 
     if blockers:
         print("blocking_violations=" + str(len(blockers)))
-        for b in blockers[:25]:
+        for b in blockers[:50]:
             print(json.dumps(b, ensure_ascii=False))
         return 1
 

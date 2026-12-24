@@ -67,7 +67,7 @@ function AgentCard({
           aria-hidden
         />
         <span className="font-semibold text-white truncate">{name}</span>
-        <span className="ml-auto font-mono text-gray-600 text-[10px]">{id}</span>
+        <span className="ml-auto font-mono text-gray-400 text-[10px]">{id}</span>
       </div>
 
       <div className="flex items-center gap-3 mb-2">
@@ -75,13 +75,13 @@ function AgentCard({
         <span className={`font-medium ${circuitColour(cbState)}`}>
           {circuitLabel(cbState)}
           {(circuitFailures ?? 0) > 0 && (
-            <span className="ml-1 text-gray-500">({circuitFailures} fails)</span>
+            <span className="ml-1 text-gray-400">({circuitFailures} fails)</span>
           )}
         </span>
       </div>
 
       {lastActivity && (
-        <p className="text-gray-500 truncate mb-1">{lastActivity}</p>
+        <p className="text-gray-400 truncate mb-1">{lastActivity}</p>
       )}
 
       {skills && skills.length > 0 && (
@@ -95,7 +95,7 @@ function AgentCard({
             </span>
           ))}
           {skills.length > 4 && (
-            <span className="text-gray-600">+{skills.length - 4} more</span>
+            <span className="text-gray-400">+{skills.length - 4} more</span>
           )}
         </div>
       )}
@@ -142,7 +142,7 @@ export default function ActiveAgentsPanel(): React.JSX.Element {
           className={`ml-auto rounded-full px-2 py-0.5 text-xs font-medium ${
             connected
               ? 'bg-emerald-900 text-emerald-400'
-              : 'bg-gray-800 text-gray-500'
+              : 'bg-gray-800 text-gray-400'
           }`}
         >
           {connected ? 'LIVE' : 'Connecting...'}
@@ -164,11 +164,11 @@ export default function ActiveAgentsPanel(): React.JSX.Element {
       )}
 
       {!connected && !wsError && (
-        <p className="text-xs text-gray-500 animate-pulse">Connecting to Neural Net...</p>
+        <p className="text-xs text-gray-400 animate-pulse">Connecting to Neural Net...</p>
       )}
 
       {connected && agents.length === 0 && (
-        <p className="text-xs text-gray-500">No agents registered yet.</p>
+        <p className="text-xs text-gray-400">No agents registered yet.</p>
       )}
 
       <ul className="flex flex-col gap-2">

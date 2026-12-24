@@ -113,7 +113,7 @@ export function ModelPicker({
           ))}
         </select>
       </span>
-      <span style={{ fontSize: 9, opacity: 0.75, paddingLeft: 2 }}>
+      <span style={{ fontSize: 9, paddingLeft: 2 }}>
         Cloud = best quality, uses credits · Free / Local = slower, cheaper, private — wiring in progress
       </span>
     </label>

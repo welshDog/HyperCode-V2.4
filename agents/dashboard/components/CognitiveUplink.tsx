@@ -392,7 +392,7 @@ export default function CognitiveUplink() {
                 <span className={`text-[10px] uppercase ${msg.role === 'user' ? 'text-emerald-700' : 'text-cyan-700'} block mb-1`}>
                   [{formatTime(msg.timestamp)}] {msg.role === 'user' ? 'OPERATOR' : msg.role === 'agent' ? 'SWARM' : 'SYSTEM'}
                 </span>
-                <div className={`${msg.role === 'user' ? 'text-emerald-400' : msg.role === 'system' ? 'text-zinc-500 italic' : 'text-cyan-300'}`}>
+                <div className={`${msg.role === 'user' ? 'text-emerald-400' : msg.role === 'system' ? 'text-zinc-400 italic' : 'text-cyan-300'}`}>
                   {msg.role === 'system' && '// '}
                   <span className="whitespace-pre-wrap break-words">{msg.content}</span>
                 </div>

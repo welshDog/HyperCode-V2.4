@@ -109,7 +109,7 @@ export function HyperfocusTimer() {
         <span className="text-3xl font-bold text-white" aria-label="Time remaining">
           {formatMmSs(state.secondsRemaining)}
         </span>
-        <span className="text-xs text-zinc-500 mb-1">
+        <span className="text-xs text-zinc-400 mb-1">
           {cfg.focusMinutes}m focus / {cfg.breakMinutes}m break
         </span>
       </div>

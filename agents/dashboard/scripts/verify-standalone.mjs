@@ -59,7 +59,12 @@ async function main() {
     await waitFor(`${base}/`);
 
     const healthRes = await fetch(`${base}/api/health`);
-    if (!healthRes.ok) throw new Error(`/api/health failed: ${healthRes.status}`);
+    const health = await healthRes.json().catch(() => null);
+    // No backend runs here, so "503, core is down" is the honest answer. What must hold is that
+    // the route answers with its own report and that the status code agrees with it.
+    if (typeof health?.healthy !== "boolean" || healthRes.status !== (health.healthy ? 200 : 503)) {
+      throw new Error(`/api/health gave no valid report: ${healthRes.status}`);
+    }
 
     const html = await fetch(`${base}/`).then((r) => r.text());
     const m = html.match(/\/_next\/static\/chunks\/[^"']+\.js/);

@@ -116,6 +116,7 @@ export function HyperShellLayout({
             id={pane.id}
             title={pane.title}
             gridArea={pane.gridArea}
+            keyboardScroll={pane.viewId === 'broski-pulse'}
             focused={isFocused}
             onFocusToggle={() => setFocusedPaneId(isFocused ? null : pane.id)}
           >

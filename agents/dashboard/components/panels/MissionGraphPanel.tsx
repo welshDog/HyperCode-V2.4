@@ -9,7 +9,7 @@ const RED = '#ef4444'
 const GREEN = '#22c55e'
 const YELLOW = '#eab308'
 const BLUE = '#3b82f6'
-const SLATE = '#64748b'
+const SLATE = '#94a3b8'
 
 function statusColor(status: string): string {
   const s = (status || '').toLowerCase()

@@ -12,7 +12,7 @@ export const PropertiesPanel = () => {
     return (
       <div className="w-64 h-full bg-black/90 border-l border-cyan-500/20 backdrop-blur-xl p-6 flex flex-col items-center justify-center text-center">
         <div className="text-4xl mb-4 opacity-20">⚙️</div>
-        <div className="text-xs text-gray-500 uppercase tracking-widest">
+        <div className="text-xs text-gray-400 uppercase tracking-widest">
           Select an agent<br/>to configure
         </div>
       </div>
@@ -28,7 +28,7 @@ export const PropertiesPanel = () => {
         <h2 className="text-xs font-bold text-cyan-400 tracking-[0.2em] uppercase">
           Config
         </h2>
-        <div className="text-[10px] text-gray-500 font-mono">
+        <div className="text-[10px] text-gray-400 font-mono">
           ID: {selectedNode.id.slice(0, 4)}
         </div>
       </div>
@@ -38,7 +38,7 @@ export const PropertiesPanel = () => {
         
         {/* Identity */}
         <div className="space-y-2">
-          <label className="text-[10px] uppercase text-gray-500 font-bold">Identity</label>
+          <label className="text-[10px] uppercase text-gray-400 font-bold">Identity</label>
           <div className="flex items-center gap-3 p-3 bg-white/5 rounded border border-white/10">
             <span className="text-2xl">{data.avatar}</span>
             <div>
@@ -50,7 +50,7 @@ export const PropertiesPanel = () => {
 
         {/* Status */}
         <div className="space-y-2">
-          <label className="text-[10px] uppercase text-gray-500 font-bold">Status Override</label>
+          <label className="text-[10px] uppercase text-gray-400 font-bold">Status Override</label>
           <select 
             className="w-full bg-black border border-white/20 rounded px-2 py-1.5 text-xs text-white focus:border-cyan-500 outline-none"
             value={data.status}
@@ -65,7 +65,7 @@ export const PropertiesPanel = () => {
 
         {/* Tools */}
         <div className="space-y-2">
-          <label className="text-[10px] uppercase text-gray-500 font-bold">Active Tools</label>
+          <label className="text-[10px] uppercase text-gray-400 font-bold">Active Tools</label>
           <div className="flex flex-wrap gap-2">
             {data.tools.map((tool: string) => (
               <span key={tool} className="text-[10px] px-2 py-1 bg-cyan-900/30 text-cyan-400 border border-cyan-500/30 rounded">

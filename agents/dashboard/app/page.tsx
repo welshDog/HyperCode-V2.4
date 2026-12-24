@@ -91,6 +91,7 @@ export default function HyperStationPage(): React.JSX.Element {
         id="pulse"
         title="🦅 BROski Pulse"
         gridArea="pulse"
+        keyboardScroll
         focused={focus === 'pulse'}
         onFocusToggle={() => setFocus(focus === 'pulse' ? null : 'pulse')}
       >
