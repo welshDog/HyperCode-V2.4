@@ -5,5 +5,5 @@ httpx==0.29.0
 redis==7.4.1
 python-dotenv>=1.2.4
 aiohttp>=3.14.5
-tenacity>=8.5.0
+tenacity>=9.2.1
 pydantic>=2.14.4
