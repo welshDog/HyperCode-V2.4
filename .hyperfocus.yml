@@ -10,3 +10,10 @@ first_doc: "CLAUDE.md"
 tier: "LIVE"
 url: ""
 notes: "29 compose files; profile-dependent"
+
+# --- HYPER BOARD (scripts/hfz_board.py): where it's at + proofs the board really checks ---
+next: "sort through the open Dependabot PRs (66 on 2026-12-24)"
+blocked: ""
+updated: 2026-12-24
+proofs:
+  - ci_green: { repo: welshDog/HyperCode-V2.4, branch: main }
