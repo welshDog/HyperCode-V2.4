@@ -179,7 +179,7 @@ jobs:
         run: |
           docker compose version
           # Real env files are never committed; empty ones let env_file: resolve.
-          touch .env agents/broski-bot/.env
+          touch .env agents/broski-bot/.env discord-bot/.env
           # Many files are overlays that only make sense on top of docker-compose.yml
           # (they reference its services and networks), so a file passes if it validates
           # on its own OR merged onto docker-compose.yml. Snippets, the vendored .claude
