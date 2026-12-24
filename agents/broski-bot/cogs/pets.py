@@ -19,6 +19,8 @@ import httpx
 from discord import app_commands
 from discord.ext import commands, tasks
 
+from cogs.ops_alerts import OPS_ALERTS_CHANNEL_NAME
+
 logger = logging.getLogger(__name__)
 
 _BRIDGE_URL = os.getenv("PETS_BRIDGE_URL", "http://broski-pets-bridge:8098").rstrip("/")
@@ -396,13 +398,15 @@ class Pets(commands.Cog):
         await interaction.followup.send(embed=embed)
 
     # ── Daily auto brain-feed ────────────────────────────────────────────
-    # Feeds every pet on the roster once a day at PETS_AUTOFEED_HOUR_UTC.
+    # Feeds every pet on the roster once a day, at PETS_AUTOFEED_HOUR_UTC or as
+    # soon after it as the bot is running. A failed run is tried again each hour.
     # Bridge-side dedup (one feed per graph refresh) makes retries harmless.
     # DM goes to the owner only, and only when the pet was actually fed.
 
     def __init__(self, bot: commands.Bot):
         self.bot = bot
         self._last_autofeed_date: str | None = None
+        self._autofeed_fails: tuple[str, int] = ("", 0)  # (date, failed runs that day)
 
     async def cog_load(self):
         if _autofeed_enabled():
@@ -414,7 +418,7 @@ class Pets(commands.Cog):
     @tasks.loop(hours=1)
     async def autofeed_loop(self):
         now = datetime.now(timezone.utc)
-        if now.hour != _AUTOFEED_HOUR:
+        if now.hour < _AUTOFEED_HOUR:
             return
         today = now.strftime("%Y-%m-%d")
         if self._last_autofeed_date == today:
@@ -422,17 +426,19 @@ class Pets(commands.Cog):
 
         status, board = await _bridge("GET", "/leaderboard")
         if status != 200 or not isinstance(board, list):
-            logger.warning("autofeed: pets bridge roster unavailable (%s)", status)
-            return  # bridge down — hourly loop retries while still in the hour
-        self._last_autofeed_date = today
+            await self._autofeed_failed(today, f"pets bridge roster unavailable ({status})")
+            return
 
         owner = _owner_id()
+        problems = []
         for row in board:
             discord_id = str(row.get("discord_id", "")).strip()
             if not discord_id:
                 continue
             st, payload = await _bridge("POST", f"/pet/{discord_id}/brain-feed")
             fed = bool(payload.get("fed")) if st == 200 else False
+            if st != 200:
+                problems.append(f"{row.get('name', 'a pet')}: {payload.get('detail', 'no answer')} ({st})")
             # print, not logger.info — the bot has no logging config, INFO is dropped
             print(
                 f"🧠 autofeed: pet={row.get('name', discord_id)} status={st} "
@@ -450,6 +456,30 @@ class Pets(commands.Cog):
                 await user.send(embed=_feed_embed(payload, title="🌅🧠 Daily brain feed"))
             except (discord.Forbidden, discord.HTTPException):
                 pass
+
+        if problems:
+            await self._autofeed_failed(today, "; ".join(problems))
+        else:
+            self._last_autofeed_date = today
+
+    async def _autofeed_failed(self, today: str, reason: str) -> None:
+        """Log every failure. On the second one in a day, say so in #ops-alerts (once)."""
+        date, count = self._autofeed_fails
+        count = count + 1 if date == today else 1
+        self._autofeed_fails = (today, count)
+        logger.warning("autofeed: try %d today failed: %s", count, reason)
+        if count != 2:  # one failure is often just services still starting up
+            return
+        for guild in self.bot.guilds:
+            channel = discord.utils.get(guild.text_channels, name=OPS_ALERTS_CHANNEL_NAME)
+            if channel is None:
+                continue
+            try:
+                await channel.send(
+                    f"🐾 The daily pet feed isn't working: {reason[:500]}\nI'll keep trying every hour today."
+                )
+            except Exception as exc:
+                logger.warning("autofeed: could not post the alert: %s %s", type(exc).__name__, exc)
 
     @autofeed_loop.before_loop
     async def _before_autofeed(self):
