@@ -275,9 +275,9 @@ services:
       - NEXT_PUBLIC_CORE_WS_PORT=${NEXT_PUBLIC_CORE_WS_PORT:-8000}
       - CREW_ORCHESTRATOR_URL=http://crew-orchestrator:8080
       - ORCHESTRATOR_API_KEY_FILE=/run/secrets/orchestrator_api_key
-      # HyperStudio proxy → coder-studio. The key must match coder-studio's
-      # (both resolve from ${API_KEY}); without it the proxy forwards an empty
-      # X-Agent-Key and coder-studio rejects every request with 401.
+      # HyperStudio proxy → coder-studio. The key must match coder-studio's.
+      # docker-compose.secrets.yml gives both HYPERCODE_API_KEY_FILE, which wins;
+      # without a key coder-studio rejects every request with 401.
       - HYPERCODE_API_KEY=${API_KEY:-}
       - STUDIO_AGENT_URL=http://coder-studio:8087
       # MCP IDE view proxy → mcp-rest-adapter. The key must match
