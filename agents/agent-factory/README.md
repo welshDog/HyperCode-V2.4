@@ -36,8 +36,8 @@ Specialists:
 For systems with limited memory, use the lite profile:
 
 ```bash
-# Start only essential agents (~2GB RAM)
-docker compose -f docker-compose.yml -f docker-compose.agents-lite.yml up -d
+# Start only essential agents (about 1.8GB of limits, on top of the core services)
+docker compose -f docker-compose.yml -f docker-compose.agents-lite.yml --profile agents up -d
 
 # Start individual agents as needed
 ./spawn_agent.sh frontend-specialist
@@ -47,7 +47,7 @@ docker compose -f docker-compose.yml -f docker-compose.agents-lite.yml up -d
 **What's included:**
 - `crew-orchestrator` (512M) — Task routing
 - `coder-agent` (512M) — Code generation
-- `tips-tricks-writer` (512M) — Content
+- `safety-shepherd` (256M) — Safety checks on what the crew does
 - `healer-agent` (512M) — Health monitoring
 
 **What's excluded:** All other specialists (saves ~4GB)
@@ -280,7 +280,7 @@ docker compose down
 ### Optimize for Low RAM (4GB Systems)
 1. **Use lean profile:**
    ```bash
-   docker compose -f docker-compose.yml -f docker-compose.agents-lite.yml up -d
+   docker compose -f docker-compose.yml -f docker-compose.agents-lite.yml --profile agents up -d
    ```
 
 2. **Don't run all agents together:**

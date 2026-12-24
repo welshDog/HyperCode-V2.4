@@ -55,7 +55,7 @@ usage() {
   echo ""
   echo -e "${YELLOW}Quick Starter Combos:${NC}"
   echo "  # Lean stack (fits 4GB RAM):"
-  echo "  docker compose -f docker-compose.yml -f docker-compose.agents-lite.yml up -d"
+  echo "  docker compose -f docker-compose.yml -f docker-compose.agents-lite.yml --profile agents up -d"
   echo ""
   echo "  # Individual agents:"
   echo "  ./spawn_agent.sh coder-agent"

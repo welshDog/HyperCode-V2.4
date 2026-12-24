@@ -11,15 +11,15 @@ Complete Docker configuration for running your specialist AI agent team.
 
 ```bash
 cd HyperCode-V2.4
-docker compose -f docker-compose.yml -f docker-compose.agents-lite.yml up -d
+docker compose -f docker-compose.yml -f docker-compose.agents-lite.yml --profile agents up -d
 ```
 
 **What you get:**
 - ✅ crew-orchestrator (task routing)
 - ✅ coder-agent (development)
-- ✅ tips-tricks-writer (content)
+- ✅ safety-shepherd (safety checks)
 - ✅ healer-agent (health monitoring)
-- **Total footprint:** ~2GB RAM, 2 CPU
+- **Agent memory limits:** about 1.8GB in total, on top of the core services
 
 **Spawn more agents as needed:**
 ```bash
@@ -173,7 +173,7 @@ docker-compose.agents-lite.yml
 ```
 Override file for 4GB systems. Use with:
 ```bash
-docker compose -f docker-compose.yml -f docker-compose.agents-lite.yml up -d
+docker compose -f docker-compose.yml -f docker-compose.agents-lite.yml --profile agents up -d
 ```
 
 Resources per agent:
@@ -231,7 +231,7 @@ curl http://localhost:8097/health          # Session Snapshot agent
 
 ```bash
 # Lean profile (recommended for 4GB systems)
-docker compose -f docker-compose.yml -f docker-compose.agents-lite.yml up -d
+docker compose -f docker-compose.yml -f docker-compose.agents-lite.yml --profile agents up -d
 
 # Full stack with all agents
 docker compose --profile agents up -d

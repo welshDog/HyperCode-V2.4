@@ -23,6 +23,7 @@ profiles:
   agents-lite:
     description: "Reduced agent set for low-resource environments"
     files:
+      - docker-compose.yml
       - docker-compose.agents-lite.yml
 
   # Observability stack
