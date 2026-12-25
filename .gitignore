@@ -270,3 +270,6 @@ scratchpad/
 
 # host RAM-guard signal written by scripts/ram_guard.py --loop (machine-local)
 ram-signal/
+
+# Volume backups (logs, databases): keep them off this public repo
+artifacts/*.tgz
