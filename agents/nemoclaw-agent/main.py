@@ -13,6 +13,7 @@ from __future__ import annotations
 import asyncio
 import logging
 import os
+import tempfile
 import uuid
 from secrets import compare_digest
 
@@ -141,20 +142,41 @@ class ScanRequest(BaseModel):
     targets: list[str] | None = Field(default=None, description="Subdirs to scan; defaults to NEMOCLAW_SCAN_TARGETS env")
 
 
+def _cache_path() -> str:
+    return os.getenv("NEMOCLAW_CACHE") or os.path.join(tempfile.gettempdir(), "nemoclaw-cache.json")
+
+
+_running: dict[tuple[str, ...], asyncio.Task] = {}
+_one_at_a_time = asyncio.Lock()
+
+
 @app.post("/scan")
 async def scan(body: ScanRequest | None = None):
+    """The first scan can outlast the caller's patience. It keeps going without them, and asking again joins it."""
     targets = (body.targets if body and body.targets else None) or _default_targets()
-    workspace = _workspace()
-    nemo = NemoClaw(scan_root=workspace, scan_targets=targets)
+    key = tuple(targets)
+    task = _running.get(key)
+    if task is None:
+        task = asyncio.create_task(_scan(targets))
+        _running[key] = task
+        task.add_done_callback(lambda _: _running.pop(key, None))
+    try:
+        return await asyncio.shield(task)
+    except ScanIncomplete as exc:
+        return JSONResponse(status_code=503, content={"detail": f"Scan incomplete: {exc}"})
+
+
+async def _scan(targets: list[str]) -> dict[str, object]:
+    nemo = NemoClaw(scan_root=_workspace(), scan_targets=targets, cache_path=_cache_path())
 
     # Scanner runs subprocesses (ruff, detect-secrets) — push to thread to keep loop responsive.
-    loop = asyncio.get_event_loop()
     try:
-        result = await loop.run_in_executor(None, nemo.scan)
+        async with _one_at_a_time:
+            result = await asyncio.to_thread(nemo.scan)
     except ScanIncomplete as exc:
         # No score and nothing saved: an unfinished scan must not look like a clean one.
         logger.error("scan incomplete: %s", exc)
-        return JSONResponse(status_code=503, content={"detail": f"Scan incomplete: {exc}"})
+        raise
 
     scan_id = str(uuid.uuid4())
     persisted = await insert_scan(

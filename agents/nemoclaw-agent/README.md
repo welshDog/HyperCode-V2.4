@@ -43,6 +43,12 @@ Response:
 }
 ```
 
+**Speed:** each file's findings are remembered (in `NEMOCLAW_CACHE`, default
+`/tmp/nemoclaw-cache.json`), so only files that changed are checked again. The
+first scan in a new container checks everything and can take several minutes. It
+keeps going if the caller gives up, and asking again joins the running scan.
+New tool versions, ruff settings or scanner code check everything again.
+
 **Secret leakage guard:** `detect-secrets` findings only surface the file + line
 + secret *type* — the actual matched value is never returned.
 

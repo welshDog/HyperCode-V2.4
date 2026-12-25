@@ -4,6 +4,7 @@ Its only saved scan (12 June 2026) was a perfect 100 with no issues, because a t
 nothing both came back as an empty list. Plain unittest, so the image check can run it inside the built image:
     python -m unittest discover -s agents/nemoclaw-agent/tests
 """
+import json
 import os
 import subprocess
 import sys
@@ -43,6 +44,20 @@ class ScanTest(unittest.TestCase):
 
     def _scan(self, *targets):
         return NemoClaw(self.root, list(targets or ["app"])).scan()
+
+    def _remembering(self):
+        """A scan that remembers, and the files it really checked."""
+        nemo = NemoClaw(self.root, ["app"], cache_path=self.root / "cache.json")
+        checked = []
+        real = nemo._check
+
+        def check(names):
+            checked.extend(names)
+            return real(names)
+
+        nemo._check = check
+        result = nemo.scan()
+        return result, sorted(checked)
 
     def test_clean_code_scores_100(self):
         result = self._scan()
@@ -91,6 +106,54 @@ class ScanTest(unittest.TestCase):
                     with mock.patch.object(nemo, "_run", side_effect=run):
                         with self.assertRaisesRegex(ScanIncomplete, tool):
                             nemo.scan()
+
+    def test_only_checks_changed_files_again(self):
+        self._write("app/key.py", f'aws = "{FAKE_KEY}"\n')
+        first, checked = self._remembering()
+        self.assertEqual(checked, ["app/key.py", "app/ok.py"])
+        again, checked = self._remembering()
+        self.assertEqual((again.counts, again.top_issues, checked), (first.counts, first.top_issues, []))
+
+        self._write("app/ok.py", "import os\n")
+        self._write("app/new.py", "y = 2\n")
+        changed, checked = self._remembering()
+        self.assertEqual(checked, ["app/new.py", "app/ok.py"])
+        self.assertEqual(changed.counts, self._scan().counts)
+
+    def test_fixed_and_deleted_files_stop_counting(self):
+        self._write("app/key.py", f'aws = "{FAKE_KEY}"\n')
+        self._write("app/gone.py", f'aws = "{FAKE_KEY}"\n')
+        self.assertGreater(self._remembering()[0].counts["critical"], 0)
+        self._write("app/key.py", "x = 1\n")
+        (self.root / "app/gone.py").unlink()
+        self.assertEqual(self._remembering()[0].score, 100)
+
+    def test_new_settings_or_a_damaged_memory_check_everything(self):
+        self._write("app/lint.py", "import os\n")
+        self.assertEqual(self._remembering()[0].counts["medium"], 1)
+        (self.root / "ruff.toml").write_text('lint.ignore = ["F401"]\n', encoding="utf-8")
+        result, checked = self._remembering()
+        self.assertEqual((result.counts["medium"], len(checked)), (0, 2))
+        for damage in ("not json", "[]", '{"rules": 1}'):
+            (self.root / "cache.json").write_text(damage, encoding="utf-8")
+            self.assertEqual(len(self._remembering()[1]), 2)
+
+    def test_the_memory_never_holds_the_secret(self):
+        self._write("app/key.py", f'aws = "{FAKE_KEY}"\n')
+        self._remembering()
+        saved = (self.root / "cache.json").read_text(encoding="utf-8")
+        self.assertIn("app/key.py", json.loads(saved)["files"])
+        self.assertNotIn(FAKE_KEY, saved)
+
+    def test_a_scan_that_was_cut_off_carries_on(self):
+        self._write("app/two.py", "y = 2\n")
+        nemo = NemoClaw(self.root, ["app"], cache_path=self.root / "cache.json")
+        real = nemo.secrets
+        with mock.patch("analyzer._BATCH", 1):
+            with mock.patch.object(nemo, "secrets", side_effect=[real(["app/ok.py"]), ScanIncomplete("timeout")]):
+                with self.assertRaises(ScanIncomplete):
+                    nemo.scan()
+        self.assertEqual(self._remembering()[1], ["app/two.py"])
 
     def test_nothing_to_scan_is_not_a_clean_scan(self):
         with self.assertRaises(ScanIncomplete):
