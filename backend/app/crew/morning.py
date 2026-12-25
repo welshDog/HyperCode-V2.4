@@ -9,7 +9,7 @@ that adds a network hop with an unverified contract for a card that is useful wi
 from __future__ import annotations
 
 from datetime import datetime, timedelta, timezone
-from typing import Any, Optional
+from typing import Any
 
 from sqlalchemy.orm import Session
 
@@ -24,7 +24,7 @@ LIGHT_GREEN, LIGHT_AMBER, LIGHT_RED = "green", "amber", "red"
 AMBER_HEADROOM = 1.5  # within 50% of the floor is "getting tight"
 
 
-def traffic_light(available_mb: Optional[int], floor_mb: int) -> str:
+def traffic_light(available_mb: int | None, floor_mb: int) -> str:
     """Green / amber / red from free RAM. Unreadable is amber, never a confident green."""
     if available_mb is None:
         return LIGHT_AMBER
@@ -40,8 +40,8 @@ def _plural(n: int, one: str, many: str) -> str:
 
 
 def build_morning_card(
-    db: Session, *, now: Optional[datetime] = None, user_id: Optional[int],
-    available_mb: Optional[int], floor_mb: int,
+    db: Session, *, now: datetime | None = None, user_id: int | None,
+    available_mb: int | None, floor_mb: int,
 ) -> dict[str, Any]:
     now = now or datetime.now(timezone.utc)
     light = traffic_light(available_mb, floor_mb)

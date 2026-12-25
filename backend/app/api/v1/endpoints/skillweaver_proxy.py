@@ -24,7 +24,7 @@ Fail-soft by design (same philosophy as the skills catalog search):
 from __future__ import annotations
 
 import logging
-from typing import Any, Optional
+from typing import Any
 
 import httpx
 from fastapi import APIRouter, HTTPException, Query, Request, Response
@@ -53,9 +53,9 @@ async def _proxy(
     method: str,
     path: str,
     *,
-    query_params: Optional[dict] = None,
-    body: Optional[bytes] = None,
-    content_type: Optional[str] = None,
+    query_params: dict | None = None,
+    body: bytes | None = None,
+    content_type: str | None = None,
     request_timeout: float = 15.0,
 ) -> tuple[int, bytes, str | None]:
     """Perform the actual upstream call. Returns (status_code, body_bytes,
@@ -102,8 +102,8 @@ async def _proxy(
 @router.get("")
 async def list_skills_proxy(
     request: Request,
-    agent_id: Optional[str] = Query(default=None),
-    category: Optional[str] = Query(default=None),
+    agent_id: str | None = Query(default=None),
+    category: str | None = Query(default=None),
 ) -> Response:
     """GET /api/v1/skills-synth -> forward to SkillWeaver /api/v1/skills/list
     with optional agent_id/category filters."""

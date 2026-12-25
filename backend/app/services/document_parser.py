@@ -6,7 +6,7 @@ from __future__ import annotations
 
 import json
 import logging
-from typing import Any, Dict
+from typing import Any
 
 from app.agents.brain import brain
 from app.schemas.planning import (
@@ -46,7 +46,7 @@ def detect_document_type(content: str) -> DocumentType:
     The highest-scoring category wins; ties fall back to GENERIC.
     """
     lower = content.lower()
-    scores: Dict[DocumentType, int] = {
+    scores: dict[DocumentType, int] = {
         DocumentType.PRD: 0,
         DocumentType.ISSUE: 0,
         DocumentType.DESIGN: 0,
@@ -106,7 +106,7 @@ Rules:
 - Omit empty lists.
 """
 
-_TYPE_HINTS: Dict[DocumentType, str] = {
+_TYPE_HINTS: dict[DocumentType, str] = {
     DocumentType.ISSUE: (
         "This is a BUG REPORT.  Focus on: bug description, reproduction steps, "
         "expected vs actual behaviour, and the fix acceptance criteria."
@@ -193,7 +193,7 @@ class DocumentParser:
                     if not line.startswith("```")
                 ).strip()
 
-            data: Dict[str, Any] = json.loads(cleaned)
+            data: dict[str, Any] = json.loads(cleaned)
             raw_reqs = data.get("requirements", [])
             requirements = []
             for r in raw_reqs:

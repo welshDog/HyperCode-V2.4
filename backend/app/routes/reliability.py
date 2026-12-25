@@ -21,7 +21,6 @@ Redis keys consumed (written by Task 10 HTTP middleware):
 
 import datetime
 import os
-from typing import List
 
 import redis.asyncio as aioredis
 from fastapi import APIRouter
@@ -50,7 +49,7 @@ class ErrorBudget(BaseModel):
 
 class SystemState(BaseModel):
     state: str         # "stable" | "watch" | "on_fire"
-    reasons: List[str] # human-readable list of triggered conditions
+    reasons: list[str] # human-readable list of triggered conditions
     errorBudget: ErrorBudget
     collectedAt: str
 
@@ -66,7 +65,7 @@ async def get_system_state() -> SystemState:
       on_fire  — budget exhausted (< 0%) OR error rate > 5%
     """
     budget = await get_error_budget()
-    reasons: List[str] = []
+    reasons: list[str] = []
 
     if budget.gate == "exhausted":
         reasons.append(f"Error budget exhausted ({budget.budgetPct:.1f}% remaining)")
@@ -98,7 +97,7 @@ async def get_error_budget() -> ErrorBudget:
     Returns a gate value that can block deployments or trigger alerts.
     """
     now = datetime.datetime.now(datetime.UTC)
-    minute_keys: List[str] = []
+    minute_keys: list[str] = []
     for i in range(WINDOW_MINUTES):
         ts = now - datetime.timedelta(minutes=i)
         minute_keys.append(ts.strftime("%Y%m%d%H%M"))

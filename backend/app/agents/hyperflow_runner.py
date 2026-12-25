@@ -27,7 +27,7 @@ import logging
 import os
 import time
 from datetime import datetime, timezone
-from typing import Any, Optional
+from typing import Any
 
 import httpx
 import redis.asyncio as aioredis
@@ -137,18 +137,18 @@ class HyperFlowRunner:
         flow: FlowDefinition,
         run_id: str,
         *,
-        user_id: Optional[int] = None,
-        history: Optional[list[dict[str, Any]]] = None,
+        user_id: int | None = None,
+        history: list[dict[str, Any]] | None = None,
     ) -> None:
         self.flow = flow
         self.run_id = run_id
         self.user_id = user_id
         self._history: list[dict[str, Any]] = list(history or [])
         self._approval_event = asyncio.Event()
-        self._approval_result: Optional[bool] = None
-        self._task: Optional[asyncio.Task] = None
-        self._cancel_reason: Optional[str] = None
-        self.parked_gate: Optional[str] = None  # node id while parked at a human gate
+        self._approval_result: bool | None = None
+        self._task: asyncio.Task | None = None
+        self._cancel_reason: str | None = None
+        self.parked_gate: str | None = None  # node id while parked at a human gate
         # Panic / pause: honoured at node boundaries (a step already in flight finishes first).
         self._paused = False
         self._resume_event = asyncio.Event()
@@ -230,9 +230,9 @@ class HyperFlowRunner:
 
     # ── graph walk ───────────────────────────────────────────────────────────
 
-    async def _run(self, start_at: Optional[str] = None) -> None:
+    async def _run(self, start_at: str | None = None) -> None:
         loop_counts: dict[tuple[str, str], int] = {}
-        node_id: Optional[str] = start_at or self.flow.entry
+        node_id: str | None = start_at or self.flow.entry
         try:
             while node_id is not None:
                 await self._pause_gate(node_id)
@@ -302,7 +302,7 @@ class HyperFlowRunner:
         retry = self._retry_for(node)
         attempts = (retry.max if retry else 0) + 1
         backoff = retry.backoff_seconds if retry else 0.0
-        last_exc: Optional[Exception] = None
+        last_exc: Exception | None = None
         for attempt in range(attempts):
             try:
                 return await self._do_node(node)
@@ -334,7 +334,7 @@ class HyperFlowRunner:
             raise RuntimeError("crew dispatch needs a sealed plan")
         stage = str(node.params.get("stage", ""))
         role = str(node.params.get("role", ""))
-        prior_summary: Optional[str] = None
+        prior_summary: str | None = None
         source = node.params.get("input_from")
         if source:
             prior_summary = (self._last_tool_data(str(source)) or {}).get("summary")
@@ -405,7 +405,7 @@ class HyperFlowRunner:
         return {"agent": actor, "category": "generic", "tool": None,
                 "target": None, "domain": None, "context": ctx}
 
-    async def _safety_evaluate(self, req: dict[str, Any]) -> Optional[dict[str, Any]]:
+    async def _safety_evaluate(self, req: dict[str, Any]) -> dict[str, Any] | None:
         """Call Safety Shepherd /evaluate. Returns None if unreachable (fail-open)."""
         try:
             # Short timeout — Safety Shepherd is in the agents profile (up whenever
@@ -475,8 +475,8 @@ class HyperFlowRunner:
     async def _wait_safety_approval(
         self,
         node: FlowNode,
-        approval_id: Optional[str],
-        timeout: Optional[int] = None,
+        approval_id: str | None,
+        timeout: int | None = None,
     ) -> bool:
         """Block until a human resolves the Shepherd-raised approval (redis), else deny on timeout."""
         if not approval_id:
@@ -549,7 +549,7 @@ class HyperFlowRunner:
             )
             return {"ok": True, "green": True, "mocked": True}
 
-    def _last_tool_data(self, node_id: str) -> Optional[dict[str, Any]]:
+    def _last_tool_data(self, node_id: str) -> dict[str, Any] | None:
         """`result.data` of the most recent completed entry of ``node_id`` (or None)."""
         for entry in reversed(self._history):
             if entry.get("node") == node_id and entry.get("status") == "completed":
@@ -557,7 +557,7 @@ class HyperFlowRunner:
                 return data if isinstance(data, dict) else None
         return None
 
-    def _take_persisted_decision(self, node_id: Optional[str] = None) -> Optional[bool]:
+    def _take_persisted_decision(self, node_id: str | None = None) -> bool | None:
         """Read and clear ``state.context.pending_decision`` written by the operator API.
 
         If ``node_id`` is given, the decision must be scoped to that node (stale decisions
@@ -653,7 +653,7 @@ class HyperFlowRunner:
                 return edge.retry
         return None
 
-    def _fallback_for(self, node: FlowNode) -> Optional[str]:
+    def _fallback_for(self, node: FlowNode) -> str | None:
         for edge in self.flow.edges_from(node.id):
             if edge.fallback is not None:
                 return edge.fallback
@@ -669,7 +669,7 @@ class HyperFlowRunner:
         node: FlowNode,
         success: bool,
         loop_counts: dict[tuple[str, str], int],
-    ) -> Optional[str]:
+    ) -> str | None:
         for edge in self.flow.edges_from(node.id):
             if edge.condition is not None and edge.condition != success:
                 continue
@@ -708,7 +708,7 @@ class HyperFlowRunner:
         await self._persist(run_status, node.id)
         await self._publish(entry, run_status)
 
-    async def _finish(self, status: HyperFlowRunStatus, error: Optional[str] = None) -> None:
+    async def _finish(self, status: HyperFlowRunStatus, error: str | None = None) -> None:
         entry = {"node": None, "type": "terminal", "status": status.value,
                  "result": {"error": error} if error else {},
                  "ts": datetime.now(timezone.utc).isoformat()}
@@ -719,19 +719,19 @@ class HyperFlowRunner:
     async def _persist(
         self,
         status: HyperFlowRunStatus,
-        current_node: Optional[str],
+        current_node: str | None,
         *,
         completed: bool = False,
-        error: Optional[str] = None,
+        error: str | None = None,
     ) -> None:
         await asyncio.to_thread(self._persist_sync, status, current_node, completed, error)
 
     def _persist_sync(
         self,
         status: HyperFlowRunStatus,
-        current_node: Optional[str],
+        current_node: str | None,
         completed: bool,
-        error: Optional[str],
+        error: str | None,
     ) -> None:
         db = SessionLocal()
         try:
@@ -815,12 +815,12 @@ async def start_flow_run(
     flow: FlowDefinition,
     run_id: str,
     *,
-    user_id: Optional[int] = None,
+    user_id: int | None = None,
 ) -> HyperFlowRunner:
     runner = HyperFlowRunner(flow, run_id, user_id=user_id)
     await runner.start()
     return runner
 
 
-def get_runner(run_id: str) -> Optional[HyperFlowRunner]:
+def get_runner(run_id: str) -> HyperFlowRunner | None:
     return _ACTIVE.get(run_id)

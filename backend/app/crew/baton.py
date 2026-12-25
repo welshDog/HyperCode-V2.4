@@ -7,7 +7,7 @@ Evidence is referenced by hash, never pasted.
 
 from __future__ import annotations
 
-from typing import Annotated, List, Literal
+from typing import Annotated, Literal
 
 from pydantic import BaseModel, ConfigDict, Field, StringConstraints, model_validator
 
@@ -50,11 +50,11 @@ class Baton(BaseModel):
     from_role: Role
     to_role: Role
     goal: _Goal
-    done_so_far: List[_Line] = Field(default_factory=list, max_length=MAX_DONE)
+    done_so_far: list[_Line] = Field(default_factory=list, max_length=MAX_DONE)
     next_action: _Action
-    constraints: List[_Line] = Field(default_factory=list, max_length=MAX_CONSTRAINTS)
-    evidence: List[Evidence] = Field(default_factory=list, max_length=MAX_EVIDENCE)
-    open_questions: List[_Line] = Field(default_factory=list, max_length=MAX_QUESTIONS)
+    constraints: list[_Line] = Field(default_factory=list, max_length=MAX_CONSTRAINTS)
+    evidence: list[Evidence] = Field(default_factory=list, max_length=MAX_EVIDENCE)
+    open_questions: list[_Line] = Field(default_factory=list, max_length=MAX_QUESTIONS)
     risk_hint: RiskHint = "read"
 
     @model_validator(mode="after")

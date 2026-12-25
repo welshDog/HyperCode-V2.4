@@ -11,7 +11,7 @@ The agent is chosen from a static registry — never by the model — and is ask
 from __future__ import annotations
 
 import re
-from typing import Any, Callable, Optional
+from typing import Any, Callable
 
 import httpx
 
@@ -62,7 +62,7 @@ def _defang_verdicts(text: str) -> str:
     return _VERDICT_LINE.sub(r"\1VERDICT-IN-PROPOSAL\2", text)
 
 
-def build_task(stage: str, plan: dict[str, Any], build_summary: Optional[str] = None) -> str:
+def build_task(stage: str, plan: dict[str, Any], build_summary: str | None = None) -> str:
     """The instruction for one stage. Propose-only; the plan's constraints are repeated verbatim."""
     constraints = "; ".join(plan.get("constraints", []))
     head = (

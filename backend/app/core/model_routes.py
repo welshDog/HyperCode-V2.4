@@ -6,7 +6,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 import re
-from typing import Any, Literal, Optional, cast
+from typing import Any, Literal, cast
 
 import httpx
 from app.core.circuit_breaker import get_breaker
@@ -66,7 +66,7 @@ def _apply_privacy_mode(value: str, mode: PrivacyMode) -> str:
     return value
 
 
-def select_model_route(ctx: ModelRouteContext, settings: Any) -> Optional[ModelRoute]:
+def select_model_route(ctx: ModelRouteContext, settings: Any) -> ModelRoute | None:
     """Pick a specialized route (healer_alpha, then hunter_alpha) if `ctx`
     matches one and its feature flag is enabled; None falls back to the
     caller's default routing.

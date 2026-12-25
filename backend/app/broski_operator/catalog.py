@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from typing import Any, Optional
+from typing import Any
 
 from pydantic import BaseModel, ValidationError
 
@@ -46,7 +46,7 @@ def validate_arguments(tool: str, arguments: dict[str, Any]) -> dict[str, Any]:
         raise ArgumentError(f"Invalid arguments: {', '.join(fields)}") from None
 
 
-def tool_for_flow(flow_name: str) -> Optional[str]:
+def tool_for_flow(flow_name: str) -> str | None:
     for tool, flow in TOOL_FLOWS.items():
         if flow == flow_name:
             return tool

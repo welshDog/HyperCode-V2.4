@@ -16,7 +16,6 @@ from __future__ import annotations
 import logging
 import os
 import time
-from typing import Optional
 
 from celery.signals import task_failure, task_postrun, task_prerun, task_retry
 from prometheus_client import REGISTRY, Counter, Histogram
@@ -97,7 +96,7 @@ QUEUES_TO_TRACK = (
 class CeleryQueueDepthCollector:
     """Reads Redis LLEN for known Celery queues on each Prometheus scrape."""
 
-    def __init__(self, redis_url: Optional[str] = None) -> None:
+    def __init__(self, redis_url: str | None = None) -> None:
         self._redis_url = redis_url or os.getenv(
             "HYPERCODE_REDIS_URL", "redis://redis:6379/0"
         )

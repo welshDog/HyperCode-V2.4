@@ -2,7 +2,6 @@ import httpx
 from fastapi import APIRouter, Depends, HTTPException, Header
 from sqlalchemy.orm import Session
 from pydantic import BaseModel
-from typing import Optional
 
 from app.db.session import get_db
 from app.models.graduate import GraduationEvent
@@ -16,9 +15,9 @@ router = APIRouter()
 class GraduateRequest(BaseModel):
     discord_id: str
     source_id: str  # unique id from course graduation_events table
-    badge_slug: Optional[str] = 'hyper-graduate'
-    tokens_awarded: Optional[int] = 500
-    portfolio_url: Optional[str] = None
+    badge_slug: str | None = 'hyper-graduate'
+    tokens_awarded: int | None = 500
+    portfolio_url: str | None = None
 
 
 class GraduateResponse(BaseModel):
@@ -26,12 +25,12 @@ class GraduateResponse(BaseModel):
     discord_id: str
     badge_slug: str
     tokens_awarded: int
-    portfolio_url: Optional[str]
+    portfolio_url: str | None
     discord_role_assigned: bool
     message: str
 
 
-async def _send_discord_dm(discord_id: str, badge_slug: str, tokens: int, portfolio_url: Optional[str]):
+async def _send_discord_dm(discord_id: str, badge_slug: str, tokens: int, portfolio_url: str | None):
     """Send graduation DM via Discord HTTP API."""
     bot_token = settings.DISCORD_BOT_TOKEN
     if not bot_token:

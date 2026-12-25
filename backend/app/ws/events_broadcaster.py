@@ -17,7 +17,6 @@ import datetime
 import json
 import logging
 import uuid
-from typing import Optional, Set
 
 import redis.asyncio as aioredis
 from fastapi import APIRouter, Depends, Request, WebSocket, WebSocketDisconnect
@@ -39,8 +38,8 @@ MAX_STORED_EVENTS  = 500
 
 class EventPublish(BaseModel):
     channel: str = "system"
-    agentId: Optional[str] = None
-    taskId: Optional[str] = None
+    agentId: str | None = None
+    taskId: str | None = None
     status: str = "info"
     payload: dict = {}
 
@@ -59,7 +58,7 @@ class AgentEvent(BaseModel):
 
 class ConnectionManager:
     def __init__(self) -> None:
-        self._clients: Set[WebSocket] = set()
+        self._clients: set[WebSocket] = set()
 
     async def connect(self, ws: WebSocket) -> None:
         await ws.accept()
@@ -69,7 +68,7 @@ class ConnectionManager:
         self._clients.discard(ws)
 
     async def broadcast(self, data: str) -> None:
-        dead: Set[WebSocket] = set()
+        dead: set[WebSocket] = set()
         for ws in list(self._clients):
             try:
                 await ws.send_text(data)

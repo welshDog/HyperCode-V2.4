@@ -7,7 +7,6 @@ from __future__ import annotations
 
 import enum
 from datetime import datetime
-from typing import Optional
 
 from sqlalchemy import DateTime, Enum, Integer, String, Text
 from sqlalchemy.orm import Mapped, mapped_column
@@ -34,7 +33,7 @@ class DashboardTask(Base):
 
     id:          Mapped[int]           = mapped_column(Integer, primary_key=True, index=True)
     title:       Mapped[str]           = mapped_column(String, index=True, nullable=False)
-    description: Mapped[Optional[str]] = mapped_column(Text, nullable=True)
+    description: Mapped[str | None] = mapped_column(Text, nullable=True)
     # values_callable: the live pg enums hold the lowercase VALUES ("todo");
     # without it SQLAlchemy sends member NAMES ("TODO") → InvalidTextRepresentation.
     status:      Mapped[DashboardTaskStatus] = mapped_column(
@@ -47,6 +46,6 @@ class DashboardTask(Base):
         default=DashboardTaskSource.MANUAL,
     )
     created_at:  Mapped[datetime]      = mapped_column(DateTime(timezone=True), server_default=func.now())
-    updated_at:  Mapped[Optional[datetime]] = mapped_column(
+    updated_at:  Mapped[datetime | None] = mapped_column(
         DateTime(timezone=True), onupdate=func.now(), nullable=True
     )

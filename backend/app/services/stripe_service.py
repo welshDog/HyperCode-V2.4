@@ -11,7 +11,6 @@ Phase 10G: full DB writes on webhook events
 import os
 import stripe
 import logging
-from typing import Optional
 from sqlalchemy import text
 from app.db.session import AsyncSessionLocal
 from app.core.circuit_breaker import get_breaker
@@ -74,7 +73,7 @@ CHECKOUT_MODE: dict[str, str] = {
 def create_checkout_session(
     price_id: str,
     price_key: str = "",
-    user_id: Optional[str] = None,
+    user_id: str | None = None,
     success_url: str = "http://localhost:3000/success",
     cancel_url: str = "http://localhost:3000/cancel",
 ) -> stripe.checkout.Session:
@@ -101,7 +100,7 @@ def create_course_checkout_session(
     course_id: str,
     course_title: str,
     price_pence: int,
-    user_id: Optional[str] = None,
+    user_id: str | None = None,
     success_url: str = "http://localhost:3000/success",
     cancel_url: str = "http://localhost:3000/cancel",
 ) -> stripe.checkout.Session:
@@ -142,7 +141,7 @@ def create_course_checkout_session(
     return session
 
 
-async def _save_payment(db, data: dict, user_id: Optional[str], price_key: Optional[str]) -> bool:
+async def _save_payment(db, data: dict, user_id: str | None, price_key: str | None) -> bool:
     """INSERT into payments. Dedup via stripe_session_id UNIQUE constraint."""
     session_id = data.get("id")
     amount = data.get("amount_total", 0)

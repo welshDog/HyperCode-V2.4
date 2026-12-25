@@ -2,7 +2,7 @@ import logging
 import chromadb
 from chromadb.utils import embedding_functions
 from app.core.config import settings
-from typing import List, Dict, Any
+from typing import Any
 import uuid
 try:
     from langchain_text_splitters import RecursiveCharacterTextSplitter
@@ -88,7 +88,7 @@ class RAGService:
             logger.error(f"[RAG] Connection failed: {e}")
             self.client = None
 
-    def ingest_document(self, content: str, source: str, metadata: Dict[str, Any] = None) -> int:
+    def ingest_document(self, content: str, source: str, metadata: dict[str, Any] = None) -> int:
         """
         Chunks and stores a document in the vector database.
         Returns the number of chunks stored.
@@ -130,7 +130,7 @@ class RAGService:
             logger.error(f"[RAG] Ingestion failed for {source}: {e}")
             return 0
 
-    def query(self, query_text: str, n_results: int = 5, filters: Dict = None) -> List[str]:
+    def query(self, query_text: str, n_results: int = 5, filters: dict = None) -> list[str]:
         """
         Semantic search for relevant context.
         """

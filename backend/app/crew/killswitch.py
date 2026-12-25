@@ -10,10 +10,9 @@ file is the one that wins even if Redis is cleared.
 from __future__ import annotations
 
 import os
-from typing import Optional
 
 
-def kill_reason() -> Optional[str]:
+def kill_reason() -> str | None:
     """Why runs must stop right now, or None. Cheap (two stats): safe to call before every step."""
     path = os.getenv("CREW_KILL_FILE", "").strip()
     if not path:

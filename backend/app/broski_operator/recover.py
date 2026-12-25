@@ -9,7 +9,7 @@ from __future__ import annotations
 import hashlib
 import json
 import re
-from typing import Any, Awaitable, Callable, Optional
+from typing import Any, Awaitable, Callable
 
 from app.broski_operator.recover_policy import classify
 
@@ -35,7 +35,7 @@ def _name(summary: dict[str, Any]) -> str:
     return ((summary.get("Names") or ["?"])[0] or "?").lstrip("/")
 
 
-def reason_from_summary(summary: dict[str, Any]) -> Optional[str]:
+def reason_from_summary(summary: dict[str, Any]) -> str | None:
     state = summary.get("State")
     status = summary.get("Status") or ""
     if state == "restarting":
@@ -55,7 +55,7 @@ def reason_from_summary(summary: dict[str, Any]) -> Optional[str]:
     return None
 
 
-def build_evidence(summary: dict[str, Any], detail: Optional[dict[str, Any]]) -> dict[str, Any]:
+def build_evidence(summary: dict[str, Any], detail: dict[str, Any] | None) -> dict[str, Any]:
     st = (detail or {}).get("State") or {}
     health = st.get("Health") or {}
     probes = [
@@ -75,7 +75,7 @@ def build_evidence(summary: dict[str, Any], detail: Optional[dict[str, Any]]) ->
     }
 
 
-def dependents_of(summary: dict[str, Any], summaries: list[dict[str, Any]]) -> Optional[list[str]]:
+def dependents_of(summary: dict[str, Any], summaries: list[dict[str, Any]]) -> list[str] | None:
     """Containers whose compose `depends_on` label names this container's service.
 
     Returns None when no container carries a depends_on label (dependents unknown).
@@ -102,7 +102,7 @@ def rank_key(candidate: dict[str, Any]) -> tuple[int, str]:
 
 async def gather_candidates(
     summaries: list[dict[str, Any]],
-    get_detail: Callable[[str], Awaitable[Optional[dict[str, Any]]]],
+    get_detail: Callable[[str], Awaitable[dict[str, Any] | None]],
 ) -> list[dict[str, Any]]:
     pre = []
     for s in summaries:

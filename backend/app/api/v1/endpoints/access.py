@@ -23,7 +23,7 @@ import logging
 import secrets
 import uuid
 from datetime import datetime
-from typing import Any, Optional
+from typing import Any
 
 import httpx
 from fastapi import APIRouter, Depends, Header, HTTPException
@@ -46,7 +46,7 @@ router = APIRouter()
 class ProvisionRequest(BaseModel):
     purchase_id: str = Field(..., description="uuid-from-shop_purchases.id")
     user_id: str = Field(..., description="Course user UUID")
-    discord_id: Optional[str] = Field(default=None, max_length=32)
+    discord_id: str | None = Field(default=None, max_length=32)
     item_type: str = Field(..., max_length=32)
     v24_tier: str = Field(..., max_length=32)
     idempotency_key: str = Field(..., max_length=128, description="shop_purchase:<purchase_id>")
@@ -56,7 +56,7 @@ class ProvisionResponse(BaseModel):
     status: str
     api_key: str
     mission_control_url: str
-    expires_at: Optional[str]
+    expires_at: str | None
     provision_event_id: str
 
 
@@ -64,10 +64,10 @@ class ProvisionRecord(BaseModel):
     id: int
     provision_type: str
     api_key: str
-    mission_control_url: Optional[str]
+    mission_control_url: str | None
     is_active: bool
     created_at: datetime
-    expires_at: Optional[datetime]
+    expires_at: datetime | None
 
     model_config = ConfigDict(from_attributes=True)
 

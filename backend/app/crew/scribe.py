@@ -15,7 +15,7 @@ from __future__ import annotations
 
 import re
 from datetime import date
-from typing import Any, Optional
+from typing import Any
 
 from app.broski_operator.recover_tools import _last_data, _last_result
 from app.crew.evidence import canonical_json, sha256_hex
@@ -172,7 +172,7 @@ def approved_proposal(history: list[dict[str, Any]]) -> tuple[dict[str, Any], st
     claimed = proposal.get("plan_hash")
     if not claimed or proposal_hash(proposal) != claimed:
         raise ScribeError("the draft does not match its hash")
-    gate: Optional[dict[str, Any]] = _last_result(history, GATE_NODE)
+    gate: dict[str, Any] | None = _last_result(history, GATE_NODE)
     if not gate or gate.get("approved") is not True:
         raise ScribeError("the handover draft was not approved")
     if gate.get("plan_hash") != claimed:

@@ -18,7 +18,7 @@ from __future__ import annotations
 import logging
 from dataclasses import dataclass, field
 from datetime import datetime, timezone
-from typing import Any, Optional
+from typing import Any
 
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
@@ -55,7 +55,7 @@ class Evaluation:
     signals: dict[str, bool] = field(default_factory=dict)
 
 
-def _parse_ts(value: Any) -> Optional[datetime]:
+def _parse_ts(value: Any) -> datetime | None:
     try:
         ts = datetime.fromisoformat(str(value))
     except (TypeError, ValueError):
@@ -65,7 +65,7 @@ def _parse_ts(value: Any) -> Optional[datetime]:
 
 def _panic_used_well(history: list[dict[str, Any]]) -> bool:
     """Paused and then resumed on the same (UTC) day, within this run."""
-    paused_at: Optional[datetime] = None
+    paused_at: datetime | None = None
     for e in history:
         if not isinstance(e, dict) or e.get("type") != "control":
             continue
@@ -160,7 +160,7 @@ def settle_run(
     run_id: str,
     history: list[dict[str, Any]],
     *,
-    now: Optional[datetime] = None,
+    now: datetime | None = None,
 ) -> Settlement:
     """Settle one run, at most once. Safe to call any number of times (restart, retry, replay)."""
     # Imported here: the economy service pulls in the wider app, and tests stub the DB per call.
@@ -255,7 +255,7 @@ HANDOVER_QUEST_ID = "handover_written"
 
 
 def settle_handover(
-    db: Session, run_id: str, history: list[dict[str, Any]], approver: str, *, now: Optional[datetime] = None
+    db: Session, run_id: str, history: list[dict[str, Any]], approver: str, *, now: datetime | None = None
 ) -> Settlement:
     """Unlock "Handover Written" for the human who approved the Scribe's draft. Achievement only (0 XP here),
     at most once per run, and only for a run the Guardian allowed. The caller has already proved the approval

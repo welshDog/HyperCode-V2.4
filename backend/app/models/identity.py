@@ -13,7 +13,7 @@ broski_wallets — and denormalise discord_id for convenience.
 from __future__ import annotations
 
 from datetime import datetime
-from typing import Any, Optional
+from typing import Any
 
 from sqlalchemy import DateTime, ForeignKey, Integer, String
 from sqlalchemy.dialects.postgresql import JSONB
@@ -31,12 +31,12 @@ class BROskiIdentityAgent(Base):
     user_id: Mapped[int] = mapped_column(
         Integer, ForeignKey("users.id"), unique=True, nullable=False, index=True
     )
-    discord_id: Mapped[Optional[str]] = mapped_column(String(32), nullable=True, index=True)
+    discord_id: Mapped[str | None] = mapped_column(String(32), nullable=True, index=True)
     # { tier, course_progress, pet_ids, permissions, recent_actions: [...] }
     state: Mapped[dict[str, Any]] = mapped_column(
         JSONB().with_variant(SQLiteJSON(), "sqlite"), nullable=False, default=dict
     )
-    last_active: Mapped[Optional[datetime]] = mapped_column(DateTime(timezone=True), nullable=True)
+    last_active: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
     created_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), server_default=func.now(), nullable=False
     )

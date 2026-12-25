@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 from pathlib import Path
-from typing import Optional
 
 from app.agents.hyperflow.schema import FlowDefinition, load_flow
 
@@ -19,6 +18,6 @@ def available_flows() -> dict[str, FlowDefinition]:
     return flows
 
 
-def get_flow(name: str) -> Optional[FlowDefinition]:
+def get_flow(name: str) -> FlowDefinition | None:
     """Return a validated flow definition by name, or None if unknown."""
     return available_flows().get(name)

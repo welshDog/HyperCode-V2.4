@@ -10,14 +10,14 @@ docs/superpowers/specs/2026-08-21-mission-evaluator-design.md §2-3.
 """
 from __future__ import annotations
 
-from typing import Any, Optional
+from typing import Any
 
 TERMINAL_STATUSES = frozenset(
     {"rejected_malformed", "preview_unavailable", "approved", "rejected"}
 )
 
 
-def _safety_field(plan_response: Optional[dict[str, Any]], field: str) -> Any:
+def _safety_field(plan_response: dict[str, Any] | None, field: str) -> Any:
     if not plan_response:
         return None
     safety = plan_response.get("safety")
@@ -26,7 +26,7 @@ def _safety_field(plan_response: Optional[dict[str, Any]], field: str) -> Any:
     return safety.get(field)
 
 
-def _human_decision(status: str) -> Optional[str]:
+def _human_decision(status: str) -> str | None:
     if status == "approved":
         return "approved"
     if status == "rejected":
@@ -44,7 +44,7 @@ def _summary(checks: dict[str, Any]) -> str:
     return f"clean: {checks['status']}"
 
 
-def evaluate_mission(status: str, plan_response: Optional[dict[str, Any]]) -> dict[str, Any]:
+def evaluate_mission(status: str, plan_response: dict[str, Any] | None) -> dict[str, Any]:
     """Returns a dict with every key from the spec's §2 `checks` shape,
     plus `verdict` and `summary`. Never raises on a null or malformed
     plan_response -- degrades every safety-derived field to None instead."""

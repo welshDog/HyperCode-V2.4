@@ -20,7 +20,6 @@ import datetime
 import logging
 import os
 import time
-from typing import Set
 
 import httpx
 import redis.asyncio as aioredis
@@ -58,7 +57,7 @@ class ConnectionManager:
     """Tracks connected WebSocket clients for broadcast."""
 
     def __init__(self) -> None:
-        self._clients: Set[WebSocket] = set()
+        self._clients: set[WebSocket] = set()
 
     async def connect(self, ws: WebSocket) -> None:
         await ws.accept()
@@ -68,7 +67,7 @@ class ConnectionManager:
         self._clients.discard(ws)
 
     async def broadcast(self, data: str) -> None:
-        dead: Set[WebSocket] = set()
+        dead: set[WebSocket] = set()
         for ws in list(self._clients):
             try:
                 await ws.send_text(data)

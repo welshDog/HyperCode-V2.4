@@ -25,7 +25,7 @@ from __future__ import annotations
 
 import logging
 from datetime import datetime, timezone
-from typing import Any, Optional
+from typing import Any
 
 from sqlalchemy.orm import Session
 
@@ -77,7 +77,7 @@ class IdentityAgent:
         return self._record.user_id
 
     @property
-    def discord_id(self) -> Optional[str]:
+    def discord_id(self) -> str | None:
         return self._record.discord_id
 
     @property
@@ -111,7 +111,7 @@ class IdentityAgent:
         payload: dict[str, Any],
         decision: str,
         *,
-        action: Optional[str] = None,
+        action: str | None = None,
         agent_name: str = "identity_agent",
         approved_by: str = "auto",
     ) -> dict[str, Any]:
@@ -169,7 +169,7 @@ class IdentityAgent:
         amount: int,
         reason: str,
         source_id: str,
-        db: Optional[Session] = None,
+        db: Session | None = None,
     ) -> dict[str, Any]:
         """Log + award durable BROski$ XP (wraps broski_service.award_xp)."""
         sess = db or self._db

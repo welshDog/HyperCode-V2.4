@@ -12,7 +12,7 @@ import logging
 import os
 import threading
 import time
-from typing import Any, Optional
+from typing import Any
 
 logger = logging.getLogger(__name__)
 
@@ -149,7 +149,7 @@ def run_agent_task(
     agent_name: str,
     task_type: str,
     payload: dict,
-    task_id: Optional[str] = None,
+    task_id: str | None = None,
 ) -> dict:
     """
     Generic agent task runner with retry + exponential backoff.

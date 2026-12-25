@@ -17,7 +17,7 @@ import logging
 import os
 import secrets
 import time
-from typing import Annotated, Optional
+from typing import Annotated
 
 import redis.asyncio as aioredis
 from fastapi import Depends, Header, HTTPException, Request
@@ -28,7 +28,7 @@ from app.db.session import AsyncSessionLocal
 logger = logging.getLogger(__name__)
 
 _REDIS_URL: str = os.getenv("HYPERCODE_REDIS_URL", "redis://redis:6379/0")
-_redis_client: Optional[aioredis.Redis] = None
+_redis_client: aioredis.Redis | None = None
 
 
 def _get_redis() -> aioredis.Redis:
@@ -75,9 +75,9 @@ async def _check_agent_rate_limit(agent_name: str, rpm_limit: int) -> bool:
 
 async def get_agent_from_key(
     request: Request,  # noqa: ARG001 — reserved for future IP allow-listing
-    x_agent_key: Annotated[Optional[str], Header()] = None,
-    x_api_key: Annotated[Optional[str], Header(alias="X-API-Key")] = None,
-) -> Optional[dict]:
+    x_agent_key: Annotated[str | None, Header()] = None,
+    x_api_key: Annotated[str | None, Header(alias="X-API-Key")] = None,
+) -> dict | None:
     """Optional agent key auth.
 
     Returns:
@@ -126,7 +126,7 @@ async def get_agent_from_key(
 
 
 async def require_agent_key(
-    agent: Optional[dict] = Depends(get_agent_from_key),
+    agent: dict | None = Depends(get_agent_from_key),
 ) -> dict:
     """Strict version — raises 401 if X-Agent-Key header is absent."""
     if agent is None:

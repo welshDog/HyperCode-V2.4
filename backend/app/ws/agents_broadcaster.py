@@ -15,7 +15,6 @@ Agents that miss their TTL disappear from KEYS — they show as "offline" for 5s
 import asyncio
 import datetime
 import logging
-from typing import List, Set
 
 import redis.asyncio as aioredis
 from fastapi import APIRouter, WebSocket, WebSocketDisconnect
@@ -35,13 +34,13 @@ class AgentStatus(BaseModel):
 
 
 class AgentStatusList(BaseModel):
-    agents: List[AgentStatus]
+    agents: list[AgentStatus]
     updatedAt: str
 
 
 class ConnectionManager:
     def __init__(self) -> None:
-        self._clients: Set[WebSocket] = set()
+        self._clients: set[WebSocket] = set()
 
     async def connect(self, ws: WebSocket) -> None:
         await ws.accept()
@@ -51,7 +50,7 @@ class ConnectionManager:
         self._clients.discard(ws)
 
     async def broadcast(self, data: str) -> None:
-        dead: Set[WebSocket] = set()
+        dead: set[WebSocket] = set()
         for ws in list(self._clients):
             try:
                 await ws.send_text(data)
@@ -65,7 +64,7 @@ _manager = ConnectionManager()
 
 async def _get_agent_statuses(r: aioredis.Redis) -> AgentStatusList:
     keys = await r.keys("agents:heartbeat:*")
-    agents: List[AgentStatus] = []
+    agents: list[AgentStatus] = []
 
     if keys:
         async with r.pipeline(transaction=False) as pipe:

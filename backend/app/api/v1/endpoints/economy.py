@@ -11,7 +11,7 @@ from __future__ import annotations
 
 import logging
 import secrets
-from typing import Any, Literal, Optional
+from typing import Any, Literal
 
 from fastapi import APIRouter, Depends, Header, HTTPException
 from pydantic import BaseModel, ConfigDict, Field
@@ -235,7 +235,7 @@ class DevXpAwardRequest(BaseModel):
     reason: str = Field(default="dev action", max_length=255)
     source: str = Field(default="unknown", max_length=128, description="Repo/hook that emitted the award")
     full_name: str = Field(default="HyperFocus Dev", max_length=255)
-    source_id: Optional[str] = Field(
+    source_id: str | None = Field(
         default=None, max_length=128,
         description="Idempotency key — e.g. git:<repo>:<patch-id>. Stable across rebases, so a "
                     "replayed commit isn't awarded twice. Stored in tx meta; re-award is a no-op.",
@@ -248,7 +248,7 @@ class DevXpAwardResponse(BaseModel):
     xp_balance: int
     level: int
     level_name: str
-    level_up: Optional[str] = None
+    level_up: str | None = None
 
 
 def _verify_api_key(x_api_key: str = Header(..., alias="X-API-Key")) -> None:

@@ -9,7 +9,7 @@ from __future__ import annotations
 
 import json
 import logging
-from typing import Any, Dict, List, Optional
+from typing import Any
 
 from app.agents.brain import brain
 from app.core.agent_memory import get_history, read_handoffs
@@ -128,7 +128,7 @@ def _requirements_to_text(parsed_doc: ParsedDocument) -> str:
     return "\n".join(lines)
 
 
-def _phases_to_text(phases: List[PlanPhase]) -> str:
+def _phases_to_text(phases: list[PlanPhase]) -> str:
     lines = []
     for p in phases:
         lines.append(f"Phase {p.phase_number} — {p.title}: {p.description}")
@@ -137,16 +137,16 @@ def _phases_to_text(phases: List[PlanPhase]) -> str:
     return "\n".join(lines)
 
 
-def _file_changes_to_text(changes: List[FileChange]) -> str:
+def _file_changes_to_text(changes: list[FileChange]) -> str:
     return "\n".join(
         f"- [{c.change_type.value.upper()}] {c.file_path}: {c.description}"
         for c in changes
     )
 
 
-def _build_memory_context(context: Optional[Dict[str, Any]]) -> str:
+def _build_memory_context(context: dict[str, Any] | None) -> str:
     """Pull relevant project context from AgentMemory + caller-supplied context dict."""
-    parts: List[str] = []
+    parts: list[str] = []
 
     if context:
         conversation_id = context.get("conversation_id")
@@ -195,7 +195,7 @@ class PlanGenerator:
     async def generate_plan(
         self,
         parsed_doc: ParsedDocument,
-        context: Optional[Dict[str, Any]] = None,
+        context: dict[str, Any] | None = None,
     ) -> CodingPlan:
         """
         Main entry point.  Returns a CodingPlan.
@@ -255,7 +255,7 @@ class PlanGenerator:
     # Internal parsers
     # ------------------------------------------------------------------
 
-    def _parse_stage1(self, raw: str) -> tuple[List[PlanPhase], str]:
+    def _parse_stage1(self, raw: str) -> tuple[list[PlanPhase], str]:
         """Parse Stage 1 JSON → (phases, summary)."""
         try:
             cleaned = self._strip_fences(raw)
@@ -284,7 +284,7 @@ class PlanGenerator:
                 )
             ], "Plan generated from document."
 
-    def _parse_stage2(self, raw: str) -> List[FileChange]:
+    def _parse_stage2(self, raw: str) -> list[FileChange]:
         """Parse Stage 2 JSON → file changes list."""
         try:
             cleaned = self._strip_fences(raw)

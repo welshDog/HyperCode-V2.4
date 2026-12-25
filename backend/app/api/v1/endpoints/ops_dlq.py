@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from typing import Any, Optional
+from typing import Any
 
 from fastapi import APIRouter, Depends
 from pydantic import BaseModel, Field
@@ -12,9 +12,9 @@ router = APIRouter()
 
 
 class DLQReplayRequest(BaseModel):
-    task_id: Optional[str] = None
-    index: Optional[int] = Field(default=None, ge=0)
-    queue: Optional[str] = None
+    task_id: str | None = None
+    index: int | None = Field(default=None, ge=0)
+    queue: str | None = None
 
 
 @router.get("/dlq/stats")

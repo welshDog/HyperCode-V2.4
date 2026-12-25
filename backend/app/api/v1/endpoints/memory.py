@@ -1,5 +1,5 @@
 import logging
-from typing import Any, Optional
+from typing import Any
 from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel, Field
 from app.core.rag import rag
@@ -13,7 +13,7 @@ router = APIRouter()
 class IngestRequest(BaseModel):
     content: str = Field(min_length=1, max_length=20000)
     source: str = Field(min_length=1, max_length=200)
-    metadata: Optional[dict] = None
+    metadata: dict | None = None
 
 class QueryRequest(BaseModel):
     query: str = Field(min_length=1, max_length=500)

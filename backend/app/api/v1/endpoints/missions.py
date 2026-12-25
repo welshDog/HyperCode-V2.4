@@ -18,7 +18,7 @@ from __future__ import annotations
 
 import os
 import uuid
-from typing import Any, Literal, Optional
+from typing import Any, Literal
 
 import httpx
 from fastapi import APIRouter, Depends, HTTPException
@@ -54,10 +54,10 @@ class ReviewRequest(BaseModel):
     # verdict is ESCALATE -- forces a deliberate, audited override instead
     # of a silent one-click downgrade to ALLOW. Ignored for reject and for
     # ALLOW/missing verdicts.
-    escalation_reason: Optional[str] = None
+    escalation_reason: str | None = None
 
 
-def _safety_decision(plan_response: Optional[dict[str, Any]]) -> Optional[str]:
+def _safety_decision(plan_response: dict[str, Any] | None) -> str | None:
     if not isinstance(plan_response, dict):
         return None
     safety = plan_response.get("safety")

@@ -7,7 +7,7 @@ a plain-text rendering with no markdown, and a status that is never "unknown".
 from __future__ import annotations
 
 import re
-from typing import Annotated, List, Literal
+from typing import Annotated, Literal
 
 from pydantic import BaseModel, ConfigDict, Field, StringConstraints, computed_field, field_validator
 
@@ -43,9 +43,9 @@ class CalmCard(BaseModel):
     model_config = ConfigDict(extra="forbid", frozen=True)
 
     status: CardStatus
-    tldr: List[_Line] = Field(min_length=1, max_length=MAX_TLDR_LINES)
+    tldr: list[_Line] = Field(min_length=1, max_length=MAX_TLDR_LINES)
     next_action: Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=MAX_LINE, pattern=r"^[^\r\n]+$")]
-    details: List[_Detail] = Field(default_factory=list, max_length=MAX_DETAILS)
+    details: list[_Detail] = Field(default_factory=list, max_length=MAX_DETAILS)
     details_collapsed: bool = True
 
     @field_validator("next_action")

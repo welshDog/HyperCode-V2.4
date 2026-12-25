@@ -3,7 +3,6 @@ from __future__ import annotations
 
 import logging
 from datetime import datetime, timezone, timedelta
-from typing import Optional
 
 from sqlalchemy.orm import Session
 
@@ -131,7 +130,7 @@ def _log_transaction(
     tx_type: TransactionType,
     reason: str,
     db: Session,
-    meta: Optional[dict] = None,
+    meta: dict | None = None,
 ) -> BROskiTransaction:
     tx = BROskiTransaction(
         wallet_id=wallet.id,
@@ -144,7 +143,7 @@ def _log_transaction(
     return tx
 
 
-def _check_level_up(wallet: BROskiWallet) -> Optional[str]:
+def _check_level_up(wallet: BROskiWallet) -> str | None:
     new_level, new_name = xp_to_level(wallet.xp)
     if new_level != wallet.level:
         wallet.level = new_level
@@ -165,7 +164,7 @@ def award_coins(
     amount: int,
     reason: str,
     db: Session,
-    meta: Optional[dict] = None,
+    meta: dict | None = None,
 ) -> BROskiWallet:
     wallet = _get_or_create_wallet(user_id, db)
     wallet.coins += amount
@@ -181,8 +180,8 @@ def award_xp(
     amount: int,
     reason: str,
     db: Session,
-    meta: Optional[dict] = None,
-) -> tuple[BROskiWallet, Optional[str]]:
+    meta: dict | None = None,
+) -> tuple[BROskiWallet, str | None]:
     """Returns (wallet, level_up_message_or_None)."""
     wallet = _get_or_create_wallet(user_id, db)
     wallet.xp += amount
@@ -199,7 +198,7 @@ def spend_coins(
     amount: int,
     reason: str,
     db: Session,
-    meta: Optional[dict] = None,
+    meta: dict | None = None,
 ) -> BROskiWallet:
     wallet = _get_or_create_wallet(user_id, db)
     if wallet.coins < amount:
@@ -231,7 +230,7 @@ def get_transactions(
 def check_and_award_achievements(
     user_id: int,
     db: Session,
-    context: Optional[dict] = None,
+    context: dict | None = None,
 ) -> list[str]:
     """Evaluate achievements and award any not yet earned. Returns list of unlock messages."""
     wallet = _get_or_create_wallet(user_id, db)

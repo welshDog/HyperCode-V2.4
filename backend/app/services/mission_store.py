@@ -6,7 +6,7 @@ docs/superpowers/specs/2026-08-21-mission-director-phase1-design.md §6.
 """
 from __future__ import annotations
 
-from typing import Any, Optional
+from typing import Any
 
 from sqlalchemy.orm import Session
 
@@ -19,11 +19,11 @@ def create(
     mission_id: str,
     status: str,
     goal: str,
-    truth_snapshot_ref: Optional[str],
-    plan: Optional[dict[str, Any]],
-    plan_response: Optional[dict[str, Any]],
-    impact: Optional[list[dict[str, Any]]] = None,
-    superseded_from: Optional[str] = None,
+    truth_snapshot_ref: str | None,
+    plan: dict[str, Any] | None,
+    plan_response: dict[str, Any] | None,
+    impact: list[dict[str, Any]] | None = None,
+    superseded_from: str | None = None,
 ) -> MissionProposal:
     row = MissionProposal(
         mission_id=mission_id,
@@ -41,11 +41,11 @@ def create(
     return row
 
 
-def get_by_id(db: Session, mission_id: str) -> Optional[MissionProposal]:
+def get_by_id(db: Session, mission_id: str) -> MissionProposal | None:
     return db.query(MissionProposal).filter(MissionProposal.mission_id == mission_id).first()
 
 
-def update_status(db: Session, mission_id: str, new_status: str) -> Optional[MissionProposal]:
+def update_status(db: Session, mission_id: str, new_status: str) -> MissionProposal | None:
     row = get_by_id(db, mission_id)
     if row is None:
         return None

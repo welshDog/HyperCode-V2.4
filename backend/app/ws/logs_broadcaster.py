@@ -19,7 +19,6 @@ This module adds a public (no-auth) fast-path for the live dashboard.
 import json
 import logging
 import uuid
-from typing import List, Optional, Set
 
 import redis.asyncio as aioredis
 from fastapi import APIRouter, Query, WebSocket, WebSocketDisconnect
@@ -46,7 +45,7 @@ class LogEntry(BaseModel):
 
 
 class LogResponse(BaseModel):
-    logs: List[LogEntry]
+    logs: list[LogEntry]
     total: int
 
 
@@ -54,7 +53,7 @@ class LogResponse(BaseModel):
 
 class ConnectionManager:
     def __init__(self) -> None:
-        self._clients: Set[WebSocket] = set()
+        self._clients: set[WebSocket] = set()
 
     async def connect(self, ws: WebSocket) -> None:
         await ws.accept()
@@ -64,7 +63,7 @@ class ConnectionManager:
         self._clients.discard(ws)
 
     async def broadcast(self, data: str) -> None:
-        dead: Set[WebSocket] = set()
+        dead: set[WebSocket] = set()
         for ws in list(self._clients):
             try:
                 await ws.send_text(data)
@@ -81,8 +80,8 @@ _manager = ConnectionManager()
 @router.get("/logs", response_model=LogResponse)
 async def get_logs(
     limit: int = Query(default=80, ge=1, le=500),
-    level: Optional[str] = Query(default=None),
-    agent: Optional[str] = Query(default=None),
+    level: str | None = Query(default=None),
+    agent: str | None = Query(default=None),
 ) -> LogResponse:
     """
     Returns recent log entries from Redis.
@@ -95,7 +94,7 @@ async def get_logs(
     finally:
         await r.aclose()
 
-    entries: List[LogEntry] = []
+    entries: list[LogEntry] = []
     for raw in reversed(raw_entries):  # newest first
         try:
             data = json.loads(raw)

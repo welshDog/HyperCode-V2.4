@@ -18,7 +18,7 @@ import json
 import logging
 import re
 import uuid
-from typing import Any, Optional
+from typing import Any
 
 from fastapi import APIRouter, Depends, HTTPException, Query
 
@@ -52,7 +52,7 @@ _IDEMPOTENCY_NS = uuid.uuid5(uuid.NAMESPACE_URL, "hypercode:operator:idempotency
 
 
 async def operator_principal(
-    agent: Optional[dict] = Depends(get_agent_from_key),
+    agent: dict | None = Depends(get_agent_from_key),
     user: Any = Depends(deps.get_optional_current_user),
 ) -> dict[str, Any]:
     """Agent key or human JWT. Neither → 401."""
@@ -72,7 +72,7 @@ async def operator_principal(
     )
 
 
-def _parked_gate(run: HyperFlowRun) -> Optional[str]:
+def _parked_gate(run: HyperFlowRun) -> str | None:
     """Node id of the human gate the run is parked at RIGHT NOW, else None.
 
     None also covers a Safety Shepherd escalation wait (status awaiting_approval but

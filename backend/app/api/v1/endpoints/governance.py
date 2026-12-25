@@ -7,7 +7,7 @@ like the Safety Shepherd can land ALLOW/BLOCK/ESCALATE verdicts in the ledger.
 
 from __future__ import annotations
 
-from typing import Any, Optional
+from typing import Any
 
 from fastapi import APIRouter, Depends, Query
 from pydantic import BaseModel, Field
@@ -38,8 +38,8 @@ def _serialize(row: GovernanceLedger) -> dict[str, Any]:
 
 @router.get("/ledger")
 def get_ledger(
-    user_id: Optional[str] = Query(None),
-    action: Optional[str] = Query(None),
+    user_id: str | None = Query(None),
+    action: str | None = Query(None),
     limit: int = Query(50, ge=1, le=500),
     offset: int = Query(0, ge=0),
     db: Session = Depends(get_db),
@@ -62,10 +62,10 @@ class LedgerWriteRequest(BaseModel):
     agent: str = Field(..., min_length=1, max_length=128, description="Agent the verdict is about")
     action: str = Field(..., min_length=1, max_length=128, description="e.g. safety.docker")
     decision: str = Field(..., min_length=1, max_length=32, description="ALLOW|BLOCK|ESCALATE")
-    tool: Optional[str] = Field(None, max_length=256)
+    tool: str | None = Field(None, max_length=256)
     user_id: str = Field("system", min_length=1, max_length=128)
-    payload: Optional[dict[str, Any]] = None
-    approved_by: Optional[str] = Field(None, max_length=128)
+    payload: dict[str, Any] | None = None
+    approved_by: str | None = Field(None, max_length=128)
 
 
 @router.post("/ledger", status_code=201)

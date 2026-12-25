@@ -1,18 +1,18 @@
 import httpx
 import json
-from typing import AsyncGenerator, Dict, Any, List
+from typing import AsyncGenerator, Any
 
 OPENROUTER_BASE = "https://openrouter.ai/api/v1"
 
 
 async def chat_completion(
     model: str,
-    messages: List[Dict[str, str]],
+    messages: list[dict[str, str]],
     temperature: float = 0.7,
     max_tokens: int = 2048,
     stream: bool = True,
     api_key: str = "",
-) -> AsyncGenerator[Dict[str, Any], None]:
+) -> AsyncGenerator[dict[str, Any], None]:
     """
     OpenRouter chat completion with streaming support.
     Uses free models when available.

@@ -16,7 +16,7 @@ import base64
 import logging
 import os
 import re
-from typing import Any, Optional
+from typing import Any
 
 import httpx
 
@@ -54,7 +54,7 @@ def _safe(text: str) -> str:
 
 
 async def open_draft_pr(
-    proposal: dict[str, Any], *, transport: Optional[httpx.AsyncBaseTransport] = None
+    proposal: dict[str, Any], *, transport: httpx.AsyncBaseTransport | None = None
 ) -> dict[str, Any]:
     """Returns ``{"status": "opened"|"exists"|"not_configured"|"refused"|"error", "url"?, "detail"?}``."""
     token = _token()

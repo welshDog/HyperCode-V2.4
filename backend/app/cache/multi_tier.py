@@ -5,7 +5,7 @@ import inspect
 import json
 import logging
 import os
-from typing import Any, Optional, Callable
+from typing import Any, Callable
 from functools import wraps
 from cachetools import TTLCache
 import redis.asyncio as redis
@@ -33,7 +33,7 @@ class MultiTierCache:
         self,
         local_size: int = 1000,
         local_ttl: int = 300,
-        redis_url: Optional[str] = None,
+        redis_url: str | None = None,
     ):
         """Initialize multi-tier cache.
 
@@ -221,7 +221,7 @@ class MultiTierCache:
 
 
 # Global cache instance
-_cache_instance: Optional[MultiTierCache] = None
+_cache_instance: MultiTierCache | None = None
 
 
 async def get_cache() -> MultiTierCache:
