@@ -32,6 +32,10 @@ GRADE_TABLE: list[tuple[int, str, str, str]] = [
 ]
 
 
+class ScanIncomplete(RuntimeError):
+    """A check did not run, so there is no honest score to give."""
+
+
 @dataclass
 class Issue:
     file: str
@@ -83,20 +87,23 @@ class NemoClaw:
             else [self.root]
         )
 
-    def _py_files(self) -> list[Path]:
-        files: list[Path] = []
-        for target in self.targets:
-            if not target.exists():
-                continue
-            for f in target.rglob("*.py"):
-                if not any(d in f.parts for d in _SKIP):
-                    files.append(f)
+    def _tracked_files(self) -> list[str]:
+        """Files git knows about in the targets, relative to the root. Leaves out local-only files such as .env."""
+        targets = [t.relative_to(self.root).as_posix() for t in self.targets if t.exists()]
+        if not targets:
+            raise ScanIncomplete("none of the scan targets exist")
+        rc, out, err = self._run(["git", "ls-files", "-z", "--", *targets])
+        if rc != 0:
+            raise ScanIncomplete(f"git did not run: {err.strip()[:200]}")
+        files = [f for f in out.split("\0") if f and not _SKIP.intersection(f.split("/")) and (self.root / f).is_file()]
+        if not files:
+            raise ScanIncomplete("no tracked files in the scan targets")
         return files
 
     def _run(self, args: list[str], timeout: int = 120) -> tuple[int, str, str]:
         try:
             r = subprocess.run(
-                args, capture_output=True, text=True,
+                args, capture_output=True, text=True, encoding="utf-8", errors="replace",
                 cwd=str(self.root), timeout=timeout, check=False,
             )
             return r.returncode, r.stdout, r.stderr
@@ -104,20 +111,21 @@ class NemoClaw:
             logger.warning("Command not installed: %s", args[0])
             return -1, "", "not_installed"
         except subprocess.TimeoutExpired:
-            logger.warning("Command timed out: %s", args)
+            logger.warning("Command timed out: %s", args[0])
             return -1, "", "timeout"
 
     def ruff(self) -> list[Issue]:
         target_args = [str(t.relative_to(self.root)) for t in self.targets if t.exists()]
         if not target_args:
             return []
-        rc, out, _err = self._run(["ruff", "check", *target_args, "--output-format", "json"])
-        if rc < 0:
-            return []
+        # --no-cache: the workspace is mounted read-only. Exit code 1 just means "found issues".
+        rc, out, err = self._run(["ruff", "check", "--no-cache", *target_args, "--output-format", "json"])
+        if rc not in (0, 1):
+            raise ScanIncomplete(f"ruff did not run: {err.strip()[:200]}")
         try:
-            raw: list[_JsonObj] = json.loads(out or "[]")
+            raw: list[_JsonObj] = json.loads(out)
         except json.JSONDecodeError:
-            return []
+            raise ScanIncomplete("ruff gave an unreadable answer") from None
         issues: list[Issue] = []
         for item in raw:
             code = str(item.get("code") or "")
@@ -135,20 +143,17 @@ class NemoClaw:
             ))
         return issues
 
-    def secrets(self) -> list[Issue]:
-        """Run detect-secrets. Never surfaces the secret value itself."""
-        rc, out, _err = self._run(["detect-secrets", "scan"])
-        if rc < 0:
-            return []
+    def secrets(self, files: list[str]) -> list[Issue]:
+        """Run detect-secrets on these files. Never surfaces the secret value itself."""
+        # --no-verify: by default it sends what it finds to AWS, Slack etc. to see if it is live.
+        # One core: each worker is a whole Python process and the container has 512 MB.
+        rc, out, err = self._run(["detect-secrets", "-c", "1", "scan", "--no-verify", *files])
+        if rc != 0:
+            raise ScanIncomplete(f"detect-secrets did not run: {err.strip()[:200]}")
         try:
-            data = json.loads(out or "{}")
-        except json.JSONDecodeError:
-            return []
-        if not isinstance(data, dict):
-            return []
-        results = data.get("results")
-        if not isinstance(results, dict):
-            return []
+            results = json.loads(out).get("results", {})
+        except (json.JSONDecodeError, AttributeError):
+            raise ScanIncomplete("detect-secrets gave an unreadable answer") from None
         issues: list[Issue] = []
         for fname, hits in results.items():
             if not isinstance(hits, list):
@@ -194,10 +199,11 @@ class NemoClaw:
         return issues
 
     def scan(self) -> ScanResult:
-        files = self._py_files()
+        tracked = self._tracked_files()
+        files = [self.root / f for f in tracked if f.endswith(".py")]
         all_issues: list[Issue] = []
         all_issues.extend(self.ruff())
-        all_issues.extend(self.secrets())
+        all_issues.extend(self.secrets(tracked))
         all_issues.extend(self.ast_scan(files))
 
         counts: dict[str, int] = {"critical": 0, "high": 0, "medium": 0, "low": 0}

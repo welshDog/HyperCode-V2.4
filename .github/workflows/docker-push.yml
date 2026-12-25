@@ -123,6 +123,9 @@ jobs:
           # --- Live Discord bot (cogs.bot). Published so the laptop pulls it instead of building it. ---
           - agent: broski-bot
             context: ./agents/broski-bot
+          # --- Code health scanner. Published so the laptop pulls it instead of building it. ---
+          - agent: nemoclaw-agent
+            context: ./agents/nemoclaw-agent
     permissions:
       contents: read
       packages: write
@@ -362,6 +365,7 @@ jobs:
           - hypercode-hypercode-mcp-server
           - hypercode-dashboard
           - hypercode-broski-bot
+          - hypercode-nemoclaw-agent
     steps:
       - name: Log in to Container Registry
         uses: docker/login-action@v3
