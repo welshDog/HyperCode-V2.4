@@ -18,6 +18,7 @@ on:
       - "services/skillweaver/**"
       - "agents/dashboard/**"
       - "agents/broski-bot/**"
+      - "agents/nemoclaw-agent/**"
       - ".github/workflows/agent-images-check.yml"
   workflow_dispatch:
 
@@ -101,6 +102,15 @@ jobs:
                       print(len(b.COGS), "cogs,", len(b.bot.tree.get_commands()), "slash commands")
               asyncio.run(main())
               PY
+          - name: nemoclaw-agent
+            context: agents/nemoclaw-agent
+            file: agents/nemoclaw-agent/Dockerfile
+            tests: agents/nemoclaw-agent/tests   # run inside the image, with its own git, ruff and detect-secrets
+            check: |
+              test "$(id -u)" != 0
+              (uvicorn main:app --port 8099 >/tmp/app.log 2>&1 &)
+              for i in $(seq 1 20); do curl -fsS http://localhost:8099/health && break; sleep 1; done
+              curl -fsS http://localhost:8099/health
           - name: coder
             context: agents/coder
             file: agents/coder/Dockerfile
@@ -127,6 +137,24 @@ jobs:
         run: |
           set -e
           docker run --rm --entrypoint "" check:ci sh -c "$CHECK"
+
+      - name: Tests inside the image
+        if: matrix.tests
+        env:
+          TESTS: ${{ matrix.tests }}
+        run: docker run --rm --entrypoint "" -v "$PWD/$TESTS:/tests:ro" check:ci python -m unittest discover -v -s /tests
+
+      # Same read-only mount and limits as docker-compose.agents.yml. Counts only, never the findings.
+      - name: Scan this repo with the laptop's limits
+        if: matrix.name == 'nemoclaw-agent'
+        run: |
+          docker run --rm --entrypoint "" --memory 512m --cpus 0.5 -v "$PWD:/workspace:ro" check:ci python -c "
+          import time
+          from analyzer import NemoClaw
+          start = time.time()
+          r = NemoClaw('/workspace', ['backend', 'agents']).scan()
+          print(f'{time.time() - start:.0f}s', r.score, r.grade, r.total_files, 'files', r.counts)
+          "
 
       - name: Trivy scan (fail on fixable HIGH/CRITICAL)
         uses: aquasecurity/trivy-action@v0.36.0

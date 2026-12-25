@@ -45,6 +45,9 @@ jobs:
           - agent: broski-bot
             dockerfile: agents/broski-bot/Dockerfile
             context: agents/broski-bot
+          - agent: nemoclaw-agent
+            dockerfile: agents/nemoclaw-agent/Dockerfile
+            context: agents/nemoclaw-agent
           - agent: throttle-agent
             dockerfile: agents/throttle-agent/Dockerfile
             context: agents/throttle-agent

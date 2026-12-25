@@ -21,6 +21,9 @@ RUN pip install --upgrade --no-cache-dir \
     "setuptools>=80.0.0" \
     "wheel==0.46.2"
 
+# The code is mounted from the laptop, so it belongs to another user. Without this git refuses to list it.
+RUN git config --system --add safe.directory '*'
+
 COPY requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt
 

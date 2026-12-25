@@ -21,7 +21,7 @@ from fastapi import FastAPI, Request
 from fastapi.responses import JSONResponse
 from pydantic import BaseModel, Field
 
-from analyzer import NemoClaw
+from analyzer import NemoClaw, ScanIncomplete
 from db import close_pool, get_pool, insert_scan, recent_scans
 
 # Skill loadout boot-check — shared module (agents/shared/loadout.py). The dir
@@ -142,14 +142,19 @@ class ScanRequest(BaseModel):
 
 
 @app.post("/scan")
-async def scan(body: ScanRequest | None = None) -> dict[str, object]:
+async def scan(body: ScanRequest | None = None):
     targets = (body.targets if body and body.targets else None) or _default_targets()
     workspace = _workspace()
     nemo = NemoClaw(scan_root=workspace, scan_targets=targets)
 
     # Scanner runs subprocesses (ruff, detect-secrets) — push to thread to keep loop responsive.
     loop = asyncio.get_event_loop()
-    result = await loop.run_in_executor(None, nemo.scan)
+    try:
+        result = await loop.run_in_executor(None, nemo.scan)
+    except ScanIncomplete as exc:
+        # No score and nothing saved: an unfinished scan must not look like a clean one.
+        logger.error("scan incomplete: %s", exc)
+        return JSONResponse(status_code=503, content={"detail": f"Scan incomplete: {exc}"})
 
     scan_id = str(uuid.uuid4())
     persisted = await insert_scan(
