@@ -62,7 +62,12 @@ New tool versions, ruff settings or scanner code check everything again.
 | 50–64  | C | NEEDS WORK | ⚠️ |
 | 0–49   | D | SOS MODE | 🆘 |
 
-Score deductions: critical −10, high −3, medium −1, low −0.3 (clamped 0–100).
+Score deductions: critical −10 each. High −3, medium −1, low −0.3, **per 1,000 lines
+of Python** (counted as 40 KB), so a big project can still score well (clamped 0–100).
+
+**Critical** is a possible secret or a file that won't parse. If a person has checked a
+finding and it is harmless, its line goes in `reviewed_secrets.txt` (`<SHA-1> <file>`).
+Only that value in that file is left out. Never list a real key: replace the key.
 
 ## Auth
 

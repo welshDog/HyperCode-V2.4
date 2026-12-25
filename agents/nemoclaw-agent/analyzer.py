@@ -10,6 +10,7 @@ import hashlib
 import json
 import logging
 import os
+import re
 import subprocess
 from dataclasses import asdict, dataclass
 from datetime import datetime, timezone
@@ -31,6 +32,13 @@ _SKIP: frozenset[str] = frozenset({
 _BATCH = 100
 _RUFF_FILES = (".py", ".pyi", ".ipynb")
 _RUFF_CONFIGS = frozenset({"ruff.toml", ".ruff.toml", "pyproject.toml"})
+
+# ruff codes that mean a likely bug or security risk. "S" needs its digit: SIM is only "could be simpler".
+_HIGH = re.compile(r"S\d|E9|F8")
+# About the file's "runnable" switch, which a Windows mount turns on for every file.
+_IGNORED = "EXE001,EXE002"
+_REVIEWED = "agents/nemoclaw-agent/reviewed_secrets.txt"
+_BYTES_PER_1000_LINES = 40_000
 
 GRADE_TABLE: list[tuple[int, str, str, str]] = [
     (95, "S", "LEGENDARY", "🏆"),
@@ -75,12 +83,14 @@ def _grade(score: int) -> tuple[str, str, str]:
     return "D", "SOS MODE", "🆘"
 
 
-def _score_from_counts(counts: dict[str, int]) -> int:
+def _score_from_counts(counts: dict[str, int], python_bytes: int = 0) -> int:
+    """Critical always costs 10. The rest is per 1,000 lines or so, or any big project would sit at 0 for ever."""
+    size = max(1.0, python_bytes / _BYTES_PER_1000_LINES)
     raw = 100.0
     raw -= 10 * counts.get("critical", 0)
-    raw -= 3 * counts.get("high", 0)
-    raw -= 1 * counts.get("medium", 0)
-    raw -= 0.3 * counts.get("low", 0)
+    raw -= 3 * counts.get("high", 0) / size
+    raw -= 1 * counts.get("medium", 0) / size
+    raw -= 0.3 * counts.get("low", 0) / size
     return max(0, min(100, int(round(raw))))
 
 
@@ -136,7 +146,7 @@ class NemoClaw:
             except PackageNotFoundError:
                 tools.append("")
         configs = {f: s for f, s in tracked.items() if f.rsplit("/", 1)[-1] in _RUFF_CONFIGS}
-        configs.update({f: self._stamp(f) for f in _RUFF_CONFIGS})
+        configs.update({f: self._stamp(f) for f in (*_RUFF_CONFIGS, _REVIEWED)})
         code = hashlib.sha256(Path(__file__).read_bytes()).hexdigest()
         return json.dumps([str(self.root), tools, sorted(configs.items()), code])
 
@@ -184,7 +194,9 @@ class NemoClaw:
             return []
         # --no-cache: the workspace is mounted read-only. Exit code 1 just means "found issues".
         # --force-exclude: keep ruff.toml's excludes even though the files are named one by one.
-        rc, out, err = self._run(["ruff", "check", "--no-cache", "--force-exclude", "--output-format", "json", *files])
+        rc, out, err = self._run([
+            "ruff", "check", "--no-cache", "--force-exclude", "--extend-ignore", _IGNORED, "--output-format", "json", *files,
+        ])
         if rc not in (0, 1):
             raise ScanIncomplete(f"ruff did not run: {err.strip()[:200]}")
         try:
@@ -197,7 +209,7 @@ class NemoClaw:
             loc = item.get("location")
             loc_dict: _JsonObj = loc if isinstance(loc, dict) else {}
             row = loc_dict.get("row")
-            severity = "high" if code.startswith(("S", "E9", "F8")) else "medium"
+            severity = "high" if _HIGH.match(code) else "medium"
             issues.append(Issue(
                 file=self._relative(str(item.get("filename") or "")),
                 line=int(str(row)) if row is not None else None,
@@ -212,6 +224,15 @@ class NemoClaw:
         path = Path(name)
         return path.relative_to(self.root).as_posix() if path.is_relative_to(self.root) else path.as_posix()
 
+    def _reviewed(self) -> set[tuple[str, str]]:
+        """(file, SHA-1) of the findings a person checked and found harmless."""
+        try:
+            lines = (self.root / _REVIEWED).read_text(encoding="utf-8").splitlines()
+        except OSError:
+            return set()
+        pairs = (line.split(" ", 1) for line in lines if line and not line.startswith("#"))
+        return {(p[1], p[0]) for p in pairs if len(p) == 2}
+
     def secrets(self, files: list[str]) -> list[Issue]:
         """Run detect-secrets on these files. Never surfaces the secret value itself."""
         # --no-verify: by default it sends what it finds to AWS, Slack etc. to see if it is live.
@@ -224,11 +245,12 @@ class NemoClaw:
         except (json.JSONDecodeError, AttributeError):
             raise ScanIncomplete("detect-secrets gave an unreadable answer") from None
         issues: list[Issue] = []
+        reviewed = self._reviewed()
         for fname, hits in results.items():
             if not isinstance(hits, list):
                 continue
             for h in hits:
-                if not isinstance(h, dict):
+                if not isinstance(h, dict) or (self._relative(str(fname)), str(h.get("hashed_secret"))) in reviewed:
                     continue
                 ln = h.get("line_number")
                 stype = str(h.get("type", "unknown"))
@@ -297,7 +319,7 @@ class NemoClaw:
         for issue in all_issues:
             counts[issue.severity] = counts.get(issue.severity, 0) + 1
 
-        score = _score_from_counts(counts)
+        score = _score_from_counts(counts, sum(tracked[f][0] for f in files))
         letter, label, emoji = _grade(score)
 
         # Top issues by severity (critical first), max 5

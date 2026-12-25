@@ -4,6 +4,7 @@ Its only saved scan (12 June 2026) was a perfect 100 with no issues, because a t
 nothing both came back as an empty list. Plain unittest, so the image check can run it inside the built image:
     python -m unittest discover -s agents/nemoclaw-agent/tests
 """
+import hashlib
 import json
 import os
 import subprocess
@@ -18,7 +19,7 @@ for _path in (Path(__file__).resolve().parents[1], Path("/app")):
         sys.path.insert(0, str(_path))
         break
 
-from analyzer import NemoClaw, ScanIncomplete  # noqa: E402
+from analyzer import _REVIEWED, NemoClaw, ScanIncomplete, _score_from_counts  # noqa: E402
 
 FAKE_KEY = "AKIA" + "Z7Q2M4X9W1T8R5K3"  # made up; split so scanners don't flag this file
 
@@ -154,6 +155,34 @@ class ScanTest(unittest.TestCase):
                 with self.assertRaises(ScanIncomplete):
                     nemo.scan()
         self.assertEqual(self._remembering()[1], ["app/two.py"])
+
+    def test_a_reviewed_finding_is_left_out_but_only_that_one(self):
+        self._write("app/key.py", f'aws = "{FAKE_KEY}"\n')
+        self.assertEqual(self._remembering()[0].counts["critical"], 1)
+        self._write(_REVIEWED, f"# checked\n{hashlib.sha1(FAKE_KEY.encode()).hexdigest()} app/key.py\n")
+        self.assertEqual(self._remembering()[0].counts["critical"], 0)
+
+        self._write("app/copy.py", f'aws = "{FAKE_KEY}"\n')  # same value, another file
+        self.assertEqual(self._scan().counts["critical"], 1)
+        self._write("app/key.py", f'aws = "{FAKE_KEY[:-1]}9"\n')  # new value, same file
+        self.assertEqual(self._scan().counts["critical"], 2)
+
+    def test_could_be_simpler_is_not_a_security_problem(self):
+        (self.root / "ruff.toml").write_text('lint.select = ["S110", "SIM105"]\n', encoding="utf-8")
+        self._write("app/both.py", "try:\n    x = 1\nexcept Exception:\n    pass\n")
+        counts = self._scan().counts
+        self.assertEqual((counts["high"], counts["medium"]), (1, 1))
+
+    def test_windows_runnable_switch_is_ignored(self):
+        (self.root / "ruff.toml").write_text('lint.select = ["EXE"]\n', encoding="utf-8")
+        (self.root / "app/ok.py").chmod(0o755)
+        self.assertEqual(self._scan().score, 100)
+
+    def test_score_is_per_size_but_a_possible_key_always_costs_ten(self):
+        counts = {"critical": 0, "high": 10, "medium": 70}
+        self.assertEqual(_score_from_counts(counts, 40_000), 0)
+        self.assertEqual(_score_from_counts(counts, 400_000), 90)
+        self.assertEqual(_score_from_counts({"critical": 1}, 4_000_000), 90)
 
     def test_nothing_to_scan_is_not_a_clean_scan(self):
         with self.assertRaises(ScanIncomplete):
