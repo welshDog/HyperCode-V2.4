@@ -7,7 +7,8 @@ contactPoints:
       - uid: "broski_discord"
         type: discord
         settings:
-          url: "https://discord.com/api/webhooks/1476536263669579797/_7MOawyw66xXk2JSQOoe38paWH-KnIyHE4mUoRVlUGS2WOdEpRU0h1jh4FzbPJfbuCH2"
+          # Set by the grafana service in Compose. This repo is public: never put the real address here.
+          url: "${GRAFANA_DISCORD_WEBHOOK_URL}"
           message: |
             {{ template "broski.alert" . }}
         disableResolveMessage: false

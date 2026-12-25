@@ -65,6 +65,8 @@ services:
       - GF_SECURITY_ADMIN_USER=${GF_SECURITY_ADMIN_USER:-admin}
       - GF_SECURITY_ADMIN_PASSWORD=${GF_SECURITY_ADMIN_PASSWORD:-}
       - GF_USERS_ALLOW_SIGN_UP=false
+      # Alerts go to this Discord webhook. Unset = nowhere (Grafana won't start if the address is empty).
+      - GRAFANA_DISCORD_WEBHOOK_URL=${GRAFANA_DISCORD_WEBHOOK_URL:-http://127.0.0.1:9/discord-webhook-not-set}
       - GF_SECURITY_ALLOW_EMBEDDING=true
       # P1-2: creds for the HyperCode Postgres datasource (governance_ledger)
       - POSTGRES_USER=${POSTGRES_USER:-postgres}
