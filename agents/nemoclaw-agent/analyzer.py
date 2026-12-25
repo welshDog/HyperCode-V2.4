@@ -6,12 +6,16 @@ No secret values are ever surfaced — only counts, file paths, and line numbers
 from __future__ import annotations
 
 import ast
+import hashlib
 import json
 import logging
+import os
 import subprocess
 from dataclasses import asdict, dataclass
 from datetime import datetime, timezone
+from importlib.metadata import PackageNotFoundError, version
 from pathlib import Path
+from stat import S_ISREG
 
 logger = logging.getLogger("nemoclaw.analyzer")
 
@@ -22,6 +26,11 @@ _SKIP: frozenset[str] = frozenset({
     "node_modules", "backups", "reports", "htmlcov",
     ".mypy_cache", ".pytest_cache", ".next", "dist", "build",
 })
+
+# Files checked per go. Progress is saved after each one, so a scan that gets cut off carries on where it stopped.
+_BATCH = 100
+_RUFF_FILES = (".py", ".pyi", ".ipynb")
+_RUFF_CONFIGS = frozenset({"ruff.toml", ".ruff.toml", "pyproject.toml"})
 
 GRADE_TABLE: list[tuple[int, str, str, str]] = [
     (95, "S", "LEGENDARY", "🏆"),
@@ -78,7 +87,12 @@ def _score_from_counts(counts: dict[str, int]) -> int:
 class NemoClaw:
     """Code-health scanner. Read-only — never modifies files."""
 
-    def __init__(self, scan_root: str | Path, scan_targets: list[str] | None = None) -> None:
+    def __init__(
+        self,
+        scan_root: str | Path,
+        scan_targets: list[str] | None = None,
+        cache_path: str | Path | None = None,
+    ) -> None:
         self.root: Path = Path(scan_root).resolve()
         # If targets are passed, only scan those subdirs (relative to root)
         self.targets: list[Path] = (
@@ -86,21 +100,72 @@ class NemoClaw:
             if scan_targets
             else [self.root]
         )
+        # Remembers each file's findings (never secret values) so only changed files are checked again.
+        self.cache_path: Path | None = Path(cache_path) if cache_path else None
 
-    def _tracked_files(self) -> list[str]:
-        """Files git knows about in the targets, relative to the root. Leaves out local-only files such as .env."""
+    def _tracked_files(self) -> dict[str, list[int]]:
+        """Files git knows about in the targets, with size and modified time. Leaves out local-only files such as .env."""
         targets = [t.relative_to(self.root).as_posix() for t in self.targets if t.exists()]
         if not targets:
             raise ScanIncomplete("none of the scan targets exist")
         rc, out, err = self._run(["git", "ls-files", "-z", "--", *targets])
         if rc != 0:
             raise ScanIncomplete(f"git did not run: {err.strip()[:200]}")
-        files = [f for f in out.split("\0") if f and not _SKIP.intersection(f.split("/")) and (self.root / f).is_file()]
+        files: dict[str, list[int]] = {}
+        for name in out.split("\0"):
+            if name and not _SKIP.intersection(name.split("/")) and (stamp := self._stamp(name)):
+                files[name] = stamp
         if not files:
             raise ScanIncomplete("no tracked files in the scan targets")
         return files
 
-    def _run(self, args: list[str], timeout: int = 120) -> tuple[int, str, str]:
+    def _stamp(self, name: str) -> list[int]:
+        """Size and modified time, or empty if it is not a file. One look each: they are slow on the laptop's mount."""
+        try:
+            st = (self.root / name).stat()
+        except OSError:
+            return []
+        return [st.st_size, st.st_mtime_ns] if S_ISREG(st.st_mode) else []
+
+    def _rules(self, tracked: dict[str, list[int]]) -> str:
+        """Changes whenever the same file could get a different answer: new tools, new settings or new scanner code."""
+        tools = []
+        for tool in ("ruff", "detect-secrets"):
+            try:
+                tools.append(version(tool))
+            except PackageNotFoundError:
+                tools.append("")
+        configs = {f: s for f, s in tracked.items() if f.rsplit("/", 1)[-1] in _RUFF_CONFIGS}
+        configs.update({f: self._stamp(f) for f in _RUFF_CONFIGS})
+        code = hashlib.sha256(Path(__file__).read_bytes()).hexdigest()
+        return json.dumps([str(self.root), tools, sorted(configs.items()), code])
+
+    def _load_cache(self, rules: str) -> dict[str, tuple[list[int], list[Issue]]]:
+        if self.cache_path is None:
+            return {}
+        try:
+            saved = json.loads(self.cache_path.read_text(encoding="utf-8"))
+            if saved["rules"] != rules:
+                return {}
+            return {f: (stamp, [Issue(**i) for i in issues]) for f, (stamp, issues) in saved["files"].items()}
+        except FileNotFoundError:
+            return {}
+        except (OSError, ValueError, KeyError, TypeError, AttributeError):
+            logger.warning("Saved results are unreadable; checking every file again")
+            return {}
+
+    def _save_cache(self, rules: str, done: dict[str, tuple[list[int], list[Issue]]]) -> None:
+        if self.cache_path is None:
+            return
+        files = {f: [stamp, [asdict(i) for i in issues]] for f, (stamp, issues) in done.items()}
+        tmp = self.cache_path.with_name(self.cache_path.name + ".tmp")
+        try:
+            tmp.write_text(json.dumps({"rules": rules, "files": files}), encoding="utf-8")
+            os.replace(tmp, self.cache_path)
+        except OSError as exc:
+            logger.warning("Could not save results, the next scan will be slow: %s", exc)
+
+    def _run(self, args: list[str], timeout: int = 300) -> tuple[int, str, str]:
         try:
             r = subprocess.run(
                 args, capture_output=True, text=True, encoding="utf-8", errors="replace",
@@ -114,12 +179,12 @@ class NemoClaw:
             logger.warning("Command timed out: %s", args[0])
             return -1, "", "timeout"
 
-    def ruff(self) -> list[Issue]:
-        target_args = [str(t.relative_to(self.root)) for t in self.targets if t.exists()]
-        if not target_args:
+    def ruff(self, files: list[str]) -> list[Issue]:
+        if not files:
             return []
         # --no-cache: the workspace is mounted read-only. Exit code 1 just means "found issues".
-        rc, out, err = self._run(["ruff", "check", "--no-cache", *target_args, "--output-format", "json"])
+        # --force-exclude: keep ruff.toml's excludes even though the files are named one by one.
+        rc, out, err = self._run(["ruff", "check", "--no-cache", "--force-exclude", "--output-format", "json", *files])
         if rc not in (0, 1):
             raise ScanIncomplete(f"ruff did not run: {err.strip()[:200]}")
         try:
@@ -134,7 +199,7 @@ class NemoClaw:
             row = loc_dict.get("row")
             severity = "high" if code.startswith(("S", "E9", "F8")) else "medium"
             issues.append(Issue(
-                file=str(item.get("filename") or ""),
+                file=self._relative(str(item.get("filename") or "")),
                 line=int(str(row)) if row is not None else None,
                 severity=severity,
                 category=f"lint:{code}",
@@ -142,6 +207,10 @@ class NemoClaw:
                 auto_fixable=item.get("fix") is not None,
             ))
         return issues
+
+    def _relative(self, name: str) -> str:
+        path = Path(name)
+        return path.relative_to(self.root).as_posix() if path.is_relative_to(self.root) else path.as_posix()
 
     def secrets(self, files: list[str]) -> list[Issue]:
         """Run detect-secrets on these files. Never surfaces the secret value itself."""
@@ -164,7 +233,7 @@ class NemoClaw:
                 ln = h.get("line_number")
                 stype = str(h.get("type", "unknown"))
                 issues.append(Issue(
-                    file=str(fname),
+                    file=self._relative(str(fname)),
                     line=int(str(ln)) if ln is not None else None,
                     severity="critical",
                     category="secret:detected",
@@ -179,7 +248,7 @@ class NemoClaw:
                 tree = ast.parse(fp.read_text(errors="ignore"))
             except SyntaxError as e:
                 issues.append(Issue(
-                    file=str(fp.relative_to(self.root)) if fp.is_absolute() else str(fp),
+                    file=self._relative(str(fp)),
                     line=e.lineno,
                     severity="critical",
                     category="syntax:error",
@@ -189,7 +258,7 @@ class NemoClaw:
             for node in ast.walk(tree):
                 if isinstance(node, ast.ExceptHandler) and node.type is None:
                     issues.append(Issue(
-                        file=str(fp.relative_to(self.root)) if fp.is_absolute() else str(fp),
+                        file=self._relative(str(fp)),
                         line=node.lineno,
                         severity="medium",
                         category="bare_except",
@@ -198,13 +267,31 @@ class NemoClaw:
                     ))
         return issues
 
+    def _check(self, names: list[str]) -> dict[str, list[Issue]]:
+        found: dict[str, list[Issue]] = {name: [] for name in names}
+        issues = self.ruff([n for n in names if n.endswith(_RUFF_FILES)])
+        issues += self.secrets(names)
+        issues += self.ast_scan([self.root / n for n in names if n.endswith(".py")])
+        for issue in issues:
+            if issue.file not in found:
+                raise ScanIncomplete("a finding came back for a file that was not asked about")
+            found[issue.file].append(issue)
+        return found
+
     def scan(self) -> ScanResult:
         tracked = self._tracked_files()
-        files = [self.root / f for f in tracked if f.endswith(".py")]
-        all_issues: list[Issue] = []
-        all_issues.extend(self.ruff())
-        all_issues.extend(self.secrets(tracked))
-        all_issues.extend(self.ast_scan(files))
+        rules = self._rules(tracked)
+        done = self._load_cache(rules)
+        todo = [f for f, stamp in tracked.items() if f not in done or done[f][0] != stamp]
+        logger.info("%d files, %d to check", len(tracked), len(todo))
+        for start in range(0, len(todo), _BATCH):
+            batch = todo[start:start + _BATCH]
+            for name, issues in self._check(batch).items():
+                done[name] = (tracked[name], issues)
+            self._save_cache(rules, done)
+            logger.info("checked %d of %d", start + len(batch), len(todo))
+        files = [f for f in tracked if f.endswith(".py")]
+        all_issues = [issue for f in tracked for issue in done[f][1]]
 
         counts: dict[str, int] = {"critical": 0, "high": 0, "medium": 0, "low": 0}
         for issue in all_issues:

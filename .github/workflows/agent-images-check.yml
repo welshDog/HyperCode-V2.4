@@ -151,9 +151,14 @@ jobs:
           docker run --rm --entrypoint "" --memory 512m --cpus 0.5 -v "$PWD:/workspace:ro" check:ci python -c "
           import time
           from analyzer import NemoClaw
-          start = time.time()
-          r = NemoClaw('/workspace', ['backend', 'agents']).scan()
-          print(f'{time.time() - start:.0f}s', r.score, r.grade, r.total_files, 'files', r.counts)
+          took, counts = [], []
+          for _ in range(2):
+              start = time.time()
+              r = NemoClaw('/workspace', ['backend', 'agents'], cache_path='/tmp/cache.json').scan()
+              took.append(time.time() - start); counts.append(r.counts)
+              print(f'{took[-1]:.0f}s', r.score, r.grade, r.total_files, 'files', r.counts)
+          assert counts[0] == counts[1], 'the remembered scan gave a different answer'
+          assert took[1] < 15, 'the second scan should only look for changed files'
           "
 
       - name: Trivy scan (fail on fixable HIGH/CRITICAL)
