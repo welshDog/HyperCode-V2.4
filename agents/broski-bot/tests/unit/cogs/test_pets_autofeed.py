@@ -8,7 +8,8 @@ from cogs import pets
 
 ROSTER = [{"discord_id": "1", "name": "Nimble Wolf"}]
 FED = (200, {"fed": True})
-ALREADY_FED = (200, {"fed": False, "duplicate": True})
+ALREADY_FED = (200, {"fed": False, "duplicate": True, "graph_updated": "2026-12-24"})
+OLD_GRAPH = (200, {"fed": False, "duplicate": True, "graph_updated": "2026-12-23"})
 
 
 class Channel:
@@ -74,6 +75,23 @@ def test_catches_up_when_the_laptop_was_off_at_seven(day):
 
 def test_already_fed_counts_as_done(day):
     assert day({11: ((200, ROSTER), ALREADY_FED), 12: OK}) == ([11], [])
+
+
+def test_waits_for_todays_brain_graph_instead_of_skipping_the_day(day):
+    """Laptop asleep overnight: the bot can wake before the graph refreshes, so the bridge still has yesterday's."""
+    too_early = ((200, ROSTER), OLD_GRAPH)
+    assert day({7: too_early, 8: too_early, 9: OK, 10: OK}) == ([7, 8, 9], [])
+
+
+def test_one_pet_waiting_keeps_the_day_open_for_all(day):
+    two = [*ROSTER, {"discord_id": "2", "name": "Second Pet"}]
+    fed_at, alerts = day({7: ((200, two), OLD_GRAPH), 8: ((200, two), ALREADY_FED), 9: OK})
+    assert fed_at == [7, 7, 8, 8] and alerts == []
+
+
+def test_a_bridge_that_sends_no_graph_date_counts_as_done(day):
+    no_date = (200, {"fed": False, "duplicate": True})
+    assert day({7: ((200, ROSTER), no_date), 8: OK}) == ([7], [])
 
 
 def test_one_failure_retries_quietly(day):

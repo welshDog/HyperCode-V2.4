@@ -401,6 +401,8 @@ class Pets(commands.Cog):
     # Feeds every pet on the roster once a day, at PETS_AUTOFEED_HOUR_UTC or as
     # soon after it as the bot is running. A failed run is tried again each hour.
     # Bridge-side dedup (one feed per graph refresh) makes retries harmless.
+    # A "duplicate" from an older day's graph means today's graph isn't built yet
+    # (laptop just woke up), not that the pet has eaten, so that is retried too.
     # DM goes to the owner only, and only when the pet was actually fed.
 
     def __init__(self, bot: commands.Bot):
@@ -431,18 +433,24 @@ class Pets(commands.Cog):
 
         owner = _owner_id()
         problems = []
+        waiting = False
         for row in board:
             discord_id = str(row.get("discord_id", "")).strip()
             if not discord_id:
                 continue
             st, payload = await _bridge("POST", f"/pet/{discord_id}/brain-feed")
             fed = bool(payload.get("fed")) if st == 200 else False
+            duplicate = bool(payload.get("duplicate"))
+            graph_date = str(payload.get("graph_updated") or "")[:10]
+            too_early = st == 200 and duplicate and bool(graph_date) and graph_date < today
+            waiting = waiting or too_early
             if st != 200:
                 problems.append(f"{row.get('name', 'a pet')}: {payload.get('detail', 'no answer')} ({st})")
             # print, not logger.info — the bot has no logging config, INFO is dropped
             print(
                 f"🧠 autofeed: pet={row.get('name', discord_id)} status={st} "
-                f"fed={fed} duplicate={bool(payload.get('duplicate'))}"
+                f"fed={fed} duplicate={duplicate}"
+                + (f" (graph is from {graph_date}, trying again in an hour)" if too_early else "")
             )
             if not (fed and owner and discord_id == str(owner)):
                 continue
@@ -459,7 +467,7 @@ class Pets(commands.Cog):
 
         if problems:
             await self._autofeed_failed(today, "; ".join(problems))
-        else:
+        elif not waiting:
             self._last_autofeed_date = today
 
     async def _autofeed_failed(self, today: str, reason: str) -> None:
