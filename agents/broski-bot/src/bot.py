@@ -3,7 +3,6 @@ Discord bot initialization and configuration.
 """
 # pylint: disable=import-error, no-name-in-module, broad-exception-caught
 
-from typing import List
 
 import discord
 from discord.ext import commands
@@ -53,7 +52,7 @@ class BroskiBot(commands.Bot):
             help_command=None,  # Use custom help command
         )
         
-        self.initial_extensions: List[str] = [
+        self.initial_extensions: list[str] = [
             "src.cogs.economy",
             "src.cogs.focus",
             "src.cogs.ai_relay",

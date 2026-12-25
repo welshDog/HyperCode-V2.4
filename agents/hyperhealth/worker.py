@@ -14,7 +14,7 @@ import time
 import uuid
 from datetime import datetime, timedelta
 from pathlib import Path
-from typing import Any, Dict, Optional
+from typing import Any
 
 _HERE = Path(__file__).resolve().parent
 if str(_HERE) not in sys.path:
@@ -91,7 +91,7 @@ def _get_session_factory():
     return _session_factory
 
 # \u2500\u2500 Shared HTTP client \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500
-HTTP_CLIENT: Optional[httpx.AsyncClient] = None
+HTTP_CLIENT: httpx.AsyncClient | None = None
 
 
 async def get_http_client() -> httpx.AsyncClient:
@@ -105,7 +105,7 @@ async def get_http_client() -> httpx.AsyncClient:
 
 
 # \u2500\u2500 Check Executors \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500
-async def execute_http_check(target: str, thresholds: Dict) -> Dict[str, Any]:
+async def execute_http_check(target: str, thresholds: dict) -> dict[str, Any]:
     client = await get_http_client()
     start = time.monotonic()
     try:
@@ -128,7 +128,7 @@ async def execute_http_check(target: str, thresholds: Dict) -> Dict[str, Any]:
         return {"status": "CRIT", "latency_ms": latency_ms, "value": None, "message": str(exc)}
 
 
-async def execute_tls_check(target: str, thresholds: Dict) -> Dict[str, Any]:
+async def execute_tls_check(target: str, thresholds: dict) -> dict[str, Any]:
     try:
         host = target.replace("https://", "").replace("http://", "").split("/")[0]
         host, _, port_str = host.partition(":")
@@ -150,7 +150,7 @@ async def execute_tls_check(target: str, thresholds: Dict) -> Dict[str, Any]:
         return {"status": "CRIT", "latency_ms": None, "value": None, "message": str(exc)}
 
 
-async def execute_db_check(target: str, thresholds: Dict) -> Dict[str, Any]:
+async def execute_db_check(target: str, thresholds: dict) -> dict[str, Any]:
     import asyncpg
     start = time.monotonic()
     try:
@@ -168,7 +168,7 @@ async def execute_db_check(target: str, thresholds: Dict) -> Dict[str, Any]:
         return {"status": "CRIT", "latency_ms": latency_ms, "value": None, "message": str(exc)}
 
 
-async def execute_cache_check(target: str, thresholds: Dict) -> Dict[str, Any]:
+async def execute_cache_check(target: str, thresholds: dict) -> dict[str, Any]:
     import redis.asyncio as aioredis
     start = time.monotonic()
     try:
@@ -186,7 +186,7 @@ async def execute_cache_check(target: str, thresholds: Dict) -> Dict[str, Any]:
         return {"status": "CRIT", "latency_ms": latency_ms, "value": None, "message": str(exc)}
 
 
-async def execute_disk_check(target: str, thresholds: Dict) -> Dict[str, Any]:
+async def execute_disk_check(target: str, thresholds: dict) -> dict[str, Any]:
     """Check disk usage on a given path (target = mount path, default '/')"""
     import shutil
     path = target if target else "/"
@@ -206,7 +206,7 @@ async def execute_disk_check(target: str, thresholds: Dict) -> Dict[str, Any]:
         return {"status": "CRIT", "latency_ms": None, "value": None, "message": str(exc)}
 
 
-async def execute_check(check: CheckDefinitionORM) -> Dict[str, Any]:
+async def execute_check(check: CheckDefinitionORM) -> dict[str, Any]:
     dispatchers = {
         "http": execute_http_check,
         "tls": execute_tls_check,
@@ -230,7 +230,7 @@ async def execute_check(check: CheckDefinitionORM) -> Dict[str, Any]:
 
 
 # \u2500\u2500 Storage & self-heal \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500
-async def store_result(check: CheckDefinitionORM, result: Dict, started_at: datetime):
+async def store_result(check: CheckDefinitionORM, result: dict, started_at: datetime):
     async with _get_session_factory()() as db:
         row = CheckResultORM(
             id=uuid.uuid4(),
@@ -247,7 +247,7 @@ async def store_result(check: CheckDefinitionORM, result: Dict, started_at: date
         await db.commit()
 
 
-async def maybe_trigger_selfheal(check: CheckDefinitionORM, result: Dict):
+async def maybe_trigger_selfheal(check: CheckDefinitionORM, result: dict):
     if result["status"] != "CRIT" or not check.self_heal_policy_id:
         return
     try:
@@ -260,7 +260,7 @@ async def maybe_trigger_selfheal(check: CheckDefinitionORM, result: Dict):
         log.error("selfheal.error", check=check.name, error=str(exc))
 
 
-async def maybe_alert_discord(check: CheckDefinitionORM, result: Dict):
+async def maybe_alert_discord(check: CheckDefinitionORM, result: dict):
     """Fire HyperAlert for disk checks (WARN or CRIT) and any CRIT."""
     if not HyperAlert:
         return
@@ -326,7 +326,7 @@ async def scheduler():
         except Exception as _ae:
             log.warning("discord_alert.startup_failed", error=str(_ae))
 
-    next_run: Dict[str, datetime] = {}
+    next_run: dict[str, datetime] = {}
     semaphore = asyncio.Semaphore(WORKER_CONCURRENCY)
     tick = 0
 

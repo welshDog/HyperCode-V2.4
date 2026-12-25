@@ -2,7 +2,6 @@
 from __future__ import annotations
 
 import os
-from typing import Optional
 
 import redis.asyncio as redis
 
@@ -17,7 +16,7 @@ _REVOKED_MISSION = "gov:revoked:mission:"
 # DB 3 for the life of the deployment (CodeRabbit follow-up).
 _REVOCATION_TTL_SECONDS = 86_400
 
-_r: Optional[redis.Redis] = None
+_r: redis.Redis | None = None
 
 
 def get_redis() -> redis.Redis:

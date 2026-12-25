@@ -27,7 +27,7 @@ import time
 from datetime import datetime, timedelta, timezone
 from collections import deque
 from contextlib import asynccontextmanager
-from typing import Dict, List, Optional, Set, Tuple
+from typing import Optional
 from dataclasses import dataclass, asdict
 
 import psutil
@@ -154,7 +154,7 @@ class Alert:
     category: str  # "cpu", "memory", "disk", "container"
     message: str
     timestamp: datetime
-    metrics: Optional[Dict] = None
+    metrics: Optional[dict] = None
 
 
 # ─── HyperVisor Agent ─────────────────────────────────────────────────
@@ -165,26 +165,26 @@ class HyperVisorAgent:
 
         # Metrics history (for trend analysis)
         self.metrics_history: deque = deque(maxlen=OOM_PREDICTION_WINDOW)
-        self.container_history: Dict[str, deque] = {}
+        self.container_history: dict[str, deque] = {}
 
         # Cached container metrics (stats calls are slow — sample on a TTL,
         # always in the background so the monitor loop never blocks on them)
-        self._container_cache: List[ContainerMetrics] = []
+        self._container_cache: list[ContainerMetrics] = []
         self._container_cache_ts: float = 0.0
         self._stats_lock = asyncio.Lock()
         self._refresh_task: Optional[asyncio.Task] = None
 
         # Alert tracking
-        self.active_alerts: List[Alert] = []
-        self.alert_cooldown: Dict[str, datetime] = {}
+        self.active_alerts: list[Alert] = []
+        self.alert_cooldown: dict[str, datetime] = {}
 
         # Auto-scaling state
         self.critical_streak: int = 0
-        self.stopped_by_agent: Set[str] = set()  # names we stopped, for heal-back
+        self.stopped_by_agent: set[str] = set()  # names we stopped, for heal-back
         self.scale_lock = asyncio.Lock()
 
         # WebSocket connections
-        self.active_ws: List[WebSocket] = []
+        self.active_ws: list[WebSocket] = []
 
         mode = "ENFORCE" if ENFORCE_SCALING else "DRY-RUN"
         logger.info(f"🧬 HyperVisor Agent {AGENT_NAME} initialized (scaling mode: {mode})")
@@ -243,7 +243,7 @@ class HyperVisorAgent:
         self.metrics_history.append(metrics)
         return metrics
 
-    def _collect_container_metrics(self) -> List[ContainerMetrics]:
+    def _collect_container_metrics(self) -> list[ContainerMetrics]:
         """Blocking per-container stats sweep. Call via asyncio.to_thread."""
         try:
             containers = self.docker_client.containers.list()
@@ -252,7 +252,7 @@ class HyperVisorAgent:
             self._reset_docker()
             return []
 
-        container_metrics: List[ContainerMetrics] = []
+        container_metrics: list[ContainerMetrics] = []
         for container in containers:
             try:
                 stats_d = container.stats(stream=False)
@@ -296,7 +296,7 @@ class HyperVisorAgent:
 
         return container_metrics
 
-    def peek_container_metrics(self) -> List[ContainerMetrics]:
+    def peek_container_metrics(self) -> list[ContainerMetrics]:
         """Return the latest cached sweep immediately (may be empty on cold start)."""
         return self._container_cache
 
@@ -323,7 +323,7 @@ class HyperVisorAgent:
             self._container_cache_ts = time.monotonic()
 
     # ── Prediction ───────────────────────────────────────────────────
-    async def detect_oom_risk(self) -> Optional[Tuple[str, float]]:
+    async def detect_oom_risk(self) -> Optional[tuple[str, float]]:
         """
         Predict OOM within the window using linear regression on the RAM trend.
         Returns (target, probability 0-100) or None.
@@ -366,8 +366,8 @@ class HyperVisorAgent:
 
     # ── Alerting ─────────────────────────────────────────────────────
     async def generate_alerts(self, metrics: SystemMetrics,
-                              container_metrics: List[ContainerMetrics]) -> List[Alert]:
-        alerts: List[Alert] = []
+                              container_metrics: list[ContainerMetrics]) -> list[Alert]:
+        alerts: list[Alert] = []
         now = _now()
 
         # CPU
@@ -435,9 +435,9 @@ class HyperVisorAgent:
         return False
 
     # ── Auto-scaling (guarded) ───────────────────────────────────────
-    def _auto_scale_sync(self, tag: str) -> List[str]:
+    def _auto_scale_sync(self, tag: str) -> list[str]:
         """Blocking sweep + stop/remove. Call via asyncio.to_thread."""
-        actions: List[str] = []
+        actions: list[str] = []
         containers = self.docker_client.containers.list(all=True)
 
         # 1. Remove zombie containers (excessive restarts, not currently running)
@@ -470,12 +470,12 @@ class HyperVisorAgent:
 
         return actions
 
-    async def auto_scale_containers(self, metrics: SystemMetrics) -> List[str]:
+    async def auto_scale_containers(self, metrics: SystemMetrics) -> list[str]:
         """
         Shed load under sustained memory pressure. DRY-RUN unless ENFORCE_SCALING.
         Returns a list of action strings (prefixed [DRY-RUN] when not enforcing).
         """
-        actions: List[str] = []
+        actions: list[str] = []
         if not metrics.is_memory_critical:
             return actions
 
@@ -493,9 +493,9 @@ class HyperVisorAgent:
 
         return actions
 
-    def _heal_back_sync(self, ram_percent: float) -> List[str]:
+    def _heal_back_sync(self, ram_percent: float) -> list[str]:
         """Blocking get + start. Call via asyncio.to_thread."""
-        actions: List[str] = []
+        actions: list[str] = []
         for name in list(self.stopped_by_agent):
             try:
                 c = self.docker_client.containers.get(name)
@@ -507,9 +507,9 @@ class HyperVisorAgent:
                 logger.error(f"Failed to restart {name}: {e}")
         return actions
 
-    async def heal_back(self, metrics: SystemMetrics) -> List[str]:
+    async def heal_back(self, metrics: SystemMetrics) -> list[str]:
         """Restart containers we stopped, once RAM has recovered below WARN."""
-        actions: List[str] = []
+        actions: list[str] = []
         if not self.stopped_by_agent or metrics.ram_percent >= RAM_THRESHOLD_WARN:
             return actions
 

@@ -11,7 +11,7 @@ Health: GET /health
 from __future__ import annotations
 
 import os
-from typing import Any, List, Optional
+from typing import Any
 
 import uvicorn
 from fastapi import HTTPException
@@ -72,8 +72,8 @@ class GoalRequest(BaseModel):
 
 class StepRequest(BaseModel):
     description: str
-    depends_on: Optional[List[str]] = None
-    assigned_to: Optional[str] = None
+    depends_on: list[str] | None = None
+    assigned_to: str | None = None
 
 
 class RegisterAgentRequest(BaseModel):
@@ -155,7 +155,7 @@ async def complete_step(goal_id: str, step_id: str) -> dict[str, Any]:
 
 
 @app.post("/goals/{goal_id}/steps/{step_id}/fail")
-async def fail_step(goal_id: str, step_id: str, error: Optional[str] = None) -> dict[str, Any]:
+async def fail_step(goal_id: str, step_id: str, error: str | None = None) -> dict[str, Any]:
     """Mark a step as failed. Goal will also be marked FAILED."""
     agent.fail_step(goal_id, step_id, error=error)
     return {"status": "failed", "goal_id": goal_id, "step_id": step_id}

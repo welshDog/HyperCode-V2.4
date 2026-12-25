@@ -18,7 +18,7 @@ So ``allowed_tools`` stays empty, ``setting_sources`` stays empty, and
 from __future__ import annotations
 
 import os
-from typing import Any, AsyncIterator, Awaitable, Callable, Optional
+from typing import Any, AsyncIterator, Awaitable, Callable
 
 from claude_agent_sdk import (
     ClaudeAgentOptions,
@@ -72,8 +72,8 @@ def assert_gate_not_shadowed(options: ClaudeAgentOptions) -> None:
 def make_gate(
     shepherd: ShepherdClient,
     worktree: Worktree,
-    on_decision: Optional[DecisionSink] = None,
-    resolve_escalation: Optional[EscalationResolver] = None,
+    on_decision: DecisionSink | None = None,
+    resolve_escalation: EscalationResolver | None = None,
 ):
     """Build the ``can_use_tool`` callback. Denies on anything but a clear ALLOW."""
 
@@ -117,7 +117,7 @@ def make_gate(
     return gate
 
 
-def build_options(worktree: Worktree, gate, model: Optional[str] = None) -> ClaudeAgentOptions:
+def build_options(worktree: Worktree, gate, model: str | None = None) -> ClaudeAgentOptions:
     """Options that keep the agent inside the worktree and behind the gate."""
     return ClaudeAgentOptions(
         cwd=str(worktree.path),
@@ -138,10 +138,10 @@ async def run_agent(
     shepherd: ShepherdClient,
     prompt: str,
     *,
-    model: Optional[str] = None,
-    env: Optional[dict[str, str]] = None,
-    on_decision: Optional[DecisionSink] = None,
-    resolve_escalation: Optional[EscalationResolver] = None,
+    model: str | None = None,
+    env: dict[str, str] | None = None,
+    on_decision: DecisionSink | None = None,
+    resolve_escalation: EscalationResolver | None = None,
 ) -> AsyncIterator[Any]:
     """Run one task inside the worktree, yielding SDK messages as they arrive.
 

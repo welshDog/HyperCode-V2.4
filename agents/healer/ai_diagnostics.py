@@ -7,7 +7,7 @@ Uses Claude (primary) with Ollama as local fallback for root cause analysis.
 import os
 import json
 import logging
-from typing import Optional, Dict, List, Any
+from typing import Optional, Any
 import httpx
 
 logger = logging.getLogger(__name__)
@@ -27,10 +27,10 @@ class AIDiagnostics:
     async def diagnose(
         self,
         agent_name: str,
-        symptoms: List[str],
+        symptoms: list[str],
         logs: Optional[str] = None,
-        context: Optional[Dict[str, Any]] = None,
-    ) -> Dict[str, Any]:
+        context: Optional[dict[str, Any]] = None,
+    ) -> dict[str, Any]:
         """
         Analyze symptoms and provide root cause analysis + fix recommendations.
         
@@ -65,10 +65,10 @@ class AIDiagnostics:
     async def _diagnose_with_claude(
         self,
         agent_name: str,
-        symptoms: List[str],
+        symptoms: list[str],
         logs: Optional[str],
-        context: Optional[Dict[str, Any]],
-    ) -> Dict[str, Any]:
+        context: Optional[dict[str, Any]],
+    ) -> dict[str, Any]:
         """Diagnose using Claude API (async)."""
         try:
             from anthropic import AsyncAnthropic
@@ -90,10 +90,10 @@ class AIDiagnostics:
     async def _diagnose_with_ollama(
         self,
         agent_name: str,
-        symptoms: List[str],
+        symptoms: list[str],
         logs: Optional[str],
-        context: Optional[Dict[str, Any]],
-    ) -> Dict[str, Any]:
+        context: Optional[dict[str, Any]],
+    ) -> dict[str, Any]:
         """Diagnose using Ollama via OpenAI-compat endpoint (local fallback)."""
         try:
             from openai import AsyncOpenAI
@@ -115,9 +115,9 @@ class AIDiagnostics:
     def _build_diagnostic_prompt(
         self,
         agent_name: str,
-        symptoms: List[str],
+        symptoms: list[str],
         logs: Optional[str],
-        context: Optional[Dict[str, Any]],
+        context: Optional[dict[str, Any]],
     ) -> str:
         """Build diagnostic prompt for AI model"""
         prompt = f"""You are a DevOps diagnostic expert. Analyze the following system failure and provide a root cause analysis.
@@ -142,7 +142,7 @@ Format your response as JSON for parsing.
 """
         return prompt
     
-    def _parse_diagnostic_response(self, response_text: str) -> Dict[str, Any]:
+    def _parse_diagnostic_response(self, response_text: str) -> dict[str, Any]:
         """Parse AI response into structured format"""
         try:
             # Try to extract JSON from response
@@ -174,8 +174,8 @@ Format your response as JSON for parsing.
     def _fallback_diagnosis(
         self,
         agent_name: str,
-        symptoms: List[str],
-    ) -> Dict[str, Any]:
+        symptoms: list[str],
+    ) -> dict[str, Any]:
         """Fallback diagnosis when AI is unavailable"""
         return {
             "root_cause": f"Unknown failure in {agent_name}",

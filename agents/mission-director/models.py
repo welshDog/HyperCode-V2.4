@@ -13,7 +13,7 @@ from __future__ import annotations
 
 import hashlib
 import json
-from typing import Literal, Optional
+from typing import Literal
 
 from pydantic import BaseModel, Field
 
@@ -21,7 +21,7 @@ from pydantic import BaseModel, Field
 class RequestedAction(BaseModel):
     action_id: str
     kind: Literal["compose_profile.preview", "crew.workflow.preview"]
-    profile: Optional[str] = None
+    profile: str | None = None
 
 
 class Constraints(BaseModel):
@@ -40,8 +40,8 @@ class PlanRequest(BaseModel):
 class SafetyView(BaseModel):
     decision: str
     reason: str
-    rule: Optional[str] = None
-    category: Optional[str] = None
+    rule: str | None = None
+    category: str | None = None
     shepherd_available: bool = True
 
 
@@ -56,7 +56,7 @@ class PlanResponse(BaseModel):
     mode: Literal["DRY_RUN"] = "DRY_RUN"
     safety: SafetyView
     execution: ExecutionView
-    capability: Optional[str] = None
+    capability: str | None = None
 
 
 def canonical_hash(plan: PlanRequest) -> str:
@@ -80,17 +80,17 @@ class ImpactView(BaseModel):
     upstream: list[str] = Field(default_factory=list)
     downstream_already_running: list[str] = Field(default_factory=list)
     available: bool = True
-    reason: Optional[str] = None
+    reason: str | None = None
 
 
 class MissionProposal(BaseModel):
     schema_version: Literal[1]
     mission_id: str
     goal: str
-    truth_snapshot_ref: Optional[str] = None
-    rationale: Optional[str] = None
-    plan: Optional[PlanRequest] = None
-    plan_response: Optional[PlanResponse] = None
+    truth_snapshot_ref: str | None = None
+    rationale: str | None = None
+    plan: PlanRequest | None = None
+    plan_response: PlanResponse | None = None
     impact: list[ImpactView] = Field(default_factory=list)
     status: Literal[
         "proposed",
@@ -100,7 +100,7 @@ class MissionProposal(BaseModel):
         "preview_unavailable",
         "rejected_malformed",
     ]
-    superseded_from: Optional[str] = None
+    superseded_from: str | None = None
 
 
 class ReviewDecision(BaseModel):

@@ -32,7 +32,7 @@ import time
 import urllib.error
 import urllib.request
 from itertools import groupby
-from typing import Any, Callable, Optional
+from typing import Any, Callable
 
 from crew_answer import hide_secrets
 
@@ -68,7 +68,7 @@ class VerifierError(Exception):
     ``status`` is the HTTP status when the proxy answered with one (None for timeouts, connection errors, bad shapes): only a
     transient upstream status (RETRYABLE_STATUS) is ever retried."""
 
-    def __init__(self, message: str, status: Optional[int] = None):
+    def __init__(self, message: str, status: int | None = None):
         super().__init__(message)
         self.status = status
 
@@ -161,7 +161,7 @@ def build_review_prompt(goal: str, change: str) -> str:
     )
 
 
-def finalize(reply: str) -> tuple[str, Optional[str]]:
+def finalize(reply: str) -> tuple[str, str | None]:
     """(review text without any verdict line, the model's last VALID verdict or None)."""
     found = _VALID_VERDICT.findall(reply or "")
     verdict = found[-1].upper() if found else None
@@ -187,11 +187,11 @@ def _post_generate(url: str, model: str, prompt: str, timeout: float) -> str:
 class _ModelText(str):
     """The model's answer plus call METADATA (numbers/labels only) for the diagnostic log line. Behaves as the plain text."""
 
-    stop_reason: Optional[str] = None
-    attempts: Optional[int] = None
-    in_tokens: Optional[int] = None
-    out_tokens: Optional[int] = None
-    thinking_chars: Optional[int] = None
+    stop_reason: str | None = None
+    attempts: int | None = None
+    in_tokens: int | None = None
+    out_tokens: int | None = None
+    thinking_chars: int | None = None
 
 
 def _log(**fields: Any) -> None:
@@ -212,7 +212,7 @@ def _log(**fields: Any) -> None:
         pass
 
 
-def _int_or_none(value: Any) -> Optional[int]:
+def _int_or_none(value: Any) -> int | None:
     return value if isinstance(value, int) and not isinstance(value, bool) else None
 
 
@@ -299,7 +299,7 @@ def _post_with_retry(base: str, token: str, model: str, prompt: str, budget_s: f
         return out
 
 
-async def verify(task: str, *, generate: Optional[Callable[[str], str]] = None) -> dict[str, Any]:
+async def verify(task: str, *, generate: Callable[[str], str] | None = None) -> dict[str, Any]:
     """Review one crew verify task. Returns the agent's ``result`` dict (``result`` is the text the guard reads)."""
     model = os.getenv("OLLAMA_MODEL", "ai/smollm2").strip() or "ai/smollm2"
     url = os.getenv("OLLAMA_URL", "http://hypercode-ollama:11434/api/generate")

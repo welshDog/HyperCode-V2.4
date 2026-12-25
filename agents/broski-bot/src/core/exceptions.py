@@ -2,7 +2,7 @@
 Custom exception classes for the application.
 Provides structured error handling with proper HTTP status codes.
 """
-from typing import Any, Dict, Optional
+from typing import Any, Optional
 
 
 class BroskiBotException(Exception):
@@ -12,7 +12,7 @@ class BroskiBotException(Exception):
         self,
         message: str,
         code: Optional[str] = None,
-        details: Optional[Dict[str, Any]] = None,
+        details: Optional[dict[str, Any]] = None,
     ) -> None:
         """
         Initialize exception.

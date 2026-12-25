@@ -19,7 +19,7 @@ import re
 import time
 import urllib.error
 import urllib.request
-from typing import Any, Optional
+from typing import Any
 
 _LOG = logging.getLogger("crew-answer")
 
@@ -94,7 +94,7 @@ def _hide_in(value: Any) -> tuple[Any, int]:
     return value, 0
 
 
-def hide_task(task: str, context: Optional[dict[str, Any]] = None) -> tuple[str, int]:
+def hide_task(task: str, context: dict[str, Any] | None = None) -> tuple[str, int]:
     """(the task and its context as one text with likely credentials masked, how many)."""
     material, hidden = hide_secrets(task.strip())
     if context:
@@ -136,7 +136,7 @@ def _call(url: str, body: bytes, headers: dict[str, str]) -> Any:
         _sleep(wait)
 
 
-async def answer(role: str, task: str, context: Optional[dict[str, Any]] = None) -> dict[str, Any]:
+async def answer(role: str, task: str, context: dict[str, Any] | None = None) -> dict[str, Any]:
     """`role` is the agent's own instructions. Returns base-agent's result dict."""
     material, hidden = hide_task(task, context)
     prompt = f"{role.strip()}\n{_COMMON}\n\nTASK:\n{material}"

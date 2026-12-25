@@ -9,7 +9,6 @@ from __future__ import annotations
 import json
 import uuid
 from datetime import datetime, timedelta, timezone
-from typing import Optional
 
 import pyseto
 from pydantic import BaseModel
@@ -27,7 +26,7 @@ class Claims(BaseModel):
     mission_id: str
     plan_hash: str
     action: str
-    target: Optional[str] = None
+    target: str | None = None
     mode: str
     max_attempts: int
     not_before: str
@@ -35,7 +34,7 @@ class Claims(BaseModel):
     jti: str
     verdict_id: str
     policy_version: str
-    approval_id: Optional[str] = None
+    approval_id: str | None = None
 
 
 def mint(
@@ -44,14 +43,14 @@ def mint(
     mission_id: str,
     plan_hash: str,
     action: str,
-    target: Optional[str],
+    target: str | None,
     mode: str,
     verdict_id: str,
     policy_version: str,
-    approval_id: Optional[str] = None,
+    approval_id: str | None = None,
     ttl_seconds: int = 300,
     max_attempts: int = 1,
-    now: Optional[datetime] = None,
+    now: datetime | None = None,
 ) -> tuple[str, Claims]:
     """Sign a new capability token bound to this exact mission/action/target/mode.
 
@@ -94,10 +93,10 @@ def verify(
     expected_sub: str,
     expected_plan_hash: str,
     expected_action: str,
-    expected_target: Optional[str],
+    expected_target: str | None,
     expected_mode: str,
     public_key=None,
-    now: Optional[datetime] = None,
+    now: datetime | None = None,
 ) -> Claims:
     """Verify a token's signature and bind it to the caller's exact context.
 

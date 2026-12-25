@@ -3,7 +3,7 @@ Service layer implementing business logic.
 Orchestrates repository operations and enforces business rules.
 """
 from datetime import datetime, timedelta
-from typing import Optional, Tuple
+from typing import Optional
 
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -102,7 +102,7 @@ class EconomyService(LoggerMixin):
                 
             return transaction
     
-    async def claim_daily_reward(self, user_id: int, username: str, discriminator: str) -> Tuple[int, int, bool]:
+    async def claim_daily_reward(self, user_id: int, username: str, discriminator: str) -> tuple[int, int, bool]:
         """Claim daily reward with streak bonuses."""
         if self.db and hasattr(self.db, '_session_factory') and self.db._session_factory:
              async with self.db.transaction() as session:
@@ -110,7 +110,7 @@ class EconomyService(LoggerMixin):
         else:
             return await self._claim_daily_reward_logic(self.session, user_id, username, discriminator)
 
-    async def _claim_daily_reward_logic(self, session: AsyncSession, user_id: int, username: str, discriminator: str) -> Tuple[int, int, bool]:
+    async def _claim_daily_reward_logic(self, session: AsyncSession, user_id: int, username: str, discriminator: str) -> tuple[int, int, bool]:
         """Internal logic for daily reward."""
         # Re-initialize repos with the transaction session
         user_repo = UserRepository(session)
@@ -188,7 +188,7 @@ class EconomyService(LoggerMixin):
         from_user_id: int,
         to_user_id: int,
         amount: int,
-    ) -> Tuple[int, int]:
+    ) -> tuple[int, int]:
         """Transfer tokens between users."""
         if amount <= 0:
             raise InvalidAmountException(amount, "Amount must be positive")
@@ -208,7 +208,7 @@ class EconomyService(LoggerMixin):
         from_user_id: int,
         to_user_id: int,
         amount: int,
-    ) -> Tuple[int, int]:
+    ) -> tuple[int, int]:
         economy_repo = EconomyRepository(session)
         transaction_repo = TransactionRepository(session)
         
@@ -304,7 +304,7 @@ class FocusService(LoggerMixin):
         
         return FocusSessionProfile.model_validate(session_model)
     
-    async def end_session(self, user_id: int) -> Tuple[FocusSessionProfile, int]:
+    async def end_session(self, user_id: int) -> tuple[FocusSessionProfile, int]:
         """End active focus session and calculate rewards."""
         if self.db and hasattr(self.db, '_session_factory') and self.db._session_factory:
              async with self.db.transaction() as session:
@@ -312,7 +312,7 @@ class FocusService(LoggerMixin):
         else:
             return await self._end_session_logic(self.session, user_id)
 
-    async def _end_session_logic(self, session: AsyncSession, user_id: int) -> Tuple[FocusSessionProfile, int]:
+    async def _end_session_logic(self, session: AsyncSession, user_id: int) -> tuple[FocusSessionProfile, int]:
         focus_repo = FocusSessionRepository(session)
         economy_repo = EconomyRepository(session)
         transaction_repo = TransactionRepository(session)

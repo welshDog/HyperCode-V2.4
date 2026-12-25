@@ -3,7 +3,7 @@ import uuid
 import json
 from enum import Enum
 from datetime import datetime
-from typing import Dict, Any, Optional
+from typing import Any, Optional
 import redis.asyncio as redis
 
 class ApprovalStatus(Enum):
@@ -25,9 +25,9 @@ class ApprovalSystem:
         self,
         agent_name: str,
         action_type: str,
-        action_details: Dict[str, Any],
+        action_details: dict[str, Any],
         timeout: int = 300  # 5 minutes default
-    ) -> Dict[str, Any]:
+    ) -> dict[str, Any]:
         """Agent requests human approval before executing action"""
         await self.connect()
         
@@ -60,7 +60,7 @@ class ApprovalSystem:
         
         return result
     
-    async def _wait_for_response(self, approval_id: str, timeout: int) -> Dict[str, Any]:
+    async def _wait_for_response(self, approval_id: str, timeout: int) -> dict[str, Any]:
         """Wait for human to approve/reject via Dashboard"""
         
         # Poll for response (could also use pub/sub)
@@ -83,7 +83,7 @@ class ApprovalSystem:
         self,
         approval_id: str,
         status: str, # "approved", "rejected", "modified"
-        modifications: Optional[Dict[str, Any]] = None,
+        modifications: Optional[dict[str, Any]] = None,
         reason: Optional[str] = None
     ):
         """Human responds via Dashboard"""

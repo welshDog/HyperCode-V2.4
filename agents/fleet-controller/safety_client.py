@@ -22,7 +22,6 @@ from __future__ import annotations
 
 import os
 from dataclasses import dataclass
-from typing import Optional
 
 import httpx
 
@@ -58,7 +57,7 @@ class DispatchRequest:
     """
 
     agent: str
-    tool: Optional[str]  # carries the task *type* (mirrors safety_gate.evaluate_dispatch's `tool` arg), not a tool name
+    tool: str | None  # carries the task *type* (mirrors safety_gate.evaluate_dispatch's `tool` arg), not a tool name
     task_id: str
     description: str = ""
 
@@ -67,8 +66,8 @@ class DispatchRequest:
 class SafetyResult:
     decision: str  # ALLOW | BLOCK | ESCALATE
     reason: str
-    rule: Optional[str] = None
-    category: Optional[str] = None
+    rule: str | None = None
+    category: str | None = None
     shepherd_available: bool = True
     fail_closed: bool = False
 
@@ -80,7 +79,7 @@ _FAIL_CLOSED = SafetyResult(
     fail_closed=True,
 )
 
-_client: Optional[httpx.AsyncClient] = None
+_client: httpx.AsyncClient | None = None
 
 
 def _url() -> str:

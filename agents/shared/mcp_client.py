@@ -23,7 +23,7 @@ Usage in Agent:
 import os
 import asyncio
 import httpx
-from typing import Any, Dict, Optional
+from typing import Any, Optional
 from dataclasses import dataclass
 from enum import Enum
 import logging
@@ -73,7 +73,7 @@ class MCPClient:
         self.timeout = int(os.getenv("MCP_GATEWAY_TIMEOUT_SECONDS", "30"))
 
         self.client = httpx.AsyncClient(timeout=self.timeout)
-        self._tool_cache: Dict[str, Any] = {}
+        self._tool_cache: dict[str, Any] = {}
 
         # High-level tool interfaces
         self.github = GithubTool(self)
@@ -84,7 +84,7 @@ class MCPClient:
     async def call_tool(
         self,
         tool_name: str,
-        params: Dict[str, Any],
+        params: dict[str, Any],
         category: Optional[str] = None,
     ) -> ToolResult:
         """
@@ -135,7 +135,7 @@ class MCPClient:
             return ToolResult(success=False, data=None, error=str(e))
 
     async def _fallback_call(
-        self, tool_name: str, params: Dict[str, Any]
+        self, tool_name: str, params: dict[str, Any]
     ) -> ToolResult:
         """Fallback to direct tool calls if gateway unavailable"""
         try:
@@ -150,7 +150,7 @@ class MCPClient:
         except Exception as e:
             return ToolResult(success=False, data=None, error=str(e))
 
-    async def discover_tools(self) -> Dict[str, Any]:
+    async def discover_tools(self) -> dict[str, Any]:
         """Discover available tools from gateway"""
         try:
             headers = {"Authorization": f"Bearer {self.api_key}"} if self.api_key else {}
@@ -228,7 +228,7 @@ class PostgresTool:
     def __init__(self, client: MCPClient):
         self.client = client
 
-    async def execute_query(self, query: str, params: Optional[Dict] = None) -> ToolResult:
+    async def execute_query(self, query: str, params: Optional[dict] = None) -> ToolResult:
         return await self.client.call_tool(
             "postgres:execute_query", {"query": query, "params": params or {}}
         )
@@ -275,7 +275,7 @@ class VectorDBTool:
             "vectordb:search", {"query": query, "limit": limit}
         )
 
-    async def add_document(self, content: str, metadata: Optional[Dict] = None) -> ToolResult:
+    async def add_document(self, content: str, metadata: Optional[dict] = None) -> ToolResult:
         return await self.client.call_tool(
             "vectordb:add_document", {"content": content, "metadata": metadata or {}}
         )

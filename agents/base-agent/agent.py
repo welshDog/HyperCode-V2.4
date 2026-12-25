@@ -5,7 +5,7 @@ Each specialized agent extends this base
 from fastapi import FastAPI, HTTPException, Request
 from fastapi.responses import JSONResponse
 from pydantic import BaseModel
-from typing import Optional, Dict, Any
+from typing import Optional, Any
 import asyncio
 import os
 import secrets
@@ -111,7 +111,7 @@ class TaskRequest(BaseModel):
     task: Optional[str] = None
     description: Optional[str] = None
     type: Optional[str] = "generic"
-    context: Optional[Dict[str, Any]] = None
+    context: Optional[dict[str, Any]] = None
     requires_approval: bool = True
 
 class TaskResponse(BaseModel):
@@ -289,7 +289,7 @@ class BaseAgent:
     async def process_task(
         self,
         task: str,
-        context: Dict[str, Any],
+        context: dict[str, Any],
         requires_approval: bool = True,
     ) -> Any:
         """Override in subclasses to implement agent-specific logic"""

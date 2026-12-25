@@ -3,7 +3,7 @@ Community management and token distribution services.
 Handles contribution tracking, reward calculations, and token operations.
 """
 from datetime import datetime, timedelta
-from typing import Dict, List, Optional, Tuple
+from typing import Optional
 
 from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -105,7 +105,7 @@ class CommunityService(LoggerMixin):
         
         return contribution
     
-    async def get_user_reputation(self, user_id: int) -> Dict[str, any]:
+    async def get_user_reputation(self, user_id: int) -> dict[str, any]:
         """
         Calculate user reputation based on contributions.
         
@@ -180,7 +180,7 @@ class CommunityService(LoggerMixin):
     async def _get_contribution_breakdown(
         self,
         user_id: int,
-    ) -> Dict[str, int]:
+    ) -> dict[str, int]:
         """Get count of each contribution type."""
         stmt = (
             select(
@@ -219,7 +219,7 @@ class CommunityService(LoggerMixin):
         self,
         metric: str = "total_earned",
         limit: int = 10,
-    ) -> List[Dict[str, any]]:
+    ) -> list[dict[str, any]]:
         """
         Get community leaderboard.
         
@@ -290,7 +290,7 @@ class TokenDistributionService(LoggerMixin):
         user_id: int,
         amount: int,
         reason: str,
-        metadata: Optional[Dict] = None,
+        metadata: Optional[dict] = None,
     ) -> TokenTransaction:
         """
         Distribute tokens to a user.
@@ -332,7 +332,7 @@ class TokenDistributionService(LoggerMixin):
         self,
         user_id: int,
         amount: int,
-    ) -> Tuple[TokenTransaction, str]:
+    ) -> tuple[TokenTransaction, str]:
         """
         Convert internal tokens to MintMe blockchain tokens.
         
@@ -393,7 +393,7 @@ class TokenDistributionService(LoggerMixin):
         
         return transaction, blockchain_tx
     
-    async def get_conversion_status(self, user_id: int) -> Dict[str, any]:
+    async def get_conversion_status(self, user_id: int) -> dict[str, any]:
         """
         Get user's conversion eligibility and statistics.
         
@@ -427,7 +427,7 @@ class TokenDistributionService(LoggerMixin):
             "next_milestone": self._calculate_next_milestone(economy.balance),
         }
     
-    def _calculate_next_milestone(self, current_balance: int) -> Dict[str, any]:
+    def _calculate_next_milestone(self, current_balance: int) -> dict[str, any]:
         """Calculate next conversion milestone."""
         milestones = [1000, 5000, 10000, 25000, 50000, 100000]
         
@@ -448,7 +448,7 @@ class TokenDistributionService(LoggerMixin):
     async def get_token_flow_analytics(
         self,
         days: int = 30,
-    ) -> Dict[str, any]:
+    ) -> dict[str, any]:
         """
         Get token distribution analytics.
         

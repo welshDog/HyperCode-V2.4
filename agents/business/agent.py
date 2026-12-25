@@ -10,7 +10,7 @@ recent charges as grounding context for the LLM, nothing more.
 """
 import os
 import sys
-from typing import Any, Dict
+from typing import Any
 
 sys.path.append("/app")
 from base_agent import BaseAgent, AgentConfig
@@ -37,7 +37,7 @@ RULES:
 - Short, concrete output: bullet points over prose.
 """
 
-    async def process_task(self, task: str, context: Dict[str, Any], requires_approval: bool = False) -> Any:
+    async def process_task(self, task: str, context: dict[str, Any], requires_approval: bool = False) -> Any:
         rag_context = self.agent_memory.query_relevant_context(task) if self.agent_memory else ""
         project_context = self.project_memory.get_project_context() if self.project_memory else {}
         stripe_snapshot = await self._stripe_snapshot()
@@ -69,7 +69,7 @@ PROJECT CONTEXT:
             import asyncio
             import stripe
 
-            def _fetch() -> Dict[str, Any]:
+            def _fetch() -> dict[str, Any]:
                 stripe.api_key = self._stripe_key
                 balance = stripe.Balance.retrieve()
                 charges = stripe.Charge.list(limit=5)

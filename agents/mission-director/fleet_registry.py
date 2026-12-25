@@ -13,7 +13,6 @@ from __future__ import annotations
 
 import os
 from dataclasses import dataclass
-from typing import Optional
 
 import yaml
 
@@ -128,7 +127,7 @@ def _load_overlay(path):
     return roster, allowed_collisions
 
 
-def build(files: Optional[list] = None, overlay_path: Optional[str] = None) -> FleetRegistry:
+def build(files: list | None = None, overlay_path: str | None = None) -> FleetRegistry:
     """Parse the fleet compose files + the overlay, cross-validate, return
     the merged model. Raises RegistryError on any contract violation —
     never returns a silently-partial registry."""

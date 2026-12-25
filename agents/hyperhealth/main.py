@@ -10,7 +10,7 @@ import uuid
 from contextlib import asynccontextmanager
 from datetime import datetime, timedelta
 from pathlib import Path
-from typing import Any, Dict, List, Optional
+from typing import Any
 
 _HERE = Path(__file__).resolve().parent
 if str(_HERE) not in sys.path:
@@ -153,9 +153,9 @@ async def health_check():
             "environment": ENVIRONMENT, "timestamp": datetime.utcnow().isoformat()}
 
 
-@app.get("/checks", response_model=List[CheckDefinitionOut])
+@app.get("/checks", response_model=list[CheckDefinitionOut])
 async def list_checks(
-    environment: Optional[str] = Query(None),
+    environment: str | None = Query(None),
     enabled_only: bool = Query(True),
     db: AsyncSession = Depends(get_db),
     _: str = Depends(verify_api_key),
@@ -206,7 +206,7 @@ async def get_check(
 @app.patch("/checks/{check_id}", response_model=CheckDefinitionOut)
 async def update_check(
     check_id: uuid.UUID,
-    payload: Dict[str, Any],
+    payload: dict[str, Any],
     db: AsyncSession = Depends(get_db),
     _: str = Depends(verify_api_key),
 ):
@@ -244,7 +244,7 @@ async def delete_check(
     await db.commit()
 
 
-@app.get("/checks/{check_id}/results", response_model=List[CheckResultOut])
+@app.get("/checks/{check_id}/results", response_model=list[CheckResultOut])
 async def get_check_results(
     check_id: uuid.UUID,
     limit: int = Query(default=50, le=500),

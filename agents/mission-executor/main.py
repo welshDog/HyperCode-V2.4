@@ -17,7 +17,7 @@ import logging
 import os
 import uuid
 from contextlib import asynccontextmanager
-from typing import AsyncIterator, Dict, Any, Optional
+from typing import AsyncIterator
 
 import redis.asyncio as redis
 from fastapi import FastAPI, HTTPException
@@ -78,7 +78,7 @@ app = FastAPI(
 
 
 @app.get("/health")
-async def health() -> Dict[str, str]:
+async def health() -> dict[str, str]:
     """Health check endpoint."""
     return {"status": "healthy", "agent": "mission-executor"}
 
@@ -152,7 +152,7 @@ async def _process_execution_requests(state) -> None:
                 await _publish_result(error_result, state.redis)
 
 
-async def _publish_result(result: ExecutionResult, redis_client: Optional[redis.Redis] = None) -> None:
+async def _publish_result(result: ExecutionResult, redis_client: redis.Redis | None = None) -> None:
     """Publish execution result to Redis channel."""
     client = redis_client or redis.from_url(REDIS_URL)
     try:

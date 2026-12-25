@@ -20,7 +20,6 @@ import os
 import subprocess
 from datetime import datetime, timezone
 from pathlib import Path
-from typing import Optional
 
 import discord
 from discord import app_commands
@@ -58,7 +57,7 @@ def _workspace_path() -> str:
     return os.getenv("WORKSPACE_PATH") or os.getenv("HC_WORKSPACE") or os.getcwd()
 
 
-def _read_next_up_from_whats_done(workspace_path: str) -> Optional[str]:
+def _read_next_up_from_whats_done(workspace_path: str) -> str | None:
     path = Path(workspace_path) / "WHATS_DONE.md"
     if not path.exists():
         return None
@@ -89,7 +88,7 @@ def _read_next_up_from_whats_done(workspace_path: str) -> Optional[str]:
     return None
 
 
-def _get_last_commit_line(workspace_path: str) -> Optional[str]:
+def _get_last_commit_line(workspace_path: str) -> str | None:
     try:
         out = subprocess.check_output(
             ["git", "log", "--oneline", "-1"],

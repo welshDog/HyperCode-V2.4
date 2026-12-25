@@ -1,7 +1,7 @@
 from __future__ import annotations
 
 import re
-from typing import Any, Dict, List, Tuple
+from typing import Any
 
 
 VALID_CATEGORIES = {
@@ -19,7 +19,7 @@ _SKILL_ID_RE = re.compile(r"^[a-z0-9_]{3,64}$")
 _REQUIRED_KEYS = ("skill_id", "name", "description", "category", "inputs", "outputs")
 
 
-BACKEND_SPECIALIST_SKILLS: List[Dict[str, Any]] = [
+BACKEND_SPECIALIST_SKILLS: list[dict[str, Any]] = [
     {
         "skill_id": "execute_backend_plan",
         "name": "Execute Backend Plan with Approvals",
@@ -189,8 +189,8 @@ BACKEND_SPECIALIST_SKILLS: List[Dict[str, Any]] = [
 ]
 
 
-def validate_skill_entry(skill: Dict[str, Any]) -> List[str]:
-    errors: List[str] = []
+def validate_skill_entry(skill: dict[str, Any]) -> list[str]:
+    errors: list[str] = []
 
     if not isinstance(skill, dict):
         return ["skill entry must be a dict"]
@@ -237,11 +237,11 @@ def validate_skill_entry(skill: Dict[str, Any]) -> List[str]:
 
 
 def curate_skills_for_registration(
-    skills: List[Dict[str, Any]],
+    skills: list[dict[str, Any]],
     logger: Any,
-) -> Tuple[List[Dict[str, Any]], List[Dict[str, Any]]]:
-    valid_batch: List[Dict[str, Any]] = []
-    dropped_invalid: List[Dict[str, Any]] = []
+) -> tuple[list[dict[str, Any]], list[dict[str, Any]]]:
+    valid_batch: list[dict[str, Any]] = []
+    dropped_invalid: list[dict[str, Any]] = []
 
     for skill in skills:
         sid = skill.get("skill_id") if isinstance(skill, dict) else None

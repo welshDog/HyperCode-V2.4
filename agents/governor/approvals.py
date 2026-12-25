@@ -23,7 +23,6 @@ from __future__ import annotations
 
 import json
 import uuid
-from typing import Optional
 
 import redis_state
 
@@ -49,7 +48,7 @@ async def record(*, mission_id: str, plan_hash: str, approver_id: str, decision:
     return approval_id
 
 
-async def satisfied(*, mission_id: str, plan_hash: str, proposer_id: str, risk_class: str) -> Optional[str]:
+async def satisfied(*, mission_id: str, plan_hash: str, proposer_id: str, risk_class: str) -> str | None:
     """Return an approval-set id if enough distinct, non-proposer approvals
     exist for this exact `plan_hash` — 2 for DANGEROUS_CLASSES, else 1 —
     or None if not yet satisfied. See the module docstring for the

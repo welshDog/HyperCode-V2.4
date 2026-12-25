@@ -3,7 +3,7 @@ Quest Repository.
 Handles database operations for quests and user progress.
 """
 from datetime import datetime
-from typing import List, Optional
+from typing import Optional
 
 from sqlalchemy import select, update
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -19,7 +19,7 @@ class QuestRepository(BaseRepository[Quest]):
     def __init__(self, session: AsyncSession):
         super().__init__(session, Quest)
 
-    async def get_available_quests(self, limit: int = 10) -> List[Quest]:
+    async def get_available_quests(self, limit: int = 10) -> list[Quest]:
         """Get active quests that are not expired."""
         stmt = select(Quest).where(
             Quest.is_active,
@@ -50,7 +50,7 @@ class UserQuestRepository(BaseRepository[UserQuest]):
         result = await self.session.execute(stmt)
         return result.scalar_one_or_none()
 
-    async def get_active_user_quests(self, user_id: int) -> List[UserQuest]:
+    async def get_active_user_quests(self, user_id: int) -> list[UserQuest]:
         """Get all active quests for a user."""
         stmt = select(UserQuest).where(
             UserQuest.user_id == user_id,

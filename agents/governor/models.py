@@ -9,7 +9,7 @@ from __future__ import annotations
 
 import hashlib
 import json
-from typing import Literal, Optional
+from typing import Literal
 
 from pydantic import BaseModel, Field
 
@@ -19,7 +19,7 @@ class RequestedAction(BaseModel):
 
     action_id: str
     kind: Literal["compose_profile.preview", "crew.workflow.preview", "container.restart"]
-    profile: Optional[str] = None
+    profile: str | None = None
 
 
 class Constraints(BaseModel):
@@ -58,15 +58,15 @@ class MintRequest(BaseModel):
     plan_hash: str
     mode: Literal["DRY_RUN", "LIVE"]
     action: str
-    target: Optional[str] = None
+    target: str | None = None
     proposer_id: str = "mission-director"
 
 
 class MintResponse(BaseModel):
     """Result of a mint attempt: the token (if minted) plus the Shepherd verdict."""
 
-    capability: Optional[str] = None
-    jti: Optional[str] = None
+    capability: str | None = None
+    jti: str | None = None
     verdict: dict
     minted: bool
     reason: str
@@ -83,7 +83,7 @@ class VerifyRequest(BaseModel):
     expected_sub: str
     expected_plan_hash: str
     expected_action: str
-    expected_target: Optional[str] = None
+    expected_target: str | None = None
     expected_mode: str
     burn: bool = False
 
@@ -91,8 +91,8 @@ class VerifyRequest(BaseModel):
 class RevokeRequest(BaseModel):
     """Body of `POST /v1/capabilities/revoke` — revoke by `jti` or whole `mission_id`."""
 
-    jti: Optional[str] = None
-    mission_id: Optional[str] = None
+    jti: str | None = None
+    mission_id: str | None = None
     reason: str
 
 

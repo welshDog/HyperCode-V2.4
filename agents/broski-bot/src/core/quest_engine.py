@@ -3,7 +3,7 @@ Quest state machine and coordination engine.
 Handles state transitions, validation, and AI-driven adaptation.
 """
 from datetime import datetime, timezone
-from typing import Dict, List, Optional, Set, Any
+from typing import Optional, Any
 
 from src.config.logging import get_logger
 from src.core.exceptions import BroskiBotException
@@ -28,7 +28,7 @@ class QuestStateMachine:
     """
     
     # Valid transitions: {from_state: {to_states}}
-    TRANSITIONS: Dict[QuestStatus, Set[QuestStatus]] = {
+    TRANSITIONS: dict[QuestStatus, set[QuestStatus]] = {
         QuestStatus.AVAILABLE: {QuestStatus.ACTIVE, QuestStatus.EXPIRED},
         QuestStatus.ACTIVE: {QuestStatus.COMPLETED, QuestStatus.FAILED, QuestStatus.EXPIRED},
         QuestStatus.COMPLETED: set(),  # Terminal state
@@ -75,7 +75,7 @@ class AgentOrchestrator:
         self.analytics_engine = AnalyticsEngine()
         logger.info("Agent Orchestrator initialized with AI services")
         
-    async def evaluate_quest_adaptation(self, user_id: int, quest_id: int, context: Dict) -> Dict:
+    async def evaluate_quest_adaptation(self, user_id: int, quest_id: int, context: dict) -> dict:
         """
         Real-time decision-making algorithm for dynamic quest adaptation.
         Analyzes user performance and context to adjust difficulty or rewards.
@@ -101,7 +101,7 @@ class AgentOrchestrator:
         
         return adaptation
 
-    async def coordinate_agents(self, task: str, agents: List[str]) -> Dict:
+    async def coordinate_agents(self, task: str, agents: list[str]) -> dict:
         """
         Multi-agent coordination for complex tasks.
         Orchestrates hand-offs between agents.
@@ -114,7 +114,7 @@ class AgentOrchestrator:
             
         return results
 
-    async def generate_user_quests(self, user_profile: UserProfile) -> List[Quest]:
+    async def generate_user_quests(self, user_profile: UserProfile) -> list[Quest]:
         """Generate personalized quests for a user."""
         return await self.quest_generator.generate_quests(user_profile)
 
@@ -125,7 +125,7 @@ class AgentOrchestrator:
         )
         return quest
 
-    async def analyze_user_behavior(self, user_profile: UserProfile, last_activity_days: int) -> Dict[str, Any]:
+    async def analyze_user_behavior(self, user_profile: UserProfile, last_activity_days: int) -> dict[str, Any]:
         """Analyze user behavior and predict churn."""
         churn_prob = await self.analytics_engine.predict_churn(user_profile, last_activity_days)
         action = await self.analytics_engine.suggest_retention_action(churn_prob)

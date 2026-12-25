@@ -3,7 +3,7 @@ Achievement Repository.
 Handles database operations for achievements and user progress.
 """
 from datetime import datetime
-from typing import List, Optional
+from typing import Optional
 
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -25,7 +25,7 @@ class AchievementRepository(BaseRepository[Achievement]):
         result = await self.session.execute(stmt)
         return result.scalar_one_or_none()
 
-    async def get_all_achievements(self) -> List[Achievement]:
+    async def get_all_achievements(self) -> list[Achievement]:
         """Get all achievements."""
         stmt = select(Achievement)
         result = await self.session.execute(stmt)
@@ -38,7 +38,7 @@ class UserAchievementRepository(BaseRepository[UserAchievement]):
     def __init__(self, session: AsyncSession):
         super().__init__(UserAchievement, session)
 
-    async def get_user_achievements(self, user_id: int) -> List[UserAchievement]:
+    async def get_user_achievements(self, user_id: int) -> list[UserAchievement]:
         """Get all unlocked achievements for a user."""
         stmt = (
             select(UserAchievement)

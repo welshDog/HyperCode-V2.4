@@ -3,7 +3,6 @@ Dynamic Quest Generation Service.
 Uses user history and preferences to generate personalized quests.
 """
 from datetime import datetime, timedelta
-from typing import List
 
 from src.config.logging import get_logger
 from src.core.schemas import UserProfile
@@ -46,7 +45,7 @@ class QuestGenerator:
         ]
         logger.info("QuestGenerator initialized")
 
-    async def generate_quests(self, user_profile: UserProfile, count: int = 3) -> List[Quest]:
+    async def generate_quests(self, user_profile: UserProfile, count: int = 3) -> list[Quest]:
         """
         Generate a list of personalized quests for the user.
         

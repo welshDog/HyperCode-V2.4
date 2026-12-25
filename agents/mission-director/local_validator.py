@@ -9,7 +9,6 @@ See docs/superpowers/specs/2026-08-21-mission-director-phase1-design.md §3.
 """
 from __future__ import annotations
 
-from typing import Optional
 
 from models import PlanRequest
 
@@ -20,7 +19,7 @@ class LocalValidationError(Exception):
         super().__init__(detail)
 
 
-def validate(plan: PlanRequest, truth_snapshot_ref: Optional[str]) -> None:
+def validate(plan: PlanRequest, truth_snapshot_ref: str | None) -> None:
     if not plan.requested_actions:
         raise LocalValidationError("plan.requested_actions must be non-empty")
     if not truth_snapshot_ref:

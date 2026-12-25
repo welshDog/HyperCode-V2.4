@@ -23,7 +23,7 @@ import json
 import logging
 import os
 from pathlib import Path
-from typing import Any, Dict, List, Optional, Tuple
+from typing import Any
 
 logger = logging.getLogger(__name__)
 
@@ -36,13 +36,13 @@ class BootCheckError(RuntimeError):
     """Raised when an agent's required skills are unavailable and strict mode is on."""
 
 
-def _is_available(skill: Optional[Dict[str, Any]]) -> bool:
+def _is_available(skill: dict[str, Any] | None) -> bool:
     return bool(skill) and skill.get("status", "").lower() not in _DEAD_STATUSES
 
 
 def _read(
-    loadouts_path: Optional[str], registry_path: Optional[str]
-) -> Tuple[Optional[dict], Optional[Dict[str, dict]]]:
+    loadouts_path: str | None, registry_path: str | None
+) -> tuple[dict | None, dict[str, dict] | None]:
     """Load (loadouts, registry-by-id), or (None, None) on any failure (fail-open)."""
     lo_path = loadouts_path or os.getenv("AGENT_LOADOUTS_PATH", _DEFAULT_LOADOUTS)
     reg_path = registry_path or os.getenv("SKILLS_REGISTRY_PATH", _DEFAULT_REGISTRY)
@@ -58,7 +58,7 @@ def _read(
         return None, None
 
 
-def _effective(loadouts: dict, agent: Optional[str]) -> Tuple[set, set, set]:
+def _effective(loadouts: dict, agent: str | None) -> tuple[set, set, set]:
     """Return (required, optional, forbidden) = _defaults merged with the agent entry."""
     defaults = loadouts.get("_defaults", {})
     entry = loadouts.get("agents", {}).get(agent, {}) if agent else {}
@@ -70,17 +70,17 @@ def _effective(loadouts: dict, agent: Optional[str]) -> Tuple[set, set, set]:
 
 
 def resolve_loadout_skills(
-    agent: Optional[str],
-    loadouts_path: Optional[str] = None,
-    registry_path: Optional[str] = None,
-) -> List[Dict[str, Any]]:
+    agent: str | None,
+    loadouts_path: str | None = None,
+    registry_path: str | None = None,
+) -> list[dict[str, Any]]:
     """Return the agent's mandatory skills (required + optional, minus forbidden,
     active only) as registry dicts. Fail-open -> []. agent=None yields _defaults."""
     loadouts, registry = _read(loadouts_path, registry_path)
     if loadouts is None:
         return []
     required, optional, forbidden = _effective(loadouts, agent)
-    out: List[Dict[str, Any]] = []
+    out: list[dict[str, Any]] = []
     for sid in sorted((required | optional) - forbidden):
         skill = registry.get(sid)
         if _is_available(skill):
@@ -88,7 +88,7 @@ def resolve_loadout_skills(
     return out
 
 
-def loadout_block(skills: List[Dict[str, Any]]) -> str:
+def loadout_block(skills: list[dict[str, Any]]) -> str:
     """Render the loadout as a prompt block (mandatory skills, applied first)."""
     if not skills:
         return ""
@@ -104,11 +104,11 @@ def loadout_block(skills: List[Dict[str, Any]]) -> str:
 
 
 def boot_check(
-    agent: Optional[str],
-    strict: Optional[bool] = None,
-    loadouts_path: Optional[str] = None,
-    registry_path: Optional[str] = None,
-) -> List[str]:
+    agent: str | None,
+    strict: bool | None = None,
+    loadouts_path: str | None = None,
+    registry_path: str | None = None,
+) -> list[str]:
     """Startup gate. Resolve the agent's loadout, log it, and return the list of
     REQUIRED skill ids that are missing or deprecated/archived.
 

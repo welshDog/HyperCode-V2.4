@@ -11,7 +11,6 @@ Calls the course-profile Supabase edge function which fans out to:
 from __future__ import annotations
 
 import logging
-from typing import Optional
 
 import aiohttp
 import discord
@@ -34,7 +33,7 @@ class CourseStats(commands.Cog):
 
     def __init__(self, bot: commands.Bot) -> None:
         self.bot = bot
-        self._session: Optional[aiohttp.ClientSession] = None
+        self._session: aiohttp.ClientSession | None = None
 
     async def cog_load(self) -> None:
         self._session = aiohttp.ClientSession()
@@ -53,7 +52,7 @@ class CourseStats(commands.Cog):
     async def coursestats(
         self,
         interaction: discord.Interaction,
-        member: Optional[discord.Member] = None,
+        member: discord.Member | None = None,
     ) -> None:
         await interaction.response.defer()
 

@@ -1,7 +1,7 @@
 import redis
 import json
 from datetime import datetime
-from typing import Dict, List, Any
+from typing import Any
 
 class ProjectMemory:
     """Shared memory across all agents - like a hive mind"""
@@ -22,14 +22,14 @@ class ProjectMemory:
             })
         )
     
-    def add_api_endpoint(self, endpoint: Dict[str, Any]):
+    def add_api_endpoint(self, endpoint: dict[str, Any]):
         """Backend agent records new API"""
         self.redis.lpush(
             f"{self.project_key}:api_endpoints",
             json.dumps(endpoint)
         )
     
-    def get_available_apis(self) -> List[Dict[str, Any]]:
+    def get_available_apis(self) -> list[dict[str, Any]]:
         """Frontend agent queries available APIs"""
         endpoints = self.redis.lrange(
             f"{self.project_key}:api_endpoints",
@@ -37,7 +37,7 @@ class ProjectMemory:
         )
         return [json.loads(e) for e in endpoints] if endpoints else []
     
-    def record_decision(self, decision: Dict[str, Any]):
+    def record_decision(self, decision: dict[str, Any]):
         """Track architectural decisions"""
         self.redis.lpush(
             f"{self.project_key}:decisions",
@@ -47,7 +47,7 @@ class ProjectMemory:
             })
         )
     
-    def get_project_context(self) -> Dict[str, Any]:
+    def get_project_context(self) -> dict[str, Any]:
         """Get complete project state for agent context"""
         tech_stack = self.redis.hgetall(f"{self.project_key}:tech_stack")
         return {

@@ -20,7 +20,6 @@ from collections import defaultdict, deque
 from dataclasses import dataclass, field
 from datetime import datetime, timezone
 from enum import Enum
-from typing import Optional
 
 # Backoff config — tuneable via env vars
 HEALER_MAX_RESTART_ATTEMPTS: int = int(os.getenv("HEALER_MAX_RESTART_ATTEMPTS", "3"))
@@ -72,7 +71,7 @@ except ImportError:
 logger = logging.getLogger("mape_k")
 
 
-def configure_logging(handler: logging.Handler, level: Optional[str] = None) -> None:
+def configure_logging(handler: logging.Handler, level: str | None = None) -> None:
     """Attach `handler` to the "mape_k" logger so its INFO messages are actually emitted.
 
     main.py only configured the "healer.main" logger. "mape_k" had no handler, so Python's last-resort handler
@@ -121,8 +120,8 @@ class ServiceConfig:
     name: str
     port: int
     check_url: str
-    compose_name: Optional[str] = None
-    restart_url: Optional[str] = None
+    compose_name: str | None = None
+    restart_url: str | None = None
     critical: bool = True
     probe_timeout: float = 5.0           # seconds a health probe may take before it counts as CRITICAL
     startup_grace_seconds: float = 30.0  # how long a restarted service gets to turn HEALTHY before the heal is "failed"
@@ -134,14 +133,14 @@ class ServiceConfig:
     consecutive_unhealthy: int = 0  # streak of any non-HEALTHY probe (hard failure or 5xx)
     healthy_streak: int = 0         # streak of HEALTHY probes
     healing: bool = False           # a restart is in flight / being verified: do not plan another
-    last_healthy_at: Optional[float] = None  # last time a probe was HEALTHY (for the 'newly unhealthy' systemic signal)
-    guard_since: Optional[float] = None      # when the load guard started holding a restart for this service
-    last_alerted_at: Optional[float] = None  # last alert_only notice for the current outage (None = none sent)
+    last_healthy_at: float | None = None  # last time a probe was HEALTHY (for the 'newly unhealthy' systemic signal)
+    guard_since: float | None = None      # when the load guard started holding a restart for this service
+    last_alerted_at: float | None = None  # last alert_only notice for the current outage (None = none sent)
     anomaly_logged: bool = False             # the current anomaly episode has already been logged at WARNING
     total_heals: int = 0
-    last_healed: Optional[float] = None
+    last_healed: float | None = None
     consecutive_failed_heals: int = 0
-    backoff_until: Optional[float] = None
+    backoff_until: float | None = None
 
 
 @dataclass
@@ -154,7 +153,7 @@ class HealEvent:
     action_taken: HealAction
     success: bool
     reason: str
-    mttr_seconds: Optional[float] = None
+    mttr_seconds: float | None = None
 
 
 # ------------------------------------
@@ -307,10 +306,10 @@ def analyze(
 class HostLoad:
     """VM-wide load readings from /proc (None = could not be read)."""
 
-    loadavg1: Optional[float] = None
+    loadavg1: float | None = None
     ncpu: int = 1
-    cpu_pressure10: Optional[float] = None   # PSI /proc/pressure/cpu "some" avg10, percent of time stalled
-    mem_available_mb: Optional[float] = None
+    cpu_pressure10: float | None = None   # PSI /proc/pressure/cpu "some" avg10, percent of time stalled
+    mem_available_mb: float | None = None
 
 
 @dataclass(frozen=True)
@@ -324,9 +323,9 @@ class GuardDecision:
 def read_host_load(proc_root: str = "/proc") -> HostLoad:
     """Read VM-wide load. /proc/loadavg, /proc/pressure/cpu and /proc/meminfo are not namespaced, so a container sees the
     whole VM. Anything unreadable stays None (the guard then ignores that signal)."""
-    load1: Optional[float] = None
-    pressure: Optional[float] = None
-    mem_mb: Optional[float] = None
+    load1: float | None = None
+    pressure: float | None = None
+    mem_mb: float | None = None
     try:
         with open(f"{proc_root}/loadavg", encoding="utf-8") as fh:
             load1 = float(fh.read().split()[0])
@@ -354,7 +353,7 @@ def read_host_load(proc_root: str = "/proc") -> HostLoad:
 
 
 def evaluate_guard(
-    services: list[ServiceConfig], load: HostLoad, now: Optional[float] = None
+    services: list[ServiceConfig], load: HostLoad, now: float | None = None
 ) -> GuardDecision:
     """Decide whether restarts are held this cycle. Pure function (inject `load`/`now` in tests)."""
     if not HEALER_LOAD_GUARD_ENABLED:
@@ -389,7 +388,7 @@ def evaluate_guard(
 
 
 def _apply_guard(
-    service: ServiceConfig, action: HealAction, guard: Optional[GuardDecision]
+    service: ServiceConfig, action: HealAction, guard: GuardDecision | None
 ) -> HealAction:
     """Hold docker/http restarts while the host-load guard is active (alert-only actions are never held)."""
     if action not in (HealAction.DOCKER_RESTART, HealAction.HTTP_RESTART):
@@ -424,7 +423,7 @@ def plan(
     _status: ServiceStatus,
     _reason: str,
     kb: KnowledgeBase,
-    guard: Optional[GuardDecision] = None,
+    guard: GuardDecision | None = None,
 ) -> HealAction:
     """Choose best heal action based on config and historical success rates."""
     if service.healing:
@@ -518,7 +517,7 @@ async def execute(
     elif action == HealAction.NO_ACTION:
         success = True
 
-    mttr: Optional[float] = None
+    mttr: float | None = None
     if success and action not in (HealAction.NO_ACTION, HealAction.ALERT_ONLY):
         # A restarted service needs time to boot (hypercode-core ~90-230 s on this host): judging it after one
         # 5 s probe recorded EVERY restart as failed. Poll until it is HEALTHY or its grace period runs out.

@@ -17,7 +17,7 @@ from __future__ import annotations
 
 import os
 from dataclasses import dataclass
-from typing import Any, Optional
+from typing import Any
 from urllib.parse import urlparse
 
 import httpx
@@ -43,7 +43,7 @@ class Verdict:
     decision: str
     reason: str
     rule: str
-    approval_id: Optional[str] = None
+    approval_id: str | None = None
 
     @property
     def allowed(self) -> bool:
@@ -54,7 +54,7 @@ def _deny(reason: str, rule: str) -> Verdict:
     return Verdict(BLOCK, reason, rule)
 
 
-def map_tool_call(tool_name: str, tool_input: dict[str, Any]) -> Optional[dict[str, Any]]:
+def map_tool_call(tool_name: str, tool_input: dict[str, Any]) -> dict[str, Any] | None:
     """Translate an Agent SDK tool call into Shepherd's request vocabulary.
 
     Returns None for tools we do not recognise — the caller must not guess.

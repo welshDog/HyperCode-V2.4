@@ -6,7 +6,7 @@ Data models for mission-executor service.
 from __future__ import annotations
 
 from enum import Enum
-from typing import Any, Dict, List, Optional
+from typing import Any
 
 from pydantic import BaseModel, Field
 
@@ -25,8 +25,8 @@ class ExecutionRequest(BaseModel):
     """Request to execute a mission plan."""
     mission_id: str = Field(..., description="Unique mission identifier")
     goal: str = Field(..., description="Original human goal")
-    plan: Dict[str, Any] = Field(..., description="Mission plan to execute")
-    requested_at: Optional[str] = Field(None, description="Timestamp when request was made")
+    plan: dict[str, Any] = Field(..., description="Mission plan to execute")
+    requested_at: str | None = Field(None, description="Timestamp when request was made")
 
     class Config:
         json_schema_extra = {
@@ -56,14 +56,14 @@ class ExecutionResult(BaseModel):
     """Result of mission execution."""
     mission_id: str = Field(..., description="Unique mission identifier")
     status: ExecutionStatus = Field(..., description="Execution status")
-    started_at: Optional[str] = Field(None, description="Timestamp when execution started")
-    completed_at: Optional[str] = Field(None, description="Timestamp when execution completed")
-    error_message: Optional[str] = Field(None, description="Error message if execution failed")
-    executed_actions: List[Dict[str, Any]] = Field(
+    started_at: str | None = Field(None, description="Timestamp when execution started")
+    completed_at: str | None = Field(None, description="Timestamp when execution completed")
+    error_message: str | None = Field(None, description="Error message if execution failed")
+    executed_actions: list[dict[str, Any]] = Field(
         default_factory=list,
         description="List of actions that were executed"
     )
-    agent_outputs: Dict[str, Any] = Field(
+    agent_outputs: dict[str, Any] = Field(
         default_factory=dict,
         description="Outputs from specialist agents"
     )

@@ -16,7 +16,7 @@ import logging
 import os
 import uuid
 from contextlib import asynccontextmanager
-from typing import Dict, List, Optional
+from typing import Optional
 
 import httpx
 from fastapi import FastAPI, HTTPException
@@ -64,8 +64,8 @@ app = FastAPI(
 class AgentProfile(BaseModel):
     name: str
     role: str
-    capabilities: List[str]
-    config: Dict[str, str]
+    capabilities: list[str]
+    config: dict[str, str]
 
 
 class AgentInstance(BaseModel):
@@ -78,10 +78,10 @@ class AgentInstance(BaseModel):
     container: Optional[str] = None
 
 
-REGISTRY: Dict[str, AgentInstance] = {}
+REGISTRY: dict[str, AgentInstance] = {}
 
 # blueprint_id -> (profile, compose container name, agent port)
-BLUEPRINTS: Dict[str, AgentProfile] = {
+BLUEPRINTS: dict[str, AgentProfile] = {
     "frontend-specialist": AgentProfile(
         name="Frontend Specialist",
         role="frontend",
@@ -179,7 +179,7 @@ async def spawn_agent(blueprint_id: str, count: int = 1):
         raise HTTPException(status_code=404, detail="Blueprint not found")
 
     blueprint = BLUEPRINTS[blueprint_id]
-    spawned: List[AgentInstance] = []
+    spawned: list[AgentInstance] = []
 
     if SPAWN_MODE == "docker":
         container = blueprint.config.get("container", blueprint_id)

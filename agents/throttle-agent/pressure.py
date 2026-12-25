@@ -21,7 +21,7 @@ import json
 import os
 import time
 from dataclasses import dataclass
-from typing import Any, Optional
+from typing import Any
 
 GREEN, AMBER, RED, UNKNOWN = "GREEN", "AMBER", "RED", "UNKNOWN"
 KNOWN = (GREEN, AMBER, RED)
@@ -34,18 +34,18 @@ _DESIRED: dict[str, tuple[int, ...]] = {GREEN: (), AMBER: (6,), RED: (6, 5, 4), 
 class Signal:
     level: str
     reason: str
-    age_s: Optional[float] = None
-    host_free_mb: Optional[int] = None
-    wsl_avail_mb: Optional[int] = None
-    compression_mb: Optional[int] = None
-    mtime: Optional[float] = None  # when the host wrote it: identifies a NEW sample (the agent polls more often than the host writes)
+    age_s: float | None = None
+    host_free_mb: int | None = None
+    wsl_avail_mb: int | None = None
+    compression_mb: int | None = None
+    mtime: float | None = None  # when the host wrote it: identifies a NEW sample (the agent polls more often than the host writes)
 
 
-def _int(v: Any) -> Optional[int]:
+def _int(v: Any) -> int | None:
     return v if isinstance(v, int) and not isinstance(v, bool) else None
 
 
-def read_signal(path: str, now: Optional[float] = None, max_age_s: float = 120.0) -> Signal:
+def read_signal(path: str, now: float | None = None, max_age_s: float = 120.0) -> Signal:
     """The host guard's latest verdict, or UNKNOWN (never a guess)."""
     now = time.time() if now is None else now
     try:
@@ -67,7 +67,7 @@ def read_signal(path: str, now: Optional[float] = None, max_age_s: float = 120.0
                   _int(m.get("compression_mb")), mtime)
 
 
-def parse_tiers(raw: Optional[str], default: dict[int, list[str]]) -> dict[int, list[str]]:
+def parse_tiers(raw: str | None, default: dict[int, list[str]]) -> dict[int, list[str]]:
     """THROTTLE_TIERS_JSON: {"6": ["cadvisor"], ...}. Anything invalid falls back to the defaults (never half-applies)."""
     if not raw or not raw.strip():
         return default
@@ -95,14 +95,14 @@ class Step:
     to_pause: tuple[int, ...]
     to_resume: tuple[int, ...]
     protected_skipped: tuple[int, ...]
-    green_since: Optional[float]
+    green_since: float | None
     effective: str = GREEN  # what the debounce let through: RED / AMBER / PENDING / GREEN / UNKNOWN
     amber_streak: int = 0   # consecutive NEW samples that were AMBER or RED
     red_streak: int = 0     # consecutive NEW samples that were RED
 
 
 def step(level: str, paused: set[int], protect_tiers: set[int], tiers: dict[int, list[str]],
-         green_since: Optional[float], now: float, hold_s: float,
+         green_since: float | None, now: float, hold_s: float,
          amber_streak: int = 0, red_streak: int = 0, amber_cycles: int = 1, red_cycles: int = 1,
          new_sample: bool = True) -> Step:
     """One decision. `paused` = tiers this agent currently holds paused (real, or simulated in observe mode).
@@ -130,7 +130,7 @@ def step(level: str, paused: set[int], protect_tiers: set[int], tiers: dict[int,
     desired = _DESIRED.get(effective, ())  # PENDING and UNKNOWN pause nothing
     protected = tuple(t for t in desired if t in protect_tiers)
     to_pause = tuple(t for t in desired if t in tiers and t not in protect_tiers and t not in paused)
-    gs: Optional[float] = None
+    gs: float | None = None
     to_resume: tuple[int, ...] = ()
     if level == GREEN:
         gs = green_since if green_since is not None else now

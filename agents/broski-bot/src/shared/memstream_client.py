@@ -2,13 +2,13 @@
 # pyright: reportMissingImports=false
 from __future__ import annotations
 
-from typing import AsyncIterator, Dict, Tuple
+from typing import AsyncIterator
 import json
 
 import aiohttp  # type: ignore
 
 
-async def _iter_sse(resp: aiohttp.ClientResponse) -> AsyncIterator[Tuple[str, str]]:
+async def _iter_sse(resp: aiohttp.ClientResponse) -> AsyncIterator[tuple[str, str]]:
     event = "message"
     data_lines: list[str] = []
 
@@ -38,7 +38,7 @@ async def stream_generate(
     prompt: str,
     max_tokens: int = 512,
     timeout_read_s: int = 300,
-) -> AsyncIterator[Tuple[str, Dict]]:
+) -> AsyncIterator[tuple[str, dict]]:
     async with aiohttp.ClientSession() as session:
         async with session.post(
             f"{base_url.rstrip('/')}/generate",

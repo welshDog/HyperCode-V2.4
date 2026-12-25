@@ -14,7 +14,7 @@ import os
 import subprocess
 from dataclasses import dataclass, field
 from datetime import datetime
-from typing import Any, Optional
+from typing import Any
 
 logger = logging.getLogger(__name__)
 
@@ -51,20 +51,20 @@ class BuildResult:
     success: bool
     duration_seconds: float
     logs: str
-    error: Optional[str] = None
+    error: str | None = None
 
 
 @dataclass
 class DeployResult:
     service_name: str
     success: bool
-    old_image: Optional[str]
+    old_image: str | None
     new_image: str
     logs: str
-    error: Optional[str] = None
+    error: str | None = None
 
 
-async def _run(cmd: list[str], cwd: Optional[str] = None) -> CommandResult:
+async def _run(cmd: list[str], cwd: str | None = None) -> CommandResult:
     """Run a shell command asynchronously and capture output."""
     logger.debug(f"Running: {' '.join(cmd)}")
     proc = await asyncio.create_subprocess_exec(
@@ -83,7 +83,7 @@ async def _run(cmd: list[str], cwd: Optional[str] = None) -> CommandResult:
 
 # ── Container inventory ───────────────────────────────────────────────────────
 
-async def list_containers(label: Optional[str] = None) -> list[dict[str, Any]]:
+async def list_containers(label: str | None = None) -> list[dict[str, Any]]:
     """List running containers. Optionally filter by Docker label."""
     cmd = [
         "docker", "ps", "--format",
@@ -107,7 +107,7 @@ async def list_containers(label: Optional[str] = None) -> list[dict[str, Any]]:
     return containers
 
 
-async def get_container_image(container_name: str) -> Optional[str]:
+async def get_container_image(container_name: str) -> str | None:
     """Return the current image tag for a running container."""
     result = await _run([
         "docker", "inspect", "--format", "{{.Config.Image}}", container_name

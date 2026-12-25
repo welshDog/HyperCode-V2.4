@@ -4,7 +4,7 @@ Provides Docker control capabilities for the DevOps agent.
 """
 import subprocess
 import logging
-from typing import Dict, Any
+from typing import Any
 
 logger = logging.getLogger("deployer")
 
@@ -26,7 +26,7 @@ class Deployer:
             return f"Error listing containers: {e.stderr}"
 
     @staticmethod
-    def deploy_service(service_name: str) -> Dict[str, Any]:
+    def deploy_service(service_name: str) -> dict[str, Any]:
         """
         Rebuilds and restarts a specific service.
         """

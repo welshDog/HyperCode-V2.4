@@ -14,7 +14,7 @@ from __future__ import annotations
 import asyncio
 import os
 from dataclasses import dataclass, field
-from typing import Any, Callable, Dict, Optional
+from typing import Any, Callable
 
 from fastapi import FastAPI, HTTPException
 from pydantic import BaseModel, ConfigDict
@@ -117,12 +117,12 @@ class TaskRequest(BaseModel):
 
     model_config = ConfigDict(extra="allow")
 
-    id: Optional[str] = None
-    task_id: Optional[str] = None
-    task: Optional[str] = None
-    description: Optional[str] = None
-    type: Optional[str] = "generic"
-    context: Optional[Dict[str, Any]] = None
+    id: str | None = None
+    task_id: str | None = None
+    task: str | None = None
+    description: str | None = None
+    type: str | None = "generic"
+    context: dict[str, Any] | None = None
     requires_approval: bool = False
 
 
@@ -140,9 +140,9 @@ class ProjectMemory:
     """
 
     def __init__(self) -> None:
-        self._data: Dict[str, Any] = {"available_apis": []}
+        self._data: dict[str, Any] = {"available_apis": []}
 
-    def get_project_context(self) -> Dict[str, Any]:
+    def get_project_context(self) -> dict[str, Any]:
         return dict(self._data)
 
     def set_value(self, key: str, value: Any) -> None:
@@ -158,14 +158,14 @@ class ApprovalSystem:
     """Auto-approves tasks in dev/test mode."""
 
     async def request_approval(
-        self, agent_name: str, action: str, payload: Dict[str, Any], timeout: int = 300
-    ) -> Dict[str, Any]:
+        self, agent_name: str, action: str, payload: dict[str, Any], timeout: int = 300
+    ) -> dict[str, Any]:
         _ = (agent_name, action, payload, timeout)
         return {"status": "approved"}
 
 
 class BaseAgent:
-    def __init__(self, config: Optional[AgentConfig] = None) -> None:
+    def __init__(self, config: AgentConfig | None = None) -> None:
         self.config = config or AgentConfig()
         self.logger = (
             structlog.get_logger(self.config.name) if structlog else _StdLoggerAdapter(self.config.name)
@@ -239,7 +239,7 @@ Return concise, actionable output. Prefer bullet points, short steps, and code b
             return f"LLM call failed: {exc}"
 
     # ---------- execution ----------
-    async def process_task(self, task: str, context: Dict[str, Any], requires_approval: bool = False) -> Any:
+    async def process_task(self, task: str, context: dict[str, Any], requires_approval: bool = False) -> Any:
         """
         Default behavior: return LLM output for the task.
         Subclasses can override and still call `_llm_text(...)`.
@@ -283,11 +283,11 @@ PROJECT CONTEXT:
             await self.shutdown()
 
         @self.app.get("/health")
-        async def health() -> Dict[str, Any]:
+        async def health() -> dict[str, Any]:
             return {"status": "healthy", "agent": self.config.name}
 
         @self.app.post("/execute")
-        async def execute(req: TaskRequest) -> Dict[str, Any]:
+        async def execute(req: TaskRequest) -> dict[str, Any]:
             task_text = (req.description or req.task or "").strip()
             if not task_text:
                 raise HTTPException(status_code=422, detail="Missing task/description")
@@ -304,7 +304,7 @@ PROJECT CONTEXT:
 
         # Backwards compatibility for older callers
         @self.app.post("/task")
-        async def task_alias(payload: Dict[str, Any]) -> Dict[str, Any]:
+        async def task_alias(payload: dict[str, Any]) -> dict[str, Any]:
             req = TaskRequest(**payload)
             return await execute(req)
 

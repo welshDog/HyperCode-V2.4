@@ -31,7 +31,7 @@ import logging
 import os
 import time
 from contextlib import asynccontextmanager
-from typing import Any, Optional
+from typing import Any
 
 import uvicorn
 from fastapi import BackgroundTasks, FastAPI, HTTPException
@@ -79,7 +79,7 @@ class EvolveRequest(BaseModel):
     dry_run: bool = True
 
 class RebuildRequest(BaseModel):
-    compose_file: Optional[str] = None
+    compose_file: str | None = None
 
 class PipelineRunRequest(BaseModel):
     dry_run: bool = True
@@ -91,10 +91,10 @@ class DesignCodeRequest(BaseModel):
     spec: dict[str, Any]
 
 class ExecuteTaskRequest(BaseModel):
-    id: Optional[str] = None
-    task: Optional[str] = None
+    id: str | None = None
+    task: str | None = None
     type: str = "generic"
-    context: Optional[dict[str, Any]] = None
+    context: dict[str, Any] | None = None
 
 class AgentX:
     def __init__(self):

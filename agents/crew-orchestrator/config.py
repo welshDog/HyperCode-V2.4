@@ -1,6 +1,6 @@
 import logging
 import os
-from typing import Any, Dict, List, Optional
+from typing import Any, Optional
 
 from pydantic_settings import BaseSettings, SettingsConfigDict
 from pydantic_settings.sources import PydanticBaseSettingsSource
@@ -19,7 +19,7 @@ class Settings(BaseSettings):
     enabled_agents: Optional[str] = None
 
     # Agent Service URLs (defaults based on docker-compose service names)
-    agents: Dict[str, str] = {
+    agents: dict[str, str] = {
         "project_strategist": "http://project-strategist:8001",
         "frontend_specialist": "http://frontend-specialist:8012",
         "backend_specialist": "http://backend-specialist:8003",
@@ -33,13 +33,13 @@ class Settings(BaseSettings):
         "agent_x": "http://agent-x:8000",
     }
 
-    def parsed_cors_allow_origins(self) -> List[str]:
+    def parsed_cors_allow_origins(self) -> list[str]:
         return [o.strip() for o in self.cors_allow_origins.split(",") if o.strip()]
 
-    def enabled_agent_keys(self) -> List[str]:
+    def enabled_agent_keys(self) -> list[str]:
         if not self.enabled_agents:
             return list(self.agents.keys())
-        enabled: List[str] = []
+        enabled: list[str] = []
         for raw in self.enabled_agents.split(","):
             key = raw.strip().lower().replace("-", "_")
             if not key:

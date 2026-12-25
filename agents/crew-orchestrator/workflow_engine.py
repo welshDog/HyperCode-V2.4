@@ -5,7 +5,7 @@ Add these endpoints to crew-orchestrator/main.py
 """
 
 from enum import Enum
-from typing import List, Dict, Any, Optional
+from typing import Any, Optional
 from pydantic import BaseModel
 from datetime import datetime
 import uuid
@@ -13,7 +13,7 @@ import json
 from fastapi import FastAPI, HTTPException, Depends, BackgroundTasks
 
 # Task-type routing (used by workflow steps when agent_type is a task type)
-_TASK_TYPE_ROUTE: Dict[str, str] = {
+_TASK_TYPE_ROUTE: dict[str, str] = {
     "code_generation": "coder",
     "spawn_agent": "agent-x",
     "evolve": "agent-x",
@@ -27,7 +27,7 @@ class WorkflowStep(BaseModel):
     id: str
     agent_type: str
     task_description: str
-    depends_on: Optional[List[str]] = None  # Step IDs this depends on
+    depends_on: Optional[list[str]] = None  # Step IDs this depends on
     timeout_seconds: int = 300
     retry_count: int = 3
 
@@ -36,9 +36,9 @@ class WorkflowExecution(BaseModel):
     """Complete workflow execution request"""
     id: str
     name: str
-    steps: List[WorkflowStep]
+    steps: list[WorkflowStep]
     parallel: bool = False  # Execute steps in parallel or sequentially
-    metadata: Optional[Dict[str, Any]] = None
+    metadata: Optional[dict[str, Any]] = None
 
 
 class StepResult(BaseModel):
@@ -46,7 +46,7 @@ class StepResult(BaseModel):
     step_id: str
     agent_type: str
     status: str  # success, failed, timeout, skipped
-    output: Optional[Dict[str, Any]] = None
+    output: Optional[dict[str, Any]] = None
     error: Optional[str] = None
     duration_seconds: float = 0.0
 
@@ -57,7 +57,7 @@ class WorkflowResult(BaseModel):
     status: str  # success, partial_failure, failed
     steps_completed: int
     steps_total: int
-    results: List[StepResult]
+    results: list[StepResult]
     total_duration_seconds: float
     timestamp: str
 
@@ -217,8 +217,8 @@ async def execute_workflow_background(
     from time import perf_counter
     
     start_time = perf_counter()
-    results: List[StepResult] = []
-    step_outputs: Dict[str, Any] = {}
+    results: list[StepResult] = []
+    step_outputs: dict[str, Any] = {}
     
     try:
         # Update status
@@ -307,7 +307,7 @@ async def execute_step(
     step: WorkflowStep,
     redis_client,
     settings,
-    step_outputs: Dict[str, Any]
+    step_outputs: dict[str, Any]
 ) -> StepResult:
     """
     Execute a single workflow step.
