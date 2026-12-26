@@ -8,7 +8,7 @@ import asyncio
 import json
 import logging
 import os
-from typing import Any, Dict, Set
+from typing import Any
 
 import httpx
 
@@ -30,7 +30,7 @@ _ECHO_PREFIX = "Task received by "
 # end at the LAST "--- END ---" in its task, so a recalled older run placed after it could alter what gets reviewed.
 _HYPERCREW_MARK = "[hypercrew stage:"
 
-_pending: Set["asyncio.Task[None]"] = set()
+_pending: set["asyncio.Task[None]"] = set()
 
 
 def _url() -> str:
@@ -69,7 +69,7 @@ def result_text(result: Any, depth: int = 0) -> str:
     return json.dumps(result, default=str)
 
 
-async def recall_block(description: str, headers: Dict[str, str]) -> str:
+async def recall_block(description: str, headers: dict[str, str]) -> str:
     """A prompt block with similar past tasks, or "". Never raises."""
     if not _in_use(description):
         return ""
@@ -99,7 +99,7 @@ async def recall_block(description: str, headers: Dict[str, str]) -> str:
     )
 
 
-async def _remember(task_id: str, agent: str, description: str, text: str, headers: Dict[str, str]) -> None:
+async def _remember(task_id: str, agent: str, description: str, text: str, headers: dict[str, str]) -> None:
     try:
         async with httpx.AsyncClient(timeout=REMEMBER_TIMEOUT) as client:
             resp = await client.post(
@@ -120,7 +120,7 @@ async def _remember(task_id: str, agent: str, description: str, text: str, heade
         _warn("brain_remember_failed", repr(exc))
 
 
-def remember_later(task_id: str, agent: str, description: str, result: Any, headers: Dict[str, str]) -> None:
+def remember_later(task_id: str, agent: str, description: str, result: Any, headers: dict[str, str]) -> None:
     """Save a finished task in the background. Failures, empty replies and echoes are not saved. Never raises."""
     try:
         if not _in_use(description) or is_failure(result):

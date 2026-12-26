@@ -23,7 +23,7 @@ import re
 import secrets
 import time
 from datetime import datetime, timezone
-from typing import Any, Optional
+from typing import Any
 
 import httpx
 from fastapi import FastAPI, Request, Response
@@ -164,7 +164,7 @@ async def _openrouter_chat_free(system: str, user: str, max_tokens: int) -> tupl
         if not models:
             raise RuntimeError("no free OpenRouter models discovered")
 
-        last_err: Optional[Exception] = None
+        last_err: Exception | None = None
         for model in models:
             try:
                 headers = {"Authorization": f"Bearer {api_key}", "Content-Type": "application/json"}

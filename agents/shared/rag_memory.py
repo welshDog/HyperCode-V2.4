@@ -1,7 +1,6 @@
 import hashlib
 import os
 from chromadb import PersistentClient
-from typing import List
 
 class AgentMemory:
     def __init__(self, agent_name: str, base_path: str = "./memory"):
@@ -50,7 +49,7 @@ class AgentMemory:
             
         return "\n\n---\n\n".join(results['documents'][0])
     
-    def _smart_chunk(self, text: str, size: int) -> List[str]:
+    def _smart_chunk(self, text: str, size: int) -> list[str]:
         """Split by markdown headers first, then by size"""
         # Split by ## headers
         sections = text.split('\n## ')

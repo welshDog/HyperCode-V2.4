@@ -1,5 +1,5 @@
 from pydantic import BaseModel, Field, field_validator
-from typing import Optional, List, Dict, Any
+from typing import Optional, Any
 from enum import Enum
 from datetime import datetime
 import hashlib
@@ -30,10 +30,10 @@ class ImprovementRequest(BaseModel):
     target_agent: str = Field(..., description="The agent to be improved (e.g., 'coder-agent')")
     improvement_type: ImprovementType = Field(..., description="Type of improvement")
     description: str = Field(..., min_length=10, description="Detailed description of what is being improved and why")
-    payload: Dict[str, Any] = Field(..., description="The actual improvement data (code, config, etc.)")
+    payload: dict[str, Any] = Field(..., description="The actual improvement data (code, config, etc.)")
     priority: int = Field(default=1, ge=1, le=5, description="Priority level (1=Low, 5=Critical)")
-    files_changed: List[str] = Field(default=[], description="List of files modified")
-    test_results: Optional[Dict[str, Any]] = Field(None, description="Output from QA validation")
+    files_changed: list[str] = Field(default=[], description="List of files modified")
+    test_results: Optional[dict[str, Any]] = Field(None, description="Output from QA validation")
     status: EvolutionStatus = EvolutionStatus.PROPOSED
     timestamp: str = Field(default_factory=lambda: datetime.utcnow().isoformat(), description="ISO 8601 timestamp")
 

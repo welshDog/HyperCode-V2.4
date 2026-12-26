@@ -12,7 +12,7 @@ from __future__ import annotations
 
 import logging
 from datetime import datetime, timezone
-from typing import Any, Optional
+from typing import Any
 
 import aiohttp
 import discord
@@ -47,7 +47,7 @@ class HyperCodeSync(commands.Cog):
 
     def __init__(self, bot: commands.Bot) -> None:
         self.bot = bot
-        self._session: Optional[aiohttp.ClientSession] = None
+        self._session: aiohttp.ClientSession | None = None
         self.presence_loop.start()
 
     def cog_unload(self) -> None:
@@ -65,7 +65,7 @@ class HyperCodeSync(commands.Cog):
             )
         return self._session
 
-    async def _fetch(self, path: str) -> Optional[dict[str, Any]]:
+    async def _fetch(self, path: str) -> dict[str, Any] | None:
         """GET from HyperCode core. Returns None on any failure."""
         url = f"{settings.hypercode_core_url}{path}"
         try:

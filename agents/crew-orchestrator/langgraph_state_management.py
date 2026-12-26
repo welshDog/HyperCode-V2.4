@@ -15,7 +15,7 @@ This allows the crew to function like:
 With branching, parallel execution, loops, and checkpoints.
 """
 
-from typing import Any, Dict, List, Optional
+from typing import Any, Optional
 from dataclasses import dataclass, field
 from enum import Enum
 from datetime import datetime
@@ -41,7 +41,7 @@ class AgentDecision:
     decision: str
     reasoning: str
     confidence: float  # 0.0 - 1.0
-    tools_used: List[str] = field(default_factory=list)
+    tools_used: list[str] = field(default_factory=list)
     timestamp: str = field(default_factory=lambda: datetime.utcnow().isoformat())
 
 
@@ -57,21 +57,21 @@ class WorkflowState:
     goal: str
     
     # Shared context
-    project_context: Dict[str, Any] = field(default_factory=dict)
-    codebase_info: Dict[str, Any] = field(default_factory=dict)
-    previous_decisions: List[AgentDecision] = field(default_factory=list)
+    project_context: dict[str, Any] = field(default_factory=dict)
+    codebase_info: dict[str, Any] = field(default_factory=dict)
+    previous_decisions: list[AgentDecision] = field(default_factory=list)
     
     # Dynamic state (updated as agents execute)
     current_stage: str = "planning"  # planning → development → testing → deployment
     current_agent: Optional[AgentRole] = None
     
     # Accumulated results
-    decisions: List[AgentDecision] = field(default_factory=list)
-    artifacts: Dict[str, Any] = field(default_factory=dict)  # Generated code, configs, etc.
-    errors: List[str] = field(default_factory=list)
+    decisions: list[AgentDecision] = field(default_factory=list)
+    artifacts: dict[str, Any] = field(default_factory=dict)  # Generated code, configs, etc.
+    errors: list[str] = field(default_factory=list)
     
     # Control flow
-    approved_by: List[AgentRole] = field(default_factory=list)  # Who approved each stage
+    approved_by: list[AgentRole] = field(default_factory=list)  # Who approved each stage
     needs_approval: bool = False
     is_approved: bool = False
     
@@ -87,7 +87,7 @@ class WorkflowNode:
     def __init__(self, name: str, agent_role: AgentRole):
         self.name = name
         self.agent_role = agent_role
-        self.edges: List[str] = []  # Next nodes
+        self.edges: list[str] = []  # Next nodes
         
     async def execute(self, state: WorkflowState) -> WorkflowState:
         """Execute this node. Override in subclass."""
@@ -98,8 +98,8 @@ class StateGraph:
     """LangGraph-style state graph for HyperCode crew"""
     
     def __init__(self):
-        self.nodes: Dict[str, WorkflowNode] = {}
-        self.edges: Dict[str, List[str]] = {}
+        self.nodes: dict[str, WorkflowNode] = {}
+        self.edges: dict[str, list[str]] = {}
         self.entry_point: Optional[str] = None
         self.end_point: Optional[str] = None
     
@@ -156,7 +156,7 @@ class StateGraph:
         return state
     
     def _select_next_node(
-        self, state: WorkflowState, options: List[str]
+        self, state: WorkflowState, options: list[str]
     ) -> Optional[str]:
         """Select next node based on state (branching logic)"""
         if state.needs_approval and not state.is_approved:

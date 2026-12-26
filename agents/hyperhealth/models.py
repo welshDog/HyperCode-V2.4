@@ -6,7 +6,7 @@ from __future__ import annotations
 
 import uuid
 from datetime import datetime, timedelta
-from typing import Any, Dict, List, Literal, Optional
+from typing import Any, Literal
 
 from pydantic import BaseModel, AnyHttpUrl, Field, field_validator
 from sqlalchemy import (
@@ -111,10 +111,10 @@ class CheckDefinitionCreate(BaseModel):
     target: str = Field(..., description="URL, DSN, host:port, queue name, etc.")
     environment: str = Field(default="prod", max_length=64)
     interval_seconds: int = Field(default=30, ge=5, le=86400)
-    thresholds: Dict[str, ThresholdSchema] = Field(default_factory=dict)
-    alert_policy_id: Optional[int] = None
-    self_heal_policy_id: Optional[int] = None
-    tags: List[str] = Field(default_factory=list)
+    thresholds: dict[str, ThresholdSchema] = Field(default_factory=dict)
+    alert_policy_id: int | None = None
+    self_heal_policy_id: int | None = None
+    tags: list[str] = Field(default_factory=list)
     enabled: bool = True
 
 
@@ -126,7 +126,7 @@ class CheckDefinitionOut(BaseModel):
     environment: str
     interval_seconds: int
     enabled: bool
-    tags: List[str]
+    tags: list[str]
     created_at: datetime
 
     @field_validator("target")
@@ -143,12 +143,12 @@ class CheckResultOut(BaseModel):
     id: uuid.UUID
     check_id: uuid.UUID
     status: str
-    latency_ms: Optional[float]
-    value: Optional[float]
-    message: Optional[str]
+    latency_ms: float | None
+    value: float | None
+    message: str | None
     environment: str
     started_at: datetime
-    finished_at: Optional[datetime]
+    finished_at: datetime | None
 
     class Config:
         from_attributes = True
@@ -158,9 +158,9 @@ class HealthReportOut(BaseModel):
     environment: str
     generated_at: datetime
     total_checks: int
-    status_counts: Dict[str, int]
+    status_counts: dict[str, int]
     overall_status: CheckStatus
-    top_incidents: List[Dict[str, Any]]
+    top_incidents: list[dict[str, Any]]
     self_heals_last_hour: int
-    mttr_seconds: Optional[float]
-    recommendations: List[str]
+    mttr_seconds: float | None
+    recommendations: list[str]

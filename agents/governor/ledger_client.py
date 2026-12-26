@@ -5,13 +5,12 @@ from __future__ import annotations
 
 import asyncio
 import os
-from typing import Optional
 
 import httpx
 
 LEDGER_PATH = "/api/v1/governance/ledger"
 
-_client: Optional[httpx.AsyncClient] = None
+_client: httpx.AsyncClient | None = None
 _tasks: set = set()
 
 

@@ -3,7 +3,7 @@ Repository pattern implementation for data access.
 Separates business logic from database operations.
 """
 from datetime import datetime
-from typing import Generic, List, Optional, Type, TypeVar
+from typing import Generic, Optional, TypeVar
 
 from sqlalchemy import delete, select, update
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -23,7 +23,7 @@ class BaseRepository(Generic[ModelType]):
     All repositories should inherit from this class.
     """
     
-    def __init__(self, model: Type[ModelType], session: AsyncSession) -> None:
+    def __init__(self, model: type[ModelType], session: AsyncSession) -> None:
         """
         Initialize repository.
         
@@ -293,7 +293,7 @@ class EconomyRepository(BaseRepository[Economy]):
         await self.session.refresh(economy)
         return economy
     
-    async def get_leaderboard(self, limit: int = 10) -> List[Economy]:
+    async def get_leaderboard(self, limit: int = 10) -> list[Economy]:
         """
         Get top users by balance.
         
@@ -386,7 +386,7 @@ class FocusSessionRepository(BaseRepository[FocusSession]):
         self,
         user_id: int,
         limit: int = 10,
-    ) -> List[FocusSession]:
+    ) -> list[FocusSession]:
         """
         Get user's recent focus sessions.
         

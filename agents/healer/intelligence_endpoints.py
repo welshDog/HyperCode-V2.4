@@ -6,7 +6,7 @@ Adds AI diagnostics and life-plan knowledge to the healer.
 
 from fastapi import FastAPI, HTTPException
 from pydantic import BaseModel
-from typing import List, Optional, Dict, Any
+from typing import Optional, Any
 import json
 import logging
 
@@ -16,9 +16,9 @@ logger = logging.getLogger(__name__)
 class DiagnoseRequest(BaseModel):
     """Request for AI diagnostics"""
     agent_name: str
-    symptoms: List[str]
+    symptoms: list[str]
     logs: Optional[str] = None
-    context: Optional[Dict[str, Any]] = None
+    context: Optional[dict[str, Any]] = None
 
 
 class FailureModeInfo(BaseModel):
@@ -27,7 +27,7 @@ class FailureModeInfo(BaseModel):
     description: str
     severity: str
     expected_mttr_minutes: float
-    recovery_steps: List[str]
+    recovery_steps: list[str]
     confidence: float
 
 

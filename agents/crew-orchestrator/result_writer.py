@@ -21,7 +21,7 @@ import json
 import logging
 from datetime import datetime, timezone
 from pathlib import Path
-from typing import Any, Dict, Optional
+from typing import Any, Optional
 
 logger = logging.getLogger(__name__)
 
@@ -40,7 +40,7 @@ async def write_execution_results(
     task_id: str,
     agents: Optional[list[str]] = None,
     duration_seconds: Optional[float] = None,
-) -> Dict[str, Path]:
+) -> dict[str, Path]:
     """
     Write crew execution results to canonical files.
 
@@ -162,7 +162,7 @@ async def write_and_sync(
     agents: Optional[list[str]] = None,
     duration_seconds: Optional[float] = None,
     **_legacy: Any,
-) -> Dict[str, Any]:
+) -> dict[str, Any]:
     """
     Write crew execution results to the shared ./results dir.
 

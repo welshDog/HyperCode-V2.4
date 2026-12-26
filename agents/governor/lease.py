@@ -7,7 +7,6 @@ from __future__ import annotations
 import json
 import uuid
 from datetime import datetime, timedelta, timezone
-from typing import Optional
 
 import killswitch
 import redis_state
@@ -15,7 +14,7 @@ import redis_state
 _KEY = "gov:lease"
 
 
-async def current() -> Optional[dict]:
+async def current() -> dict | None:
     """Return the current lease record, or None if absent/unreachable."""
     try:
         raw = await redis_state.get_redis().get(_KEY)
@@ -24,7 +23,7 @@ async def current() -> Optional[dict]:
         return None
 
 
-async def is_valid(now: Optional[datetime] = None) -> bool:
+async def is_valid(now: datetime | None = None) -> bool:
     """True only if a lease exists, has a well-formed timezone-aware
     `expires_at`, and hasn't expired. Any malformed record reads as invalid
     rather than raising, so a corrupted Redis record fails closed.
@@ -50,7 +49,7 @@ async def is_valid(now: Optional[datetime] = None) -> bool:
     return now < expires_at
 
 
-async def renew_tick(*, shepherd_healthy: bool, ttl_seconds: int = 300, now: Optional[datetime] = None) -> bool:
+async def renew_tick(*, shepherd_healthy: bool, ttl_seconds: int = 300, now: datetime | None = None) -> bool:
     """Issue a fresh lease for `ttl_seconds`, unless killed or Shepherd is
     unhealthy. Returns whether the renewal actually happened.
     """

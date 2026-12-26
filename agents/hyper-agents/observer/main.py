@@ -17,7 +17,7 @@ from __future__ import annotations
 
 import asyncio
 import os
-from typing import Any, List, Optional
+from typing import Any
 
 import httpx
 import uvicorn
@@ -205,7 +205,7 @@ class MetricRequest(BaseModel):
 
 
 class MetricBatchRequest(BaseModel):
-    metrics: List[MetricRequest]
+    metrics: list[MetricRequest]
 
 
 class AlertRuleRequest(BaseModel):

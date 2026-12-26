@@ -15,7 +15,7 @@ import os
 import re
 import sys
 import threading
-from typing import Any, Dict, List, Optional
+from typing import Any, Optional
 
 from fastapi import HTTPException
 from pydantic import BaseModel, Field
@@ -71,7 +71,7 @@ class TextModel:
         self._padded = True
         self._lock = threading.Lock()  # the tokenizer must not be changed while another thread uses it
 
-    def __call__(self, text: str) -> List[float]:
+    def __call__(self, text: str) -> list[float]:
         with self._lock:
             vector = self._model([text])[0]
             if self._padded:  # after the first call, which makes sure that the tokenizer's file is there
@@ -131,13 +131,13 @@ class BrainAgent(BaseAgent):
         """Plain store/search for other agents: no LLM call. The base class's key check covers both routes."""
 
         @self.app.post("/remember")
-        async def remember(req: RememberRequest) -> Dict[str, Any]:
+        async def remember(req: RememberRequest) -> dict[str, Any]:
             if not await self._remember(req.task, req.response, source=req.source, key=req.key):
                 raise HTTPException(status_code=503, detail="Memory store unavailable")
             return {"status": "stored"}
 
         @self.app.post("/recall")
-        async def recall(req: RecallRequest) -> Dict[str, Any]:
+        async def recall(req: RecallRequest) -> dict[str, Any]:
             memories = await self._search(req.query, req.limit, req.max_distance)
             if memories is None:
                 raise HTTPException(status_code=503, detail="Memory store unavailable")
@@ -160,7 +160,7 @@ RESPONSIBILITIES:
 - Keep answers grounded and short
 {style_rules}"""
 
-    async def process_task(self, task: str, context: Dict[str, Any], requires_approval: bool = False) -> Any:
+    async def process_task(self, task: str, context: dict[str, Any], requires_approval: bool = False) -> Any:
         memory_snapshot = await self._recall(task)
 
         system = self.build_system_prompt()
@@ -177,7 +177,7 @@ MEMORY SNAPSHOT (semantic recall, may be empty):
         await self._remember(task, response)
         return response
 
-    def _vector(self, text: str) -> List[float]:
+    def _vector(self, text: str) -> list[float]:
         """Blocking: call it in a worker thread."""
         with self._text_model_lock:
             if self._text_model is None:
@@ -223,7 +223,7 @@ MEMORY SNAPSHOT (semantic recall, may be empty):
             self.logger.warning("chroma_query_failed", error=str(exc))
             return "Memory recall failed — proceeding without it."
 
-    async def _search(self, query: str, limit: int, max_distance: float) -> Optional[List[Dict[str, Any]]]:
+    async def _search(self, query: str, limit: int, max_distance: float) -> Optional[list[dict[str, Any]]]:
         """Entries close enough to `query`, nearest first. None = the store could not be searched."""
         collection = await self._get_collection()
         if collection is None:

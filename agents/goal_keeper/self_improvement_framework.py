@@ -20,7 +20,7 @@ import asyncio
 import json
 import time
 from datetime import datetime, timedelta
-from typing import Dict, List, Optional, Any, Tuple
+from typing import Optional, Any
 from dataclasses import dataclass, asdict, field
 from enum import Enum
 import hashlib
@@ -116,7 +116,7 @@ class AgentMetrics:
     
     # Improvement tracking
     improvements_made: int = 0
-    improvements_pending: List[str] = field(default_factory=list)
+    improvements_pending: list[str] = field(default_factory=list)
 
 
 @dataclass
@@ -158,9 +158,9 @@ class ImprovementProposal:
     agent_name: str
     improvement_type: ImprovementType
     description: str
-    expected_impact: Dict[str, float]  # metric_name -> expected_change_percent
+    expected_impact: dict[str, float]  # metric_name -> expected_change_percent
     
-    implementation_plan: List[str]
+    implementation_plan: list[str]
     estimated_effort_hours: float
     risk_level: str  # low, medium, high
     
@@ -171,10 +171,10 @@ class ImprovementProposal:
     # A/B testing
     control_group_size: int = 0
     test_group_size: int = 0
-    control_agents: List[str] = field(default_factory=list)
-    test_agents: List[str] = field(default_factory=list)
-    baseline_metrics: Dict[str, Dict[str, float]] = field(default_factory=dict)
-    current_metrics: Dict[str, Dict[str, float]] = field(default_factory=dict)
+    control_agents: list[str] = field(default_factory=list)
+    test_agents: list[str] = field(default_factory=list)
+    baseline_metrics: dict[str, dict[str, float]] = field(default_factory=dict)
+    current_metrics: dict[str, dict[str, float]] = field(default_factory=dict)
     statistical_significance: Optional[float] = None  # p-value
 
 
@@ -188,8 +188,8 @@ class FailurePattern:
     frequency: int  # How many times seen
     last_seen: datetime
     
-    symptoms: List[str]  # What the failures look like
-    root_causes: List[str]  # Identified causes
+    symptoms: list[str]  # What the failures look like
+    root_causes: list[str]  # Identified causes
     
     # Recovery
     recovery_successful: bool
@@ -210,7 +210,7 @@ class SkillDefinition:
     category: str  # technical, communication, reasoning, etc.
     
     description: str
-    examples: List[str]
+    examples: list[str]
     
     # Proficiency
     proficiency_level: str  # beginner, intermediate, advanced, expert
@@ -220,7 +220,7 @@ class SkillDefinition:
     times_used: int = 0
     success_rate: float = 1.0
     last_improved: Optional[datetime] = None
-    improvement_suggestions: List[str] = field(default_factory=list)
+    improvement_suggestions: list[str] = field(default_factory=list)
 
 
 # ============================================================================
@@ -235,9 +235,9 @@ class MetricsEngine:
     
     def __init__(self, redis_client):
         self.redis = redis_client
-        self.agent_metrics: Dict[str, AgentMetrics] = {}
-        self.system_metrics_history: deque[Dict[str, Any]] = deque(maxlen=1000)
-        self.baseline_metrics: Dict[str, Dict[str, float]] = {}
+        self.agent_metrics: dict[str, AgentMetrics] = {}
+        self.system_metrics_history: deque[dict[str, Any]] = deque(maxlen=1000)
+        self.baseline_metrics: dict[str, dict[str, float]] = {}
         self._last_system_total_tasks: int = 0
         self._last_system_timestamp: datetime | None = None
         self.metric_thresholds = {
@@ -438,7 +438,7 @@ class SkillRegistry:
     
     def __init__(self, redis_client):
         self.redis = redis_client
-        self.skills: Dict[str, Dict[str, SkillDefinition]] = defaultdict(dict)
+        self.skills: dict[str, dict[str, SkillDefinition]] = defaultdict(dict)
     
     async def register_skill(self, skill: SkillDefinition):
         """Register a skill for an agent"""
@@ -473,7 +473,7 @@ class SkillRegistry:
             json.dumps(asdict(skill), default=str)
         )
     
-    async def discover_emergent_skills(self, agent_name: str) -> List[SkillDefinition]:
+    async def discover_emergent_skills(self, agent_name: str) -> list[SkillDefinition]:
         """
         Analyze agent's recent work to detect new emergent skills.
         This is how agents evolve beyond their initial capabilities.
@@ -511,7 +511,7 @@ class SkillRegistry:
         
         return emergent
     
-    async def get_agent_skills(self, agent_name: str) -> List[SkillDefinition]:
+    async def get_agent_skills(self, agent_name: str) -> list[SkillDefinition]:
         """Get all skills for an agent"""
         return list(self.skills.get(agent_name, {}).values())
 
@@ -528,15 +528,15 @@ class FailurePatternDetector:
     
     def __init__(self, redis_client):
         self.redis = redis_client
-        self.failure_patterns: Dict[str, FailurePattern] = {}
-        self.failure_history: deque[Dict[str, Any]]  = deque(maxlen=10000)
+        self.failure_patterns: dict[str, FailurePattern] = {}
+        self.failure_history: deque[dict[str, Any]]  = deque(maxlen=10000)
     
     async def record_failure(
         self,
         agent_name: str,
         task_type: str,
         error_message: str,
-        context: Dict[str, Any]
+        context: dict[str, Any]
     ):
         """Record a failure"""
         self.failure_history.append({
@@ -634,13 +634,13 @@ class ABTestingFramework:
     def __init__(self, redis_client, metrics_engine: MetricsEngine):
         self.redis = redis_client
         self.metrics = metrics_engine
-        self.active_tests: Dict[str, ImprovementProposal] = {}
+        self.active_tests: dict[str, ImprovementProposal] = {}
     
     async def start_ab_test(
         self,
         proposal: ImprovementProposal,
-        control_agents: List[str],
-        test_agents: List[str]
+        control_agents: list[str],
+        test_agents: list[str]
     ) -> str:
         """Start A/B test of improvement"""
         proposal.control_group_size = len(control_agents)
@@ -680,7 +680,7 @@ class ABTestingFramework:
         self,
         proposal_id: str,
         agent_name: str,
-        metrics: Dict[str, float]
+        metrics: dict[str, float]
     ):
         """Record test result for an agent"""
         if proposal_id not in self.active_tests:
@@ -689,7 +689,7 @@ class ABTestingFramework:
         proposal = self.active_tests[proposal_id]
         proposal.current_metrics[agent_name] = metrics
     
-    async def evaluate_ab_test(self, proposal_id: str, p_value_threshold: float = 0.05) -> Tuple[bool, float]:
+    async def evaluate_ab_test(self, proposal_id: str, p_value_threshold: float = 0.05) -> tuple[bool, float]:
         """
         Evaluate if test shows statistically significant improvement.
         Returns (success: bool, p_value: float)
@@ -707,7 +707,7 @@ class ABTestingFramework:
         if metric_name in {"duration", "cost"}:
             direction = -1.0
 
-        async def _current_snapshot(agent: str) -> Optional[Dict[str, float]]:
+        async def _current_snapshot(agent: str) -> Optional[dict[str, float]]:
             metrics = await self.metrics.get_agent_metrics(agent)
             if not metrics:
                 return None
@@ -777,15 +777,15 @@ class ImprovementProposalEngine:
     def __init__(self, redis_client, metrics_engine: MetricsEngine):
         self.redis = redis_client
         self.metrics = metrics_engine
-        self.proposals: Dict[str, ImprovementProposal] = {}
+        self.proposals: dict[str, ImprovementProposal] = {}
     
     async def propose_improvement(
         self,
         agent_name: str,
         improvement_type: ImprovementType,
         description: str,
-        expected_impact: Dict[str, float],
-        implementation_plan: List[str],
+        expected_impact: dict[str, float],
+        implementation_plan: list[str],
         estimated_effort_hours: float = 1.0,
         risk_level: str = "low"
     ) -> str:
@@ -876,7 +876,7 @@ class GoalKeeper:
     def __init__(
         self,
         redis_client,
-        agent_registry: Dict[str, Any]
+        agent_registry: dict[str, Any]
     ):
         self.redis = redis_client
         self.agents = agent_registry
@@ -887,7 +887,7 @@ class GoalKeeper:
         self.ab_testing = ABTestingFramework(redis_client, self.metrics_engine)
         self.proposal_engine = ImprovementProposalEngine(redis_client, self.metrics_engine)
         
-        self.improvement_queue: List[ImprovementProposal] = []
+        self.improvement_queue: list[ImprovementProposal] = []
         self._failure_cursor: int = 0
         self._tasks: list[asyncio.Task[None]] = []
         self.running = False
@@ -981,7 +981,7 @@ class GoalKeeper:
         self,
         agent_name: str,
         metrics: AgentMetrics
-    ) -> List[Dict[str, Any]]:
+    ) -> list[dict[str, Any]]:
         """Analyze metrics to find improvement opportunities"""
         improvements = []
         
@@ -1240,7 +1240,7 @@ class GoalKeeper:
             risk_level="low"
         )
     
-    async def get_improvement_status(self) -> Dict[str, Any]:
+    async def get_improvement_status(self) -> dict[str, Any]:
         """Get current status of improvements"""
         return {
             "total_proposals": len(self.proposal_engine.proposals),

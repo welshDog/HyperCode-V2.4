@@ -35,7 +35,7 @@ from contextlib import asynccontextmanager
 from datetime import datetime, timezone
 from pathlib import Path
 from secrets import compare_digest
-from typing import Any, AsyncIterator, Optional
+from typing import Any, AsyncIterator
 
 import httpx
 import redis.asyncio as aioredis
@@ -120,13 +120,13 @@ RATELIMIT_URL = _swap_db(REDIS_URL, 2)
 # Module-level connection pools — created at startup, closed at shutdown.
 # Each pool is sized for burst traffic (10 connections); redis-py's pool blocks
 # rather than raises when exhausted, so peaks are buffered not dropped.
-_pool_approvals: Optional[aioredis.Redis] = None
-_pool_cache: Optional[aioredis.Redis] = None
-_pool_ratelimit: Optional[aioredis.Redis] = None
+_pool_approvals: aioredis.Redis | None = None
+_pool_cache: aioredis.Redis | None = None
+_pool_ratelimit: aioredis.Redis | None = None
 
 # Module-level HTTP client for ledger pushes — one client for the process
 # lifetime (a per-call AsyncClient costs ~280 ms in TLS/pool setup alone).
-_core_client: Optional[httpx.AsyncClient] = None
+_core_client: httpx.AsyncClient | None = None
 _ledger_tasks: set[asyncio.Task] = set()
 
 
@@ -267,9 +267,9 @@ class EvaluateRequest(BaseModel):
 
     agent: str = Field(..., description="Requesting agent name")
     category: str = Field("generic", description="docker|http_external|file_write|stripe|discord|generic")
-    tool: Optional[str] = Field(None, description="Specific tool/operation name")
-    target: Optional[str] = Field(None, description="File path (file_*) or resource id")
-    domain: Optional[str] = Field(None, description="Host for http_external/discord/stripe")
+    tool: str | None = Field(None, description="Specific tool/operation name")
+    target: str | None = Field(None, description="File path (file_*) or resource id")
+    domain: str | None = Field(None, description="Host for http_external/discord/stripe")
     context: dict[str, Any] = Field(default_factory=dict)
 
 
@@ -394,7 +394,7 @@ async def evaluate_action(body: EvaluateRequest) -> dict[str, Any]:
         "rule": decision.rule,
     }
 
-    approval_id: Optional[str] = None
+    approval_id: str | None = None
     if decision.decision == ESCALATE:
         approval_id = await _raise_approval(event)
         event["approval_id"] = approval_id

@@ -11,7 +11,7 @@ import json
 import logging
 import time
 import uuid
-from typing import Dict, List, Optional, Any
+from typing import Any
 
 import httpx
 import redis.asyncio as redis
@@ -34,10 +34,10 @@ class AgentDelegator:
     - Ensuring no LLM interpretation occurs during execution
     """
 
-    def __init__(self, config: Optional[AgentDelegatorConfig] = None):
+    def __init__(self, config: AgentDelegatorConfig | None = None):
         self.config = config or AgentDelegatorConfig()
-        self._http_client: Optional[httpx.AsyncClient] = None
-        self._redis_client: Optional[redis.Redis] = None
+        self._http_client: httpx.AsyncClient | None = None
+        self._redis_client: redis.Redis | None = None
 
     async def _get_http_client(self) -> httpx.AsyncClient:
         """Get or create HTTP client for agent communication."""
@@ -67,7 +67,7 @@ class AgentDelegator:
     async def execute_plan(
         self,
         mission_id: str,
-        plan_request: Dict[str, Any],
+        plan_request: dict[str, Any],
         timeout: int = 300
     ) -> ExecutionResult:
         """
@@ -154,7 +154,7 @@ class AgentDelegator:
 
         return result
 
-    def _extract_actions(self, plan_request: Dict[str, Any]) -> List[Dict[str, Any]]:
+    def _extract_actions(self, plan_request: dict[str, Any]) -> list[dict[str, Any]]:
         """
         Extract executable actions from mission plan.
 
@@ -195,9 +195,9 @@ class AgentDelegator:
     async def _execute_actions(
         self,
         mission_id: str,
-        actions: List[Dict[str, Any]],
+        actions: list[dict[str, Any]],
         execution_id: str
-    ) -> Dict[str, Any]:
+    ) -> dict[str, Any]:
         """
         Execute a list of actions, respecting dependencies and concurrency limits.
 
@@ -268,9 +268,9 @@ class AgentDelegator:
     async def _execute_single_action(
         self,
         mission_id: str,
-        action: Dict[str, Any],
+        action: dict[str, Any],
         execution_id: str
-    ) -> Dict[str, Any]:
+    ) -> dict[str, Any]:
         """
         Execute a single action by communicating with the appropriate specialist agent.
 
@@ -340,7 +340,7 @@ class AgentDelegator:
                 "error": f"Unexpected error: {str(e)}"
             }
 
-    async def _get_agent_endpoint(self, agent_name: str) -> Optional[str]:
+    async def _get_agent_endpoint(self, agent_name: str) -> str | None:
         """
         Get the HTTP endpoint for a specialist agent.
 

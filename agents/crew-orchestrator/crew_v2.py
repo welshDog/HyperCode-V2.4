@@ -1,5 +1,5 @@
 from crewai import Agent, Task, Crew, Process, LLM
-from typing import List, Dict, Any, Optional
+from typing import Any, Optional
 import httpx
 import os
 import json
@@ -31,7 +31,7 @@ def _get_llm(tier: str = "haiku") -> LLM:
             "sonnet": 4096,
             "haiku":  1024,
         }
-        kwargs: Dict[str, Any] = {
+        kwargs: dict[str, Any] = {
             "model": models.get(tier, "anthropic/claude-haiku-4-5"),
             "api_key": api_key,
             "max_tokens": max_tokens.get(tier, 1024),
@@ -90,7 +90,7 @@ class HyperCodeCrew:
             max_iter=int(os.getenv("AGENT_MAX_ITER", "15")),
         )
 
-    def _initialize_agents(self) -> List[Agent]:
+    def _initialize_agents(self) -> list[Agent]:
         return [
             # ── Sonnet tier (heavy reasoning) ──
             self._agent(
@@ -155,7 +155,7 @@ class HyperCodeCrew:
     def _create_agent_tool(self, agent_name: str, base_url: str):
         """Wrap external agent HTTP API as a callable tool."""
         async def call_agent_task(
-            task_description: str, context: Dict[str, Any] = None
+            task_description: str, context: dict[str, Any] = None
         ) -> str:
             async with httpx.AsyncClient() as client:
                 try:
@@ -173,10 +173,10 @@ class HyperCodeCrew:
         self,
         workflow_type: str,
         description: str,
-        context: Optional[Dict[str, Any]] = None,
+        context: Optional[dict[str, Any]] = None,
     ):
         """Execute a predefined workflow using the Crew."""
-        tasks: List[Task] = []
+        tasks: list[Task] = []
         ctx = context or {}
 
         # Index helpers

@@ -1,7 +1,7 @@
 """
 MintMe blockchain integration and web dashboard for community management.
 """
-from typing import Dict, Optional
+from typing import Optional
 
 import aiohttp
 from flask import Flask, jsonify, render_template, request
@@ -183,7 +183,7 @@ class MintMeAPIClient:
             logger.error("Transaction verification failed", error=str(e))
             return False
     
-    async def get_token_info(self, token_symbol: str = "BROski") -> Dict[str, any]:
+    async def get_token_info(self, token_symbol: str = "BROski") -> dict[str, any]:
         """
         Get information about a token.
         

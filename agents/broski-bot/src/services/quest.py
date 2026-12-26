@@ -3,7 +3,7 @@ Quest Service.
 Manages quest lifecycle, user progress, and integrates AI capabilities.
 """
 from datetime import datetime, timedelta
-from typing import List, Optional
+from typing import Optional
 
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -31,11 +31,11 @@ class QuestService(LoggerMixin):
         self.user_quest_repo = UserQuestRepository(session)
         self.user_repo = UserRepository(session)
 
-    async def get_active_quests(self, user_id: int) -> List[UserQuest]:
+    async def get_active_quests(self, user_id: int) -> list[UserQuest]:
         """Get all active quests for a user."""
         return await self.user_quest_repo.get_active_user_quests(user_id)
 
-    async def generate_daily_quests(self, user_id: int) -> List[UserQuest]:
+    async def generate_daily_quests(self, user_id: int) -> list[UserQuest]:
         """
         Generate and assign personalized daily quests using AI.
         """

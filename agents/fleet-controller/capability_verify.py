@@ -13,7 +13,6 @@ import json
 import os
 from datetime import datetime, timezone
 from pathlib import Path
-from typing import Optional
 
 import pyseto
 
@@ -32,7 +31,7 @@ def _public_key() -> pyseto.Key:
 
 
 def verify_or_none(
-    token: Optional[str], *, plan_hash: str, action: str, target: Optional[str], mode: str
+    token: str | None, *, plan_hash: str, action: str, target: str | None, mode: str
 ) -> tuple[bool, str]:
     """Verify a capability token against this exact context, offline.
 

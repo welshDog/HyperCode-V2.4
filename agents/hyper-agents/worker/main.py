@@ -21,7 +21,7 @@ from __future__ import annotations
 
 import asyncio
 import os
-from typing import Any, Optional
+from typing import Any
 
 import httpx
 import uvicorn
@@ -129,7 +129,7 @@ class TaskRequest(BaseModel):
     payload: dict[str, Any] = {}
     priority: str = "NORMAL"
     timeout: float = 30.0
-    description: Optional[str] = None
+    description: str | None = None
     max_retries: int = 3
 
 
@@ -138,7 +138,7 @@ class EnqueueRequest(BaseModel):
     payload: dict[str, Any] = {}
     priority: str = "NORMAL"
     timeout: float = 30.0
-    description: Optional[str] = None
+    description: str | None = None
 
 
 # ── Routes ────────────────────────────────────────────────────────────────────

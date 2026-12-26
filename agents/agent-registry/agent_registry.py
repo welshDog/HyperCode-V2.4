@@ -30,7 +30,7 @@ import re
 import time
 from contextlib import asynccontextmanager
 from datetime import datetime, timezone
-from typing import Any, Optional
+from typing import Any
 
 import httpx
 import redis.asyncio as aioredis
@@ -154,9 +154,9 @@ class AgentStatus(BaseModel):
     role: str
     source: str
     status: str                      # healthy | running | unhealthy | starting | crashed | stopped | restarting | not_deployed | missing
-    last_ping: Optional[str] = None  # ISO8601 — last time seen running (or explicit heartbeat)
+    last_ping: str | None = None  # ISO8601 — last time seen running (or explicit heartbeat)
     error_count: int = 0
-    memory_usage_mb: Optional[float] = None
+    memory_usage_mb: float | None = None
     restart_count: int = 0           # docker-reported RestartCount
     crashes_in_window: int = 0
     crash_loop: bool = False         # circuit breaker open
@@ -164,10 +164,10 @@ class AgentStatus(BaseModel):
 
     # Phase 0.3 agent manifest — static facts about the agent, not live state.
     # None means "not yet known", not "verified absent".
-    capabilities: Optional[list[str]] = None
-    tools_exposed: Optional[list[str]] = None
-    events_subscribed: Optional[list[str]] = None
-    health_endpoint: Optional[str] = None
+    capabilities: list[str] | None = None
+    tools_exposed: list[str] | None = None
+    events_subscribed: list[str] | None = None
+    health_endpoint: str | None = None
     mcp: bool = False
     a2a: bool = False
 
@@ -194,10 +194,10 @@ class StatusResponse(BaseModel):
 
 # ── State ────────────────────────────────────────────────────────────────────
 
-redis: Optional[aioredis.Redis] = None
+redis: aioredis.Redis | None = None
 _prev_running: dict[str, bool] = {}
 _last_restart_at: dict[str, float] = {}
-_poll_task: Optional[asyncio.Task] = None
+_poll_task: asyncio.Task | None = None
 _stats_sem = asyncio.Semaphore(STATS_CONCURRENCY)
 
 
@@ -223,7 +223,7 @@ async def _docker_list_all() -> list[dict]:
         return r.json()
 
 
-async def _docker_inspect(name: str) -> Optional[dict]:
+async def _docker_inspect(name: str) -> dict | None:
     async with httpx.AsyncClient(timeout=DOCKER_TIMEOUT) as client:
         r = await client.get(f"{DOCKER_READ_HOST}/containers/{name}/json")
         if r.status_code == 404:
@@ -232,7 +232,7 @@ async def _docker_inspect(name: str) -> Optional[dict]:
         return r.json()
 
 
-async def _docker_memory_mb(name: str) -> Optional[float]:
+async def _docker_memory_mb(name: str) -> float | None:
     try:
         async with _stats_sem:
             async with httpx.AsyncClient(timeout=DOCKER_TIMEOUT) as client:

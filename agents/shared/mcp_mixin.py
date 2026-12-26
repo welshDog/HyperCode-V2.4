@@ -1,16 +1,16 @@
 from fastapi import APIRouter
 from pydantic import BaseModel
-from typing import List, Dict, Any
+from typing import Any
 
 router = APIRouter()
 
 class Tool(BaseModel):
     name: str
     description: str
-    parameters: Dict[str, Any]
+    parameters: dict[str, Any]
 
 class MCPToolResponse(BaseModel):
-    tools: List[Tool]
+    tools: list[Tool]
 
 # This is a template mixin for agents to expose their tools
 class MCPServerMixin:
@@ -27,14 +27,14 @@ class MCPServerMixin:
             }
         
         @self.app.post("/mcp/execute")
-        async def execute_tool(tool_name: str, params: Dict[str, Any]):
+        async def execute_tool(tool_name: str, params: dict[str, Any]):
             """Execute a specific tool"""
             return await self.execute_tool_logic(tool_name, params)
 
-    def get_tools(self) -> List[Tool]:
+    def get_tools(self) -> list[Tool]:
         """Override this to return the agent's tools"""
         return []
 
-    async def execute_tool_logic(self, tool_name: str, params: Dict[str, Any]):
+    async def execute_tool_logic(self, tool_name: str, params: dict[str, Any]):
         """Override this to execute the tool logic"""
         raise NotImplementedError("Agent must implement execute_tool_logic")

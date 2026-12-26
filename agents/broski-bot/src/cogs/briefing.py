@@ -7,7 +7,7 @@ import os
 import subprocess
 from datetime import datetime, timezone
 from pathlib import Path
-from typing import Any, Optional
+from typing import Any
 
 import aiohttp
 import discord
@@ -41,7 +41,7 @@ def _safe_one_line(text: str, max_len: int = 160) -> str:
     return cleaned[: max_len - 1].rstrip() + "…"
 
 
-def _read_next_up_from_whats_done(workspace_path: str) -> Optional[str]:
+def _read_next_up_from_whats_done(workspace_path: str) -> str | None:
     path = Path(workspace_path) / "WHATS_DONE.md"
     if not path.exists():
         return None
@@ -72,7 +72,7 @@ def _read_next_up_from_whats_done(workspace_path: str) -> Optional[str]:
     return None
 
 
-def _get_last_commit_line(workspace_path: str) -> Optional[str]:
+def _get_last_commit_line(workspace_path: str) -> str | None:
     try:
         out = subprocess.check_output(
             ["git", "log", "--oneline", "-1"],
@@ -88,7 +88,7 @@ def _get_last_commit_line(workspace_path: str) -> Optional[str]:
 class MorningBriefing(commands.Cog):
     def __init__(self, bot: commands.Bot) -> None:
         self.bot = bot
-        self._session: Optional[aiohttp.ClientSession] = None
+        self._session: aiohttp.ClientSession | None = None
 
     def cog_unload(self) -> None:
         if self._session and not self._session.closed:
@@ -102,7 +102,7 @@ class MorningBriefing(commands.Cog):
             )
         return self._session
 
-    async def _fetch_json(self, url: str) -> Optional[dict[str, Any]]:
+    async def _fetch_json(self, url: str) -> dict[str, Any] | None:
         try:
             session = await self._get_session()
             async with session.get(url) as resp:

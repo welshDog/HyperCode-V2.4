@@ -4,7 +4,7 @@ import asyncio
 import os
 import sys
 import uuid
-from typing import Any, Dict, List
+from typing import Any
 from unittest.mock import AsyncMock, MagicMock
 
 import httpx
@@ -72,7 +72,7 @@ def test_curate_skills_drops_invalid_and_counts_correctly() -> None:
     good1, good2 = BACKEND_SPECIALIST_SKILLS[0], BACKEND_SPECIALIST_SKILLS[1]
     bad1 = dict(good1, category="does_not_exist")
     bad2 = dict(good2, skill_id="")
-    mixed: List[Dict[str, Any]] = [good1, bad1, good2, bad2]
+    mixed: list[dict[str, Any]] = [good1, bad1, good2, bad2]
 
     valid, dropped = curate_skills_for_registration(mixed, _null_logger())
     assert len(valid) == 2

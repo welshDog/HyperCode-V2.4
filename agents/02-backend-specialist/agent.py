@@ -5,7 +5,7 @@ Specializes in API development, business logic, and server-side operations
 import sys
 import os
 import asyncio
-from typing import Any, Dict, List, Optional
+from typing import Any, Optional
 
 import httpx
 
@@ -53,7 +53,7 @@ def _is_retryable_exception(exc: BaseException) -> bool:
 class BackendSpecialist(BaseAgent):
     def __init__(self, config: Optional[AgentConfig] = None) -> None:
         super().__init__(config)
-        self._skillweaver_state: Dict[str, Any] = {
+        self._skillweaver_state: dict[str, Any] = {
             "registered_count": 0,
             "attempted_count": 0,
             "status": "unattempted",
@@ -69,16 +69,16 @@ class BackendSpecialist(BaseAgent):
         ]
 
         @self.app.get("/health")
-        async def _health_with_skillweaver() -> Dict[str, Any]:
+        async def _health_with_skillweaver() -> dict[str, Any]:
             return {
                 "status": "healthy",
                 "agent": agent_ref.config.name,
                 "skillweaver": dict(agent_ref._skillweaver_state),
             }
 
-    async def _register_skills_with_retry(self, sw_client: Any, valid_batch: List[Dict[str, Any]]) -> List[str]:
+    async def _register_skills_with_retry(self, sw_client: Any, valid_batch: list[dict[str, Any]]) -> list[str]:
         last_exc: Optional[BaseException] = None
-        registered: List[str] = []
+        registered: list[str] = []
         for attempt in range(1, _SKILLWEAVER_MAX_ATTEMPTS + 1):
             try:
                 registered = await register_agent_skills(  # type: ignore[misc]

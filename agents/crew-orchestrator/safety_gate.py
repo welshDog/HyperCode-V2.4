@@ -17,7 +17,7 @@ import json
 import logging
 import os
 import time
-from typing import Any, Optional
+from typing import Any
 
 import httpx
 
@@ -44,7 +44,7 @@ ALLOW = "ALLOW"
 BLOCK = "BLOCK"
 ESCALATE = "ESCALATE"
 
-_client: Optional[httpx.AsyncClient] = None
+_client: httpx.AsyncClient | None = None
 
 
 def _mode() -> str:
@@ -81,7 +81,7 @@ def _skipped(mode: str) -> dict[str, Any]:
 
 async def evaluate_dispatch(
     agent: str,
-    tool: Optional[str],
+    tool: str | None,
     task_id: str,
     description: str = "",
 ) -> dict[str, Any]:
@@ -134,8 +134,8 @@ def is_enforced(verdict: dict[str, Any]) -> bool:
 
 async def wait_for_shepherd_approval(
     redis_client: Any,
-    approval_id: Optional[str],
-    timeout: Optional[int] = None,
+    approval_id: str | None,
+    timeout: int | None = None,
 ) -> bool:
     """Wait for a human to resolve the Shepherd-raised ESCALATE approval.
 

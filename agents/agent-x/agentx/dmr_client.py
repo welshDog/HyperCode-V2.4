@@ -21,7 +21,7 @@ import asyncio
 import logging
 import time
 from datetime import datetime
-from typing import AsyncIterator, Dict, Optional, Any
+from typing import AsyncIterator, Optional, Any
 from collections import deque
 
 import aiohttp
@@ -133,7 +133,7 @@ class DMRClient:
         if not self._session:
             self._session = aiohttp.ClientSession()
     
-    async def health_check(self) -> Dict[str, Any]:
+    async def health_check(self) -> dict[str, Any]:
         """Check DMR service health."""
         try:
             url = f"{self.host}/health"
@@ -435,7 +435,7 @@ class DMRClient:
                 f"fallback={fallback_used}"
             )
     
-    def get_metrics(self, limit: Optional[int] = None) -> list[Dict[str, Any]]:
+    def get_metrics(self, limit: Optional[int] = None) -> list[dict[str, Any]]:
         """
         Get recent metrics.
         

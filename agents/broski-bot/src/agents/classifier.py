@@ -4,7 +4,7 @@ Analyzes Discord messages and classifies contributions for token rewards.
 """
 from dataclasses import dataclass
 from enum import Enum
-from typing import Dict, List, Optional
+from typing import Optional
 
 import discord
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -39,7 +39,7 @@ class ContributionScore:
     final_reward: int
     confidence: float
     reasoning: str
-    metadata: Dict[str, any]
+    metadata: dict[str, any]
 
 
 class AIContributionClassifier:
@@ -172,7 +172,7 @@ class AIContributionClassifier:
     async def classify_message(
         self,
         message: discord.Message,
-        context: Optional[Dict[str, any]] = None,
+        context: Optional[dict[str, any]] = None,
     ) -> Optional[ContributionScore]:
         """
         Classify a Discord message and calculate reward.
@@ -281,7 +281,7 @@ class AIContributionClassifier:
     async def _detect_contribution_type(
         self,
         message: discord.Message,
-        context: Optional[Dict[str, any]],
+        context: Optional[dict[str, any]],
     ) -> Optional[ContributionType]:
         """Detect the type of contribution."""
         import re
@@ -315,7 +315,7 @@ class AIContributionClassifier:
         self,
         message: discord.Message,
         contribution_type: ContributionType,
-        context: Optional[Dict[str, any]],
+        context: Optional[dict[str, any]],
     ) -> float:
         """
         Calculate quality multiplier based on various factors.
@@ -394,8 +394,8 @@ class AIContributionClassifier:
     
     async def classify_bulk_messages(
         self,
-        messages: List[discord.Message],
-    ) -> Dict[int, ContributionScore]:
+        messages: list[discord.Message],
+    ) -> dict[int, ContributionScore]:
         """
         Classify multiple messages in bulk.
         
@@ -424,7 +424,7 @@ class AIContributionClassifier:
         self,
         user_id: int,
         days: int = 30,
-    ) -> Dict[str, any]:
+    ) -> dict[str, any]:
         """
         Get contribution statistics for a user.
         

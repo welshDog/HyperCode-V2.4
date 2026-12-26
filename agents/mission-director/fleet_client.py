@@ -11,13 +11,12 @@ table already names.
 from __future__ import annotations
 
 import os
-from typing import Optional
 
 import httpx
 
 from models import PlanRequest, PlanResponse
 
-_client: Optional[httpx.AsyncClient] = None
+_client: httpx.AsyncClient | None = None
 
 
 class FleetControllerUnavailable(Exception):

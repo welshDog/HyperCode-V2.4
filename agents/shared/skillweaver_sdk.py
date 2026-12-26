@@ -40,7 +40,7 @@ Usage:
 from __future__ import annotations
 
 import json
-from typing import Any, Dict, List, Optional
+from typing import Any
 
 import httpx
 
@@ -55,7 +55,7 @@ class SkillWeaverClient:
     ) -> None:
         self.base_url = base_url.rstrip("/")
         self.timeout = timeout
-        self._client: Optional[httpx.AsyncClient] = None
+        self._client: httpx.AsyncClient | None = None
 
     async def _get_client(self) -> httpx.AsyncClient:
         if self._client is None:
@@ -69,13 +69,13 @@ class SkillWeaverClient:
 
     # ------------------------------------------------------------------ basic
 
-    async def health(self) -> Dict[str, Any]:
+    async def health(self) -> dict[str, Any]:
         client = await self._get_client()
         resp = await client.get(f"{self.base_url}/health")
         resp.raise_for_status()
         return resp.json()
 
-    async def root(self) -> Dict[str, Any]:
+    async def root(self) -> dict[str, Any]:
         client = await self._get_client()
         resp = await client.get(self.base_url + "/")
         resp.raise_for_status()
@@ -91,16 +91,16 @@ class SkillWeaverClient:
         name: str,
         description: str,
         category: str,
-        inputs: Dict[str, str],
-        outputs: Dict[str, str],
+        inputs: dict[str, str],
+        outputs: dict[str, str],
         timeout_seconds: float = 30.0,
-        examples: Optional[List[str]] = None,
+        examples: list[str] | None = None,
         version: str = "1.0.0",
-    ) -> Dict[str, Any]:
+    ) -> dict[str, Any]:
         """Register a single skill. Prefer :meth:`register_skill_batch` when
         registering more than one skill so we only pay one RTT."""
         client = await self._get_client()
-        payload: Dict[str, Any] = {
+        payload: dict[str, Any] = {
             "skill_id": skill_id,
             "agent_id": agent_id,
             "name": name,
@@ -121,8 +121,8 @@ class SkillWeaverClient:
     async def register_skill_batch(
         self,
         *,
-        skills: List[Dict[str, Any]],
-    ) -> Dict[str, Any]:
+        skills: list[dict[str, Any]],
+    ) -> dict[str, Any]:
         """Register many skills in one RTT via the batch endpoint.
 
         ``skills`` is a list of dicts — same shape as the kwargs to
@@ -144,14 +144,14 @@ class SkillWeaverClient:
         resp.raise_for_status()
         return resp.json()
 
-    async def get_skill(self, skill_id: str) -> Dict[str, Any]:
+    async def get_skill(self, skill_id: str) -> dict[str, Any]:
         """Fetch a single registered skill by id (404 if missing)."""
         client = await self._get_client()
         resp = await client.get(f"{self.base_url}/api/v1/skills/{skill_id}")
         resp.raise_for_status()
         return resp.json()
 
-    async def deregister_agent(self, agent_id: str) -> Dict[str, Any]:
+    async def deregister_agent(self, agent_id: str) -> dict[str, Any]:
         """Best-effort shutdown hook: remove every skill registered by
         ``agent_id``. Idempotent — returns ``removed=0`` for unknown agents
         instead of raising."""
@@ -168,9 +168,9 @@ class SkillWeaverClient:
         self,
         query: str,
         *,
-        category: Optional[str] = None,
+        category: str | None = None,
         top_k: int = 5,
-    ) -> List[Dict[str, Any]]:
+    ) -> list[dict[str, Any]]:
         client = await self._get_client()
         payload = {"query": query, "category": category, "top_k": top_k}
         resp = await client.post(
@@ -183,9 +183,9 @@ class SkillWeaverClient:
 
     async def compose_skills(
         self,
-        skill_ids: List[str],
+        skill_ids: list[str],
         strategy: str = "linear",
-    ) -> Dict[str, Any]:
+    ) -> dict[str, Any]:
         client = await self._get_client()
         payload = {"skill_ids": skill_ids, "strategy": strategy}
         resp = await client.post(
@@ -196,11 +196,11 @@ class SkillWeaverClient:
 
     async def list_skills(
         self,
-        agent_id: Optional[str] = None,
-        category: Optional[str] = None,
-    ) -> Dict[str, Any]:
+        agent_id: str | None = None,
+        category: str | None = None,
+    ) -> dict[str, Any]:
         client = await self._get_client()
-        params: Dict[str, Any] = {}
+        params: dict[str, Any] = {}
         if agent_id:
             params["agent_id"] = agent_id
         if category:
@@ -209,7 +209,7 @@ class SkillWeaverClient:
         resp.raise_for_status()
         return resp.json()
 
-    async def composition_history(self, limit: int = 10) -> Dict[str, Any]:
+    async def composition_history(self, limit: int = 10) -> dict[str, Any]:
         client = await self._get_client()
         resp = await client.get(
             f"{self.base_url}/api/v1/compositions/history",
@@ -218,7 +218,7 @@ class SkillWeaverClient:
         resp.raise_for_status()
         return resp.json()
 
-    async def stats(self) -> Dict[str, Any]:
+    async def stats(self) -> dict[str, Any]:
         client = await self._get_client()
         resp = await client.get(f"{self.base_url}/api/v1/stats")
         resp.raise_for_status()
@@ -228,10 +228,10 @@ class SkillWeaverClient:
 async def register_agent_skills(
     client: SkillWeaverClient,
     agent_id: str,
-    skills: List[Dict[str, Any]],
+    skills: list[dict[str, Any]],
     *,
     best_effort: bool = True,
-) -> List[str]:
+) -> list[str]:
     """Register all skills for ``agent_id`` in one RTT.
 
     Each entry in ``skills`` is a dict with keys:
@@ -256,9 +256,9 @@ async def register_agent_skills(
     if not skills:
         return []
 
-    enriched: List[Dict[str, Any]] = []
+    enriched: list[dict[str, Any]] = []
     for row in skills:
-        entry: Dict[str, Any] = dict(row)
+        entry: dict[str, Any] = dict(row)
         entry.setdefault("agent_id", agent_id)
         entry.setdefault("timeout_seconds", 30.0)
         entry.setdefault("examples", [])
@@ -275,7 +275,7 @@ async def register_agent_skills(
         raise
 
     results = result.get("results", []) if isinstance(result, dict) else []
-    registered_ids: List[str] = [
+    registered_ids: list[str] = [
         r["skill_id"]
         for r in results
         if isinstance(r, dict) and r.get("registered")
@@ -290,9 +290,9 @@ async def discover_and_compose(
     query: str,
     *,
     top_k: int = 3,
-    category: Optional[str] = None,
+    category: str | None = None,
     strategy: str = "linear",
-) -> Optional[str]:
+) -> str | None:
     """Discover the top ``top_k`` relevant skills and compose them.
 
     Returns the composite_id on success, or ``None`` if no skills matched

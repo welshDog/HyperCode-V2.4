@@ -10,7 +10,7 @@ from collections import defaultdict
 from contextlib import asynccontextmanager
 from datetime import datetime, timedelta
 from enum import Enum
-from typing import Any, Callable, Coroutine, Dict, List, Optional
+from typing import Any, Callable, Coroutine, Optional
 from urllib.parse import urlparse
 
 # 📍 Ensure /app/healer is on sys.path for absolute imports of mape_k_* modules
@@ -107,13 +107,13 @@ _HEAL_SEMAPHORE = asyncio.Semaphore(3)
 # ── Global state ───────────────────────────────────────────────────────────────────────────
 redis_client: Optional[redis.Redis] = None
 docker_adapter: Optional[DockerAdapter] = None
-_throttle_paused_local: Dict[str, float] = {}
+_throttle_paused_local: dict[str, float] = {}
 event_bus: Optional[AgentEventBus] = None  # │ Phase 3 │
 
 
 # ── Models ────────────────────────────────────────────────────────────────────────────────────
 class ThrottleStateUpdate(BaseModel):
-    containers: List[str]
+    containers: list[str]
     paused: bool = True
     ttl_seconds: int = 900
     reason: Optional[str] = None
@@ -124,10 +124,10 @@ def _throttle_pause_key(container: str) -> str:
     return f"throttle:paused:{container}"
 
 
-async def set_throttle_state(update: ThrottleStateUpdate) -> Dict[str, Any]:
+async def set_throttle_state(update: ThrottleStateUpdate) -> dict[str, Any]:
     now = time.time()
     ttl = max(int(update.ttl_seconds), 10)
-    applied: List[str] = []
+    applied: list[str] = []
     if redis_client:
         if update.paused:
             payload = json.dumps({"paused": True, "reason": update.reason, "until_ts": now + ttl})
@@ -171,7 +171,7 @@ async def is_throttle_paused(container: str) -> bool:
     return True
 
 
-async def get_throttle_state() -> Dict[str, Any]:
+async def get_throttle_state() -> dict[str, Any]:
     if redis_client:
         keys = await redis_client.keys("throttle:paused:*")
         containers = [
@@ -233,7 +233,7 @@ class CircuitBreaker:
                 self.state = CircuitState.OPEN
 
 
-circuit_breakers: Dict[str, CircuitBreaker] = defaultdict(CircuitBreaker)
+circuit_breakers: dict[str, CircuitBreaker] = defaultdict(CircuitBreaker)
 
 
 # ── Lifespan ────────────────────────────────────────────────────────────────────────────────────
@@ -397,7 +397,7 @@ async def heartbeat_loop() -> None:
 
 
 # ── System helpers ────────────────────────────────────────────────────────────────────────────────
-async def fetch_system_health() -> Dict[str, Dict[Any, Any]]:
+async def fetch_system_health() -> dict[str, dict[Any, Any]]:
     try:
         async with httpx.AsyncClient(timeout=10.0) as client:
             r = await client.get(f"{ORCHESTRATOR_URL}/system/health")
@@ -413,7 +413,7 @@ async def fetch_system_health() -> Dict[str, Dict[Any, Any]]:
         return {}
 
 
-async def fetch_agent_roster() -> Dict[str, str]:
+async def fetch_agent_roster() -> dict[str, str]:
     try:
         headers = {"Content-Type": "application/json"}
         if WATCHDOG_ORCHESTRATOR_API_KEY:
@@ -425,7 +425,7 @@ async def fetch_agent_roster() -> Dict[str, str]:
             data = r.json()
             if not isinstance(data, list):
                 return {}
-            roster: Dict[str, str] = {}
+            roster: dict[str, str] = {}
             for item in data:
                 if not isinstance(item, dict):
                     continue
@@ -451,7 +451,7 @@ async def watchdog_cycle() -> None:
     r = None
     try:
         async with httpx.AsyncClient(timeout=10.0) as client:
-            payload: Dict[str, Any] = {"mode": "probe_health"}
+            payload: dict[str, Any] = {"mode": "probe_health"}
             if WATCHDOG_AGENT:
                 payload["agent"] = WATCHDOG_AGENT
             r = await client.post(f"{ORCHESTRATOR_URL}/execute/smoke", headers=headers, json=payload)
@@ -759,7 +759,7 @@ async def trigger_heal(request: HealRequest) -> HealResult:
 
 
 @app.post("/alerts/webhook")
-async def alert_webhook(request: Dict[str, Any]) -> Dict[str, Any]:
+async def alert_webhook(request: dict[str, Any]) -> dict[str, Any]:
     logger.info(f"🔔 Alert webhook received: {len(request.get('alerts', []))} alerts")
     for alert in request.get("alerts", []):
         status = alert.get("status")

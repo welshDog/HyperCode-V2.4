@@ -25,7 +25,7 @@ import os
 import time
 from dataclasses import dataclass, field
 from enum import Enum
-from typing import Any, Optional
+from typing import Any
 
 import httpx
 
@@ -80,7 +80,7 @@ class AgentScore:
 class EvolutionRecord:
     cycle_id: str
     started_at: float
-    completed_at: Optional[float] = None
+    completed_at: float | None = None
     stage: PipelineStage = PipelineStage.IDLE
     dry_run: bool = True
     agents_scanned: int = 0
@@ -90,7 +90,7 @@ class EvolutionRecord:
     builds_succeeded: list[str] = field(default_factory=list)
     deploys_succeeded: list[str] = field(default_factory=list)
     rollbacks_triggered: list[str] = field(default_factory=list)
-    error: Optional[str] = None
+    error: str | None = None
 
     @property
     def duration_seconds(self) -> float:
@@ -239,7 +239,7 @@ class EvolutionaryPipeline:
 
     def __init__(self) -> None:
         self._history: list[EvolutionRecord] = []
-        self._current: Optional[EvolutionRecord] = None
+        self._current: EvolutionRecord | None = None
         self._running = False
 
     @property
@@ -251,7 +251,7 @@ class EvolutionaryPipeline:
         return self._history
 
     @property
-    def last_cycle(self) -> Optional[EvolutionRecord]:
+    def last_cycle(self) -> EvolutionRecord | None:
         return self._history[-1] if self._history else None
 
     async def scan(self) -> list[AgentScore]:

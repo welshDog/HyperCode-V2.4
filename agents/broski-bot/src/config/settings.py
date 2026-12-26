@@ -4,7 +4,7 @@ Loads settings from environment variables with validation.
 """
 import os
 from functools import lru_cache
-from typing import Any, Dict, Optional
+from typing import Any, Optional
 
 from pydantic import Field, RedisDsn, field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
@@ -173,7 +173,7 @@ class Settings(BaseSettings):
         """Check if running in development."""
         return self.environment == "development"
     
-    def get_database_config(self) -> Dict[str, Any]:
+    def get_database_config(self) -> dict[str, Any]:
         """Get database configuration dictionary."""
         return {
             "pool_size": self.db_pool_size,

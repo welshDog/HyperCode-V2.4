@@ -7,7 +7,7 @@ Reads YAML life-plans and extracts failure modes, recovery steps, and SLOs.
 import os
 import yaml
 from pathlib import Path
-from typing import Optional, Dict, List, Any
+from typing import Optional, Any
 from dataclasses import dataclass, field
 import logging
 
@@ -28,8 +28,8 @@ class FailureMode:
     """Failure mode with recovery strategy"""
     mode_id: str
     description: str
-    symptoms: List[str]
-    recovery_steps: List[RecoveryStep] = field(default_factory=list)
+    symptoms: list[str]
+    recovery_steps: list[RecoveryStep] = field(default_factory=list)
     expected_mttr_minutes: float = 5.0
     user_impact: str = "DEGRADED"
     severity: str = "P2"
@@ -49,11 +49,11 @@ class AgentLifePlan:
     name: str
     version: str
     purpose: str
-    failure_modes: List[FailureMode] = field(default_factory=list)
-    critical_dependencies: List[str] = field(default_factory=list)
-    performance_slos: Dict[str, Any] = field(default_factory=dict)
-    metrics_to_monitor: List[Dict[str, str]] = field(default_factory=list)
-    on_call_playbook: Dict[str, Any] = field(default_factory=dict)
+    failure_modes: list[FailureMode] = field(default_factory=list)
+    critical_dependencies: list[str] = field(default_factory=list)
+    performance_slos: dict[str, Any] = field(default_factory=dict)
+    metrics_to_monitor: list[dict[str, str]] = field(default_factory=list)
+    on_call_playbook: dict[str, Any] = field(default_factory=dict)
 
 
 class LifePlansLoader:
@@ -61,10 +61,10 @@ class LifePlansLoader:
     
     def __init__(self, life_plans_dir: str = "/app/../life-plans"):
         self.life_plans_dir = Path(life_plans_dir)
-        self.plans: Dict[str, AgentLifePlan] = {}
-        self.failure_mode_index: Dict[str, List[FailureMode]] = {}
+        self.plans: dict[str, AgentLifePlan] = {}
+        self.failure_mode_index: dict[str, list[FailureMode]] = {}
         
-    def load_all(self) -> Dict[str, AgentLifePlan]:
+    def load_all(self) -> dict[str, AgentLifePlan]:
         """Load all YAML life-plans from directory"""
         if not self.life_plans_dir.exists():
             logger.warning(f"Life plans directory not found: {self.life_plans_dir}")
@@ -135,7 +135,7 @@ class LifePlansLoader:
             logger.error(f"Error loading {file_path}: {e}")
             return None
     
-    def _parse_failure_mode(self, data: Dict[str, Any]) -> FailureMode:
+    def _parse_failure_mode(self, data: dict[str, Any]) -> FailureMode:
         """Parse single failure mode from YAML"""
         mode_id = data.get('mode_id', 'unknown')
         description = data.get('description', '')
@@ -168,11 +168,11 @@ class LifePlansLoader:
         """Get life-plan for specific agent"""
         return self.plans.get(agent_name)
     
-    def get_failure_modes(self, agent_name: str) -> List[FailureMode]:
+    def get_failure_modes(self, agent_name: str) -> list[FailureMode]:
         """Get failure modes for specific agent"""
         return self.failure_mode_index.get(agent_name, [])
     
-    def find_matching_failure_modes(self, agent_name: str, symptoms: List[str]) -> List[FailureMode]:
+    def find_matching_failure_modes(self, agent_name: str, symptoms: list[str]) -> list[FailureMode]:
         """Find failure modes matching given symptoms"""
         matching = []
         modes = self.get_failure_modes(agent_name)
@@ -197,19 +197,19 @@ class LifePlansLoader:
         
         return matching
     
-    def get_slos(self, agent_name: str) -> Dict[str, Any]:
+    def get_slos(self, agent_name: str) -> dict[str, Any]:
         """Get SLOs for agent"""
         plan = self.get_plan(agent_name)
         return plan.performance_slos if plan else {}
     
-    def get_playbook(self, agent_name: str, playbook_name: str) -> Optional[Dict[str, Any]]:
+    def get_playbook(self, agent_name: str, playbook_name: str) -> Optional[dict[str, Any]]:
         """Get specific on-call playbook"""
         plan = self.get_plan(agent_name)
         if not plan:
             return None
         return plan.on_call_playbook.get(playbook_name)
     
-    def get_all_metrics(self) -> List[Dict[str, str]]:
+    def get_all_metrics(self) -> list[dict[str, str]]:
         """Get all metrics to monitor from all life-plans"""
         all_metrics = []
         for plan in self.plans.values():

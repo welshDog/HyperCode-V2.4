@@ -4,7 +4,7 @@ import logging
 import re
 import time
 from contextlib import asynccontextmanager
-from typing import Dict, Any, Optional
+from typing import Any, Optional
 import httpx
 import secrets
 from fastapi import FastAPI, Request
@@ -83,7 +83,7 @@ def _self_agent_key() -> str:
         return ""
 
 
-async def _publish_core_event(event_status: str, task_id: str, payload: Dict[str, Any]) -> None:
+async def _publish_core_event(event_status: str, task_id: str, payload: dict[str, Any]) -> None:
     """Mirror an execution event to core POST /api/v1/events as coder-agent.
     Fail-open — core down or key missing never affects the task response."""
     key = _self_agent_key()
@@ -119,13 +119,13 @@ class AgentConfig:
 class TaskRequest(BaseModel):
     id: str
     task: str
-    context: Optional[Dict[str, Any]] = None
+    context: Optional[dict[str, Any]] = None
 
 class TaskResponse(BaseModel):
     task_id: str
     agent: str
     status: str
-    result: Optional[Dict[str, Any]] = None
+    result: Optional[dict[str, Any]] = None
     error: Optional[str] = None
 
 class CoderAgent:
@@ -243,7 +243,7 @@ class CoderAgent:
                 result={"status": "error", "message": str(e)}
             )
 
-    async def implement_todo_app(self) -> Dict[str, Any]:
+    async def implement_todo_app(self) -> dict[str, Any]:
         """Mock implementation for Todo App."""
         files = {
             "api/routes/todos.py": "from fastapi import APIRouter\nrouter = APIRouter()",
@@ -256,7 +256,7 @@ class CoderAgent:
             "message": "Implemented Todo List App"
         }
 
-    async def analyze_and_deploy(self, code: str) -> Dict[str, Any]:
+    async def analyze_and_deploy(self, code: str) -> dict[str, Any]:
         """Analyze code and use Docker MCP to manage containers."""
         return {
             "status": "completed",
@@ -266,7 +266,7 @@ class CoderAgent:
             "analysis": "Code analyzed."
         }
 
-    def analyze_system_health(self) -> Dict[str, Any]:
+    def analyze_system_health(self) -> dict[str, Any]:
         """Mock system health analysis."""
         return {
             "status": "completed",
@@ -278,7 +278,7 @@ class CoderAgent:
             "analysis": "System is running within normal parameters."
         }
 
-    async def generate_crew_text(self, prompt: str) -> Dict[str, Any]:
+    async def generate_crew_text(self, prompt: str) -> dict[str, Any]:
         """Crew stage generation. A capable proxy model if CREW_LLM_BASE_URL is set, else the local Ollama path.
 
         With the proxy configured there is NO silent fallback to the small local model: if the proxy fails, the
@@ -289,7 +289,7 @@ class CoderAgent:
             return await self.generate_code_with_ollama(prompt)
         return await self.generate_with_anthropic_compat(prompt, base)
 
-    async def generate_with_anthropic_compat(self, prompt: str, base: str) -> Dict[str, Any]:
+    async def generate_with_anthropic_compat(self, prompt: str, base: str) -> dict[str, Any]:
         """POST {base}/v1/messages (Anthropic format, e.g. the fcc-proxy). Uses CREW_LLM_AUTH_TOKEN only."""
         token = (os.getenv("CREW_LLM_AUTH_TOKEN") or "").strip()
         model = (os.getenv("CREW_LLM_MODEL") or "claude-sonnet-5").strip()
@@ -347,7 +347,7 @@ class CoderAgent:
             return {"status": "error", "message": f"LLM proxy returned no text (stop_reason={stop})"}
         return {"status": "completed", "code": text, "model": str(data.get("model") or model), "provider": "anthropic-compat"}
 
-    async def generate_code_with_ollama(self, prompt: str, model: str | None = None) -> Dict[str, Any]:
+    async def generate_code_with_ollama(self, prompt: str, model: str | None = None) -> dict[str, Any]:
         """Generate code using Ollama."""
         url = os.getenv("OLLAMA_URL", "http://hypercode-ollama:11434/api/generate")
         resolved_model = (model or os.getenv("OLLAMA_MODEL") or "qwen2.5:3b").strip()

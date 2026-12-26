@@ -2,7 +2,7 @@
 Achievement Service.
 Manages achievement unlocks, rewards, and migration logic.
 """
-from typing import List, Optional
+from typing import Optional
 from datetime import datetime
 
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -29,7 +29,7 @@ class AchievementService(LoggerMixin):
         self.economy_repo = EconomyRepository(session)
         self.economy_service = EconomyService(session, db_instance)
 
-    async def get_user_achievements(self, user_id: int) -> List[UserAchievement]:
+    async def get_user_achievements(self, user_id: int) -> list[UserAchievement]:
         """Get all achievements unlocked by user."""
         return await self.user_achievement_repo.get_user_achievements(user_id)
 

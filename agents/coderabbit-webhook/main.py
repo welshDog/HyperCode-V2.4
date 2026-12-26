@@ -7,7 +7,7 @@ Receives CodeRabbit review webhooks and coordinates agent execution.
 import json
 import logging
 import os
-from typing import Dict, List, Any, Optional
+from typing import Any
 from datetime import datetime
 
 from fastapi import FastAPI, Request, HTTPException
@@ -33,9 +33,9 @@ class CodeRabbitReview(BaseModel):
     pr_number: int
     repo: str
     branch: str
-    review_comments: List[str]
+    review_comments: list[str]
     critical_issues: int
-    suggestions: List[Dict[str, Any]]
+    suggestions: list[dict[str, Any]]
 
 
 class AutoFixTask(BaseModel):
@@ -231,10 +231,10 @@ async def parse_review_and_generate_tasks(
     pr_number: int,
     repo: str,
     branch: str,
-    critical_issues: List[Dict[str, Any]],
-    suggestions: List[Dict[str, Any]],
-    comments: List[str],
-) -> List[AutoFixTask]:
+    critical_issues: list[dict[str, Any]],
+    suggestions: list[dict[str, Any]],
+    comments: list[str],
+) -> list[AutoFixTask]:
     """
     Parse CodeRabbit review and generate auto-fix tasks.
     
@@ -315,7 +315,7 @@ async def parse_review_and_generate_tasks(
     return tasks
 
 
-async def submit_tasks_to_orchestrator(tasks: List[AutoFixTask]) -> List[Dict[str, Any]]:
+async def submit_tasks_to_orchestrator(tasks: list[AutoFixTask]) -> list[dict[str, Any]]:
     """
     Submit tasks to crew-orchestrator for execution.
     """

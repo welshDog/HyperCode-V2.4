@@ -21,7 +21,7 @@ from __future__ import annotations
 
 import fnmatch
 from dataclasses import dataclass
-from typing import Any, Optional
+from typing import Any
 
 ALLOW = "ALLOW"
 BLOCK = "BLOCK"
@@ -51,8 +51,8 @@ class Decision:
     decision: str
     reason: str
     rule: str
-    category: Optional[str] = None
-    agent: Optional[str] = None
+    category: str | None = None
+    agent: str | None = None
 
     def as_dict(self) -> dict[str, Any]:
         """Expand to the full structured-verdict shape (risk_class, policy_version,
@@ -86,7 +86,7 @@ def _match_any(value: str, patterns: list[str]) -> bool:
     return False
 
 
-def _agent_caps(manifest: dict[str, Any], agent: str) -> Optional[dict[str, Any]]:
+def _agent_caps(manifest: dict[str, Any], agent: str) -> dict[str, Any] | None:
     """Look up an agent's capability grant: exact name, then the hyphen/underscore variant, then the `*` wildcard.
 
     The manifest's per-agent entries are underscored (`backend_specialist`) but the orchestrator and registry speak

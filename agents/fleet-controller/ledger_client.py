@@ -14,7 +14,6 @@ from __future__ import annotations
 
 import asyncio
 import os
-from typing import Optional
 
 import httpx
 
@@ -40,7 +39,7 @@ def read_secret(name, default=""):
 
 LEDGER_PATH = "/api/v1/governance/ledger"
 
-_client: Optional[httpx.AsyncClient] = None
+_client: httpx.AsyncClient | None = None
 _tasks: set[asyncio.Task] = set()
 
 
@@ -69,7 +68,7 @@ async def _write(
     plan_id: str,
     plan_hash: str,
     result: SafetyResult,
-    capability_view: Optional[CapabilityView],
+    capability_view: CapabilityView | None,
 ) -> None:
     """POST one preview ledger row; swallows every exception (fail-soft)."""
     client = _client
@@ -105,7 +104,7 @@ def record_preview(
     plan_id: str,
     plan_hash: str,
     result: SafetyResult,
-    capability_view: Optional[CapabilityView] = None,
+    capability_view: CapabilityView | None = None,
 ) -> None:
     """Fire-and-forget. Never call `await` on this — that would defeat the point."""
     if _client is None:

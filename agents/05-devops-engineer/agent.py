@@ -8,7 +8,7 @@ import asyncio
 import json
 import logging
 import re
-from typing import Dict, Any
+from typing import Any
 
 # Add /app to sys.path so we can import 'agents.shared' if needed
 sys.path.append('/app')
@@ -138,7 +138,7 @@ class DevOpsEngineer(BaseAgent):
                 logger.error(f"Error in evolution listener: {e}")
                 await asyncio.sleep(5) # Backoff on error
 
-    async def process_improvement_request(self, data: Dict[str, Any]):
+    async def process_improvement_request(self, data: dict[str, Any]):
         """
         Orchestrates the deployment pipeline for a request.
         """

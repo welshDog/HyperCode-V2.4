@@ -5,7 +5,7 @@ Automatically reviews code, detects patterns, and reorganizes project structure.
 import ast
 from dataclasses import dataclass
 from pathlib import Path
-from typing import Dict, List, Optional
+from typing import Optional
 
 from src.config.logging import get_logger
 
@@ -23,8 +23,8 @@ class CodeMetrics:
     complexity: int
     test_coverage: float
     documentation_score: float
-    issues: List[str]
-    recommendations: List[str]
+    issues: list[str]
+    recommendations: list[str]
 
 
 @dataclass
@@ -32,7 +32,7 @@ class FeatureDetection:
     """Detected feature in codebase."""
     feature_name: str
     feature_type: str  # "community", "economy", "focus", "ai", etc.
-    file_paths: List[str]
+    file_paths: list[str]
     description: str
     is_new: bool
     priority: str  # "high", "medium", "low"
@@ -74,10 +74,10 @@ class AICodeAnalyzer:
             project_root: Path to project root directory
         """
         self.project_root = Path(project_root)
-        self.analyzed_files: List[CodeMetrics] = []
-        self.detected_features: List[FeatureDetection] = []
+        self.analyzed_files: list[CodeMetrics] = []
+        self.detected_features: list[FeatureDetection] = []
     
-    def scan_codebase(self) -> Dict[str, any]:
+    def scan_codebase(self) -> dict[str, any]:
         """
         Scan entire codebase and generate comprehensive report.
         
@@ -206,7 +206,7 @@ class AICodeAnalyzer:
         
         return documented_definitions / total_definitions
     
-    def _detect_issues(self, tree: ast.AST, content: str) -> List[str]:
+    def _detect_issues(self, tree: ast.AST, content: str) -> list[str]:
         """Detect code issues."""
         issues = []
         
@@ -231,7 +231,7 @@ class AICodeAnalyzer:
         
         return issues
     
-    def _generate_file_recommendations(self, tree: ast.AST, content: str) -> List[str]:
+    def _generate_file_recommendations(self, tree: ast.AST, content: str) -> list[str]:
         """Generate recommendations for file improvements."""
         recommendations = []
         
@@ -251,7 +251,7 @@ class AICodeAnalyzer:
         
         return recommendations
     
-    def _detect_features(self) -> List[FeatureDetection]:
+    def _detect_features(self) -> list[FeatureDetection]:
         """Detect features in codebase."""
         features = []
         
@@ -327,7 +327,7 @@ class AICodeAnalyzer:
         
         return features
     
-    def _generate_reorganization_plan(self) -> Dict[str, List[str]]:
+    def _generate_reorganization_plan(self) -> dict[str, list[str]]:
         """Generate file reorganization plan."""
         plan = {
             "create_directories": [

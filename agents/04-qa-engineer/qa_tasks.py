@@ -12,7 +12,7 @@ from __future__ import annotations
 import asyncio
 import os
 import time
-from typing import Any, Callable, Optional
+from typing import Any, Callable
 
 import crew_answer
 import crew_verifier as cv
@@ -46,14 +46,14 @@ def _max_tokens() -> int:
         return DEFAULT_MAX_TOKENS
 
 
-def build_prompt(task: str, context: Optional[dict[str, Any]] = None) -> tuple[str, int]:
+def build_prompt(task: str, context: dict[str, Any] | None = None) -> tuple[str, int]:
     """(prompt with likely credentials masked, how many): the model runs outside this machine."""
     material, hidden = crew_answer.hide_task(task, context)
     return f"{INSTRUCTIONS}\n\nTASK:\n{material}", hidden
 
 
 async def answer(
-    task: str, context: Optional[dict[str, Any]] = None, *, generate: Optional[Callable[[str], str]] = None
+    task: str, context: dict[str, Any] | None = None, *, generate: Callable[[str], str] | None = None
 ) -> dict[str, Any]:
     prompt, hidden = build_prompt(task, context)
     if len(prompt) > MAX_TASK_CHARS:  # answering from a cut-off task would look complete and not be

@@ -10,7 +10,7 @@ from __future__ import annotations
 
 import hashlib
 import json
-from typing import Literal, Optional
+from typing import Literal
 
 from pydantic import BaseModel, Field
 
@@ -20,7 +20,7 @@ class RequestedAction(BaseModel):
 
     action_id: str
     kind: Literal["compose_profile.preview", "crew.workflow.preview"]
-    profile: Optional[str] = None
+    profile: str | None = None
 
 
 class Constraints(BaseModel):
@@ -38,7 +38,7 @@ class PlanRequest(BaseModel):
     mission_id: str
     requested_actions: list[RequestedAction]
     constraints: Constraints = Field(default_factory=Constraints)
-    capability: Optional[str] = None   # inbound governor token (Phase 2)
+    capability: str | None = None   # inbound governor token (Phase 2)
 
 
 class SafetyView(BaseModel):
@@ -46,8 +46,8 @@ class SafetyView(BaseModel):
 
     decision: str
     reason: str
-    rule: Optional[str] = None
-    category: Optional[str] = None
+    rule: str | None = None
+    category: str | None = None
     shepherd_available: bool = True
 
 
@@ -78,9 +78,9 @@ class PlanResponse(BaseModel):
     # Phase 0 type, kept for mission-director's mirrored PlanResponse model
     # (agents/mission-director/models.py), which parses this response and
     # would break on a type change here.
-    capability: Optional[str] = None
+    capability: str | None = None
     # Phase 2: recorded, not enforced — full verify_or_none() breakdown.
-    capability_check: Optional[CapabilityView] = None
+    capability_check: CapabilityView | None = None
 
 
 def canonical_hash(plan: PlanRequest) -> str:

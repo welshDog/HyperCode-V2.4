@@ -5,7 +5,7 @@ Plans, breaks down, and delegates tasks to specialist agents
 import sys
 sys.path.append('/app')
 from base_agent import BaseAgent, AgentConfig
-from typing import Any, Dict, List, Optional
+from typing import Any, Optional
 import httpx
 import json
 import os
@@ -96,7 +96,7 @@ Return structured JSON with:
 }}
 """
     
-    async def process_task(self, task: str, context: Dict[str, Any], requires_approval: bool = False) -> Any:
+    async def process_task(self, task: str, context: dict[str, Any], requires_approval: bool = False) -> Any:
         """
         Overrides BaseAgent.process_task so /execute actually reaches plan()
         instead of falling through to the generic LLM passthrough.
@@ -112,7 +112,7 @@ Return structured JSON with:
         task_id = context.get("task_id") or context.get("id") or str(uuid.uuid4())
         return await self.plan(task_id=task_id, task=task, context=context)
 
-    async def plan(self, task_id: str, task: str, context: Optional[Dict] = None) -> Dict:
+    async def plan(self, task_id: str, task: str, context: Optional[dict] = None) -> dict:
         """
         Create detailed plan and delegate to specialists
         """
@@ -190,7 +190,7 @@ Create a detailed breakdown with specific subtasks for each specialist agent."""
             "plan": plan
         }
     
-    async def delegate_tasks(self, parent_task_id: str, tasks: List[Dict]):
+    async def delegate_tasks(self, parent_task_id: str, tasks: list[dict]):
         """
         Send subtasks to specialist agents
         """

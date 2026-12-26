@@ -5,7 +5,7 @@ Specializes in generating neurodivergent-friendly development guides.
 """
 import os
 import sys
-from typing import Dict, Any
+from typing import Any
 
 sys.path.append("/app")
 from base_agent import BaseAgent, AgentConfig
@@ -16,7 +16,7 @@ class TipsTricksWriterAgent(BaseAgent):
         self.role = "Tips & Tricks Architect"
         self.backstory = "Expert in technical writing and neurodivergent-friendly UX. Built by Lyndz to fill the documentation gap."
 
-    async def process_task(self, task: str, context: Dict[str, Any], requires_approval: bool):
+    async def process_task(self, task: str, context: dict[str, Any], requires_approval: bool):
         """
         Specialized logic for generating Tips & Tricks guides.
         """
@@ -40,7 +40,7 @@ class TipsTricksWriterAgent(BaseAgent):
         
         return {"status": "completed", "title": f"Tips & Tricks: {task}", "output": guide_content}
 
-    async def generate_neurodivergent_guide(self, topic: str, rag_context: str, project_context: Dict[str, Any]):
+    async def generate_neurodivergent_guide(self, topic: str, rag_context: str, project_context: dict[str, Any]):
         """
         Uses the LLM to generate a chunked, bulleted, bolded guide.
         """

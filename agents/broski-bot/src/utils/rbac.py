@@ -3,7 +3,6 @@ Role-Based Access Control (RBAC) utility.
 Defines roles and permissions for secure orchestration endpoints.
 """
 from enum import Enum
-from typing import Dict, Set
 
 from src.config.logging import get_logger
 from src.core.exceptions import BroskiBotException
@@ -40,7 +39,7 @@ class RBACManager:
     """
     
     # Role to Permissions mapping
-    ROLE_PERMISSIONS: Dict[UserRole, Set[Permission]] = {
+    ROLE_PERMISSIONS: dict[UserRole, set[Permission]] = {
         UserRole.ADMIN: {
             Permission.QUEST_CREATE,
             Permission.QUEST_UPDATE,

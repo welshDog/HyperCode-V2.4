@@ -10,7 +10,6 @@ from __future__ import annotations
 
 import os
 from dataclasses import dataclass, field
-from typing import Optional
 
 import httpx
 
@@ -44,7 +43,7 @@ class Verdict:
     policy_version: str
     allowed_actions: list = field(default_factory=list)
     blocked_actions: list = field(default_factory=list)
-    event_id: Optional[str] = None
+    event_id: str | None = None
     shepherd_available: bool = True
     fail_closed: bool = False
 
@@ -58,7 +57,7 @@ _FAIL_CLOSED = Verdict(
     fail_closed=True,
 )
 
-_client: Optional[httpx.AsyncClient] = None
+_client: httpx.AsyncClient | None = None
 
 
 def _url() -> str:
@@ -97,7 +96,7 @@ async def healthy() -> bool:
         return False
 
 
-async def evaluate_plan(*, mission_id: str, plan_hash: str, action: str, target: Optional[str]) -> Verdict:
+async def evaluate_plan(*, mission_id: str, plan_hash: str, action: str, target: str | None) -> Verdict:
     """Ask Shepherd to evaluate this action; fail-closed on any timeout,
     non-200, unparseable body, or a body missing `decision`.
     """

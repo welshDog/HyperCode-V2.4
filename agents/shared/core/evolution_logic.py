@@ -4,7 +4,7 @@ Handles validation, deduplication, and persistence of improvement requests.
 """
 import logging
 import redis.asyncio as redis
-from typing import Optional, Tuple
+from typing import Optional
 from agents.shared.protocols.evolution import ImprovementRequest, EvolutionStatus
 
 logger = logging.getLogger("evolution.core")
@@ -16,7 +16,7 @@ class EvolutionProtocol:
         self.DEDUP_PREFIX = "dedup:improvement:"
         self.TTL_SECONDS = 86400  # 24 hours
 
-    async def submit_request(self, request: ImprovementRequest) -> Tuple[bool, str]:
+    async def submit_request(self, request: ImprovementRequest) -> tuple[bool, str]:
         """
         Validates and submits an improvement request.
         Returns (success, message_or_error).

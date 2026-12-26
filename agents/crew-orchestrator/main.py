@@ -25,7 +25,7 @@ from fastapi import (
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.security import APIKeyHeader
 from pydantic import BaseModel
-from typing import List, Dict, Optional, Any, Union
+from typing import Optional, Any, Union
 import httpx
 import json
 import logging
@@ -255,8 +255,8 @@ _smoke_redis_skip_total = Counter(
     "smoke_redis_skip_total", "Redis writes skipped by smoke endpoint"
 )
 
-_smoke_key_issued_at: Dict[str, datetime] = {}
-_smoke_key_revoked_at: Dict[str, datetime] = {}
+_smoke_key_issued_at: dict[str, datetime] = {}
+_smoke_key_revoked_at: dict[str, datetime] = {}
 
 _smoke_request_total.labels(mode="noop", result="pass").inc(0)
 _smoke_redis_skip_total.inc(0)
@@ -338,7 +338,7 @@ class TaskDefinition(BaseModel):
     type: str
     description: str
     agent: Optional[str] = None
-    agents: Optional[List[str]] = None
+    agents: Optional[list[str]] = None
     requires_approval: bool = True
     workflow: Optional[str] = None
 
@@ -349,7 +349,7 @@ class ExecuteRequest(BaseModel):
     type: Optional[str] = None
     description: Optional[str] = None
     agent: Optional[str] = None
-    agents: Optional[List[str]] = None
+    agents: Optional[list[str]] = None
     agent_type: Optional[str] = None
     task_id: Optional[str] = None
     requires_approval: Optional[bool] = None
@@ -360,7 +360,7 @@ class AgentTaskRequest(BaseModel):
     task: Optional[str] = None
     description: Optional[str] = None
     type: str = "generic"
-    context: Optional[Dict[str, Any]] = None
+    context: Optional[dict[str, Any]] = None
     agent: Optional[str] = None
     requires_approval: bool = False
 
@@ -393,7 +393,7 @@ class SmokeResponse(BaseModel):
     agent_latency_ms: Optional[float] = None
     healthy: Optional[int] = None
     total: Optional[int] = None
-    agents: Optional[Dict[str, SmokeAgentResult]] = None
+    agents: Optional[dict[str, SmokeAgentResult]] = None
     timestamp: str
 
 
@@ -482,7 +482,7 @@ def _agent_self_key() -> str:
 
 
 async def _publish_core_event(
-    channel: str, task_id: str, event_status: str, payload: Optional[Dict[str, Any]] = None
+    channel: str, task_id: str, event_status: str, payload: Optional[dict[str, Any]] = None
 ) -> bool:
     """Mirror a lifecycle event to core's POST /api/v1/events, authenticated
     as crew-orchestrator via X-Agent-Key (per-agent identity + rate limit).
@@ -512,7 +512,7 @@ async def _publish_core_event(
         return False
 
 
-async def _fetch_routed_skills(description: str, limit: int = 5) -> List[Dict[str, Any]]:
+async def _fetch_routed_skills(description: str, limit: int = 5) -> list[dict[str, Any]]:
     """Graph-aware skill routing — ask the Brain bridge which HYPER-SILLs fit
     this task. Deterministic graph walk on :3302, no LLM call. Fail-open:
     bridge down = empty list, agents run without routed skills."""
@@ -531,7 +531,7 @@ async def _fetch_routed_skills(description: str, limit: int = 5) -> List[Dict[st
     return []
 
 
-def _routed_skills_block(skills: List[Dict[str, Any]]) -> str:
+def _routed_skills_block(skills: list[dict[str, Any]]) -> str:
     """Render routed skills as a prompt block agents can act on."""
     if not skills:
         return ""
@@ -548,7 +548,7 @@ def _routed_skills_block(skills: List[Dict[str, Any]]) -> str:
 
 async def _safety_check_dispatch(
     agent_name: str, task_type: Optional[str], task_id: str, description: str
-) -> Optional[Dict[str, Any]]:
+) -> Optional[dict[str, Any]]:
     """Consult Safety Shepherd before dispatching to an agent (P0-2).
 
     Returns None to proceed. In enforce mode a BLOCK returns a terminal result
@@ -1077,7 +1077,7 @@ async def execute_smoke(
         _smoke_request_total.labels(mode=mode, result="fail").inc()
         raise HTTPException(status_code=422, detail="Invalid mode")
 
-    targets: Dict[str, str] = {}
+    targets: dict[str, str] = {}
     if request.agent:
         key = request.agent.replace("-", "_")
         url = settings.agents.get(key)
@@ -1133,7 +1133,7 @@ async def execute_smoke(
 
 
 # --- WEBSOCKET FOR APPROVALS ---
-connected_dashboards: List[WebSocket] = []
+connected_dashboards: list[WebSocket] = []
 _dashboards_lock = asyncio.Lock()
 
 # --- WEBSOCKETS ---
@@ -1141,7 +1141,7 @@ _dashboards_lock = asyncio.Lock()
 
 class ConnectionManager:
     def __init__(self):
-        self.active_connections: List[WebSocket] = []
+        self.active_connections: list[WebSocket] = []
 
     async def connect(self, websocket: WebSocket) -> bool:
         expected = settings.api_key
@@ -1302,7 +1302,7 @@ async def websocket_approvals(websocket: WebSocket):
 
 @app.post("/approvals/respond")
 async def respond_to_approval(
-    response: Dict[str, Any],
+    response: dict[str, Any],
     api_key: str = Depends(require_api_key),
 ):
     """Endpoint for Dashboard to approve/reject tasks"""

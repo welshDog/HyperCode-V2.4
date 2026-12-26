@@ -4,7 +4,7 @@ Provides consistent, machine-readable logs for production environments.
 """
 import logging
 import sys
-from typing import Any, Dict
+from typing import Any
 
 import structlog
 from structlog.types import EventDict, Processor
@@ -115,7 +115,7 @@ class LoggerMixin:
         return self._logger
 
 
-def log_context(**kwargs: Any) -> Dict[str, Any]:
+def log_context(**kwargs: Any) -> dict[str, Any]:
     """
     Create a context dictionary for structured logging.
     

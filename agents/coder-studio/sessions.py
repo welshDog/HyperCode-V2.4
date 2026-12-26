@@ -22,7 +22,7 @@ import threading
 import time
 from dataclasses import dataclass, field
 from enum import Enum
-from typing import Any, Optional
+from typing import Any
 
 from worktree import Worktree
 
@@ -100,11 +100,11 @@ class Session:
     # Created lazily by the background run — a fresh worktree on a big
     # bind-mounted repo can take 10s+, far too long to block the POST that
     # starts the session. Until then the session is PENDING with no worktree.
-    worktree: Optional[Worktree] = None
+    worktree: Worktree | None = None
     status: Status = Status.PENDING
     events: list[Event] = field(default_factory=list)
-    diff: Optional[str] = None
-    merge_sha: Optional[str] = None
+    diff: str | None = None
+    merge_sha: str | None = None
     pending_approvals: dict[str, "Approval"] = field(default_factory=dict)
     # Stable per-session token so a replayed merge is a no-op, not a double-apply.
     idempotency_key: str = field(default_factory=lambda: secrets.token_hex(8))
@@ -170,14 +170,14 @@ class SessionStore:
                         break
                     del self._sessions[sid]
 
-    def create(self, prompt: str, worktree: Optional[Worktree] = None) -> Session:
+    def create(self, prompt: str, worktree: Worktree | None = None) -> Session:
         session = Session(id=f"cs_{secrets.token_hex(6)}", prompt=prompt, worktree=worktree)
         with self._lock:
             self._evict()
             self._sessions[session.id] = session
         return session
 
-    def get(self, session_id: str) -> Optional[Session]:
+    def get(self, session_id: str) -> Session | None:
         with self._lock:
             return self._sessions.get(session_id)
 
