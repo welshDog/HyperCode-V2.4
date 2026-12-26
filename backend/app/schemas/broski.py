@@ -2,7 +2,7 @@
 from __future__ import annotations
 
 from datetime import datetime
-from typing import Optional, Any
+from typing import Any
 
 from pydantic import BaseModel, ConfigDict
 
@@ -20,7 +20,7 @@ class WalletResponse(BaseModel):
     level: int
     level_name: str
     created_at: datetime
-    updated_at: Optional[datetime] = None
+    updated_at: datetime | None = None
 
 
 class DiscordBalanceResponse(BaseModel):
@@ -41,7 +41,7 @@ class TransactionResponse(BaseModel):
     amount: int
     type: TransactionType
     reason: str
-    meta: Optional[Any] = None
+    meta: Any | None = None
     created_at: datetime
 
 
@@ -62,7 +62,7 @@ class AchievementResponse(BaseModel):
     description: str
     xp_reward: int
     coin_reward: int
-    icon: Optional[str] = None
+    icon: str | None = None
 
 
 class UserAchievementResponse(BaseModel):

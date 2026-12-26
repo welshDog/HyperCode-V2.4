@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 from datetime import datetime, timezone
-from typing import Any, NamedTuple, Optional
+from typing import Any, NamedTuple
 
 from sqlalchemy.orm import Session
 
@@ -24,7 +24,7 @@ class OpenRun(NamedTuple):
     flow_name: str
     status: str
     history: list[dict[str, Any]]
-    last_activity: Optional[datetime]  # updated_at, else created_at; may be tz-naive (SQLite)
+    last_activity: datetime | None  # updated_at, else created_at; may be tz-naive (SQLite)
 
 
 def load_open_runs(db: Session) -> list[OpenRun]:
@@ -48,8 +48,8 @@ def store_decision(
     *,
     approved: bool,
     by: str,
-    node: Optional[str],
-    plan_hash: Optional[str] = None,
+    node: str | None,
+    plan_hash: str | None = None,
 ) -> bool:
     """Persist an approval decision for the runner to pick up. False if one is already pending.
 
@@ -73,7 +73,7 @@ def finish_run_row(
     db: Session,
     run: HyperFlowRun,
     status: HyperFlowRunStatus,
-    error: Optional[str],
+    error: str | None,
 ) -> None:
     """Terminate a run directly in Postgres (used when no live runner owns it)."""
     state = dict(run.state or {})
@@ -97,7 +97,7 @@ def finish_run_row(
     db.commit()
 
 
-def pause_info(run: HyperFlowRun) -> Optional[dict[str, Any]]:
+def pause_info(run: HyperFlowRun) -> dict[str, Any] | None:
     """The pause record stored with the run (who, when, and a snapshot of where it was), or None."""
     info = ((run.state or {}).get("context") or {}).get("paused")
     return info if isinstance(info, dict) else None
@@ -118,7 +118,7 @@ def set_paused(
     return True
 
 
-def clear_paused(db: Session, run: HyperFlowRun) -> Optional[dict[str, Any]]:
+def clear_paused(db: Session, run: HyperFlowRun) -> dict[str, Any] | None:
     """Remove the pause record and return it (None if the run was not paused)."""
     old = pause_info(run)
     if old is None:

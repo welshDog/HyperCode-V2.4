@@ -6,7 +6,7 @@ at most five summary lines, exactly one next action, details collapsed.
 
 from __future__ import annotations
 
-from typing import Any, Optional
+from typing import Any
 
 from app.crew.agui import node_label
 from app.crew.calm_card import MAX_LINE, MAX_TLDR_LINES, CalmCard, CardStatus
@@ -27,7 +27,7 @@ def _fit(text: str, limit: int = MAX_LINE) -> str:
     return one_line if len(one_line) <= limit else one_line[: limit - 1] + "…"
 
 
-def _guard_data(history: list[dict[str, Any]]) -> Optional[dict[str, Any]]:
+def _guard_data(history: list[dict[str, Any]]) -> dict[str, Any] | None:
     for entry in reversed(history):
         if not isinstance(entry, dict):
             continue
@@ -74,8 +74,8 @@ def calm_card_for_run(
     run_id: str,
     run_status: str,
     history: list[dict[str, Any]],
-    current_node: Optional[str],
-    error: Optional[str],
+    current_node: str | None,
+    error: str | None,
     at_gate: bool,
     paused: bool = False,
 ) -> CalmCard:

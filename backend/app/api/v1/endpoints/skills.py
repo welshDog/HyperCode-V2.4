@@ -11,7 +11,6 @@ import json
 import logging
 import re
 from pathlib import Path
-from typing import Optional
 
 import yaml  # type: ignore[import-untyped]  # no stub package installed for PyYAML
 from fastapi import APIRouter
@@ -43,10 +42,10 @@ class SkillMatch(BaseModel):
 class SkillSearchResponse(BaseModel):
     matches: list[SkillMatch]
     usedFallback: bool
-    error: Optional[str] = None
+    error: str | None = None
 
 
-def _parse_skill_md(path: Path) -> Optional[dict]:
+def _parse_skill_md(path: Path) -> dict | None:
     """Parse one SKILL.md's YAML frontmatter into {"name", "description"};
     returns None (and logs) for anything unusable rather than raising."""
     try:

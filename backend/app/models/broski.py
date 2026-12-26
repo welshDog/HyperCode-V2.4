@@ -3,7 +3,6 @@ from __future__ import annotations
 
 import enum
 from datetime import date, datetime
-from typing import Optional
 
 from sqlalchemy import (
     Boolean,
@@ -60,10 +59,10 @@ class BROskiWallet(Base):
     xp: Mapped[int] = mapped_column(Integer, default=0, nullable=False)
     level: Mapped[int] = mapped_column(Integer, default=1, nullable=False)
     level_name: Mapped[str] = mapped_column(String, default="BROski Recruit", nullable=False)
-    last_daily_login: Mapped[Optional[datetime]] = mapped_column(DateTime(timezone=True), nullable=True)
-    last_first_task_date: Mapped[Optional[datetime]] = mapped_column(DateTime(timezone=True), nullable=True)
+    last_daily_login: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+    last_first_task_date: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
-    updated_at: Mapped[Optional[datetime]] = mapped_column(DateTime(timezone=True), onupdate=func.now())
+    updated_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), onupdate=func.now())
 
     transactions: Mapped[list[BROskiTransaction]] = relationship(back_populates="wallet", cascade="all, delete-orphan")
     earned_achievements: Mapped[list[BROskiUserAchievement]] = relationship(back_populates="wallet", cascade="all, delete-orphan")
@@ -77,7 +76,7 @@ class BROskiTransaction(Base):
     amount: Mapped[int] = mapped_column(Integer, nullable=False)
     type: Mapped[TransactionType] = mapped_column(Enum(TransactionType), nullable=False)
     reason: Mapped[str] = mapped_column(String(255), nullable=False)
-    meta: Mapped[Optional[dict]] = mapped_column(JSON, nullable=True)
+    meta: Mapped[dict | None] = mapped_column(JSON, nullable=True)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
 
     wallet: Mapped[BROskiWallet] = relationship(back_populates="transactions")
@@ -92,7 +91,7 @@ class BROskiAchievement(Base):
     description: Mapped[str] = mapped_column(Text, nullable=False)
     xp_reward: Mapped[int] = mapped_column(Integer, default=0)
     coin_reward: Mapped[int] = mapped_column(Integer, default=0)
-    icon: Mapped[Optional[str]] = mapped_column(String(32), nullable=True)
+    icon: Mapped[str | None] = mapped_column(String(32), nullable=True)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
 
     earned_by: Mapped[list[BROskiUserAchievement]] = relationship(back_populates="achievement")
@@ -122,9 +121,9 @@ class CourseSyncEvent(Base):
 
     id: Mapped[int] = mapped_column(Integer, primary_key=True, index=True)
     source_id: Mapped[str] = mapped_column(Text, nullable=False, index=True)
-    discord_id: Mapped[Optional[str]] = mapped_column(String(32), nullable=True, index=True)
+    discord_id: Mapped[str | None] = mapped_column(String(32), nullable=True, index=True)
     tokens_awarded: Mapped[int] = mapped_column(Integer, nullable=False)
-    reason: Mapped[Optional[str]] = mapped_column(String(255), nullable=True)
+    reason: Mapped[str | None] = mapped_column(String(255), nullable=True)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
 
 
@@ -139,12 +138,12 @@ class QuestSettlement(Base):
     source_id: Mapped[str] = mapped_column(String(128), nullable=False, index=True)
     run_id: Mapped[str] = mapped_column(String(36), nullable=False, index=True)
     quest_id: Mapped[str] = mapped_column(String(64), nullable=False)
-    user_id: Mapped[Optional[int]] = mapped_column(Integer, ForeignKey("users.id"), nullable=True, index=True)
+    user_id: Mapped[int | None] = mapped_column(Integer, ForeignKey("users.id"), nullable=True, index=True)
     status: Mapped[str] = mapped_column(String(16), nullable=False)
     xp: Mapped[int] = mapped_column(Integer, nullable=False, default=0)
     coins: Mapped[int] = mapped_column(Integer, nullable=False, default=0)
     reason: Mapped[str] = mapped_column(String(255), nullable=False, default="")
-    bundle_hash: Mapped[Optional[str]] = mapped_column(String(80), nullable=True)
+    bundle_hash: Mapped[str | None] = mapped_column(String(80), nullable=True)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now(), nullable=False)
 
 
@@ -155,7 +154,7 @@ class DiscordIdempotencyKey(Base):
     id: Mapped[int] = mapped_column(Integer, primary_key=True, index=True)
     idempotency_key: Mapped[str] = mapped_column(Text, nullable=False, index=True)
     request_hash: Mapped[str] = mapped_column(String(64), nullable=False)
-    action: Mapped[Optional[str]] = mapped_column(String(64), nullable=True)
+    action: Mapped[str | None] = mapped_column(String(64), nullable=True)
     response_json: Mapped[str] = mapped_column(Text, nullable=False)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
 
@@ -168,23 +167,23 @@ class FocusSession(Base):
     discord_id: Mapped[str] = mapped_column(String(32), nullable=False, index=True)
 
     started_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
-    ended_at: Mapped[Optional[datetime]] = mapped_column(DateTime(timezone=True), nullable=True, index=True)
-    minutes: Mapped[Optional[int]] = mapped_column(Integer, nullable=True)
+    ended_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True, index=True)
+    minutes: Mapped[int | None] = mapped_column(Integer, nullable=True)
 
     baseline_ready: Mapped[bool] = mapped_column(Boolean, default=False, nullable=False)
-    baseline_score: Mapped[Optional[int]] = mapped_column(Integer, nullable=True)
-    baseline_grade: Mapped[Optional[str]] = mapped_column(String(4), nullable=True)
-    baseline_counts: Mapped[Optional[dict]] = mapped_column(JSON, nullable=True)
-    baseline_scanned_at: Mapped[Optional[datetime]] = mapped_column(DateTime(timezone=True), nullable=True)
+    baseline_score: Mapped[int | None] = mapped_column(Integer, nullable=True)
+    baseline_grade: Mapped[str | None] = mapped_column(String(4), nullable=True)
+    baseline_counts: Mapped[dict | None] = mapped_column(JSON, nullable=True)
+    baseline_scanned_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
 
-    end_score: Mapped[Optional[int]] = mapped_column(Integer, nullable=True)
-    end_grade: Mapped[Optional[str]] = mapped_column(String(4), nullable=True)
-    end_counts: Mapped[Optional[dict]] = mapped_column(JSON, nullable=True)
-    end_scanned_at: Mapped[Optional[datetime]] = mapped_column(DateTime(timezone=True), nullable=True)
+    end_score: Mapped[int | None] = mapped_column(Integer, nullable=True)
+    end_grade: Mapped[str | None] = mapped_column(String(4), nullable=True)
+    end_counts: Mapped[dict | None] = mapped_column(JSON, nullable=True)
+    end_scanned_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
 
     delta_available: Mapped[bool] = mapped_column(Boolean, default=False, nullable=False)
-    delta_score: Mapped[Optional[int]] = mapped_column(Integer, nullable=True)
-    delta_counts: Mapped[Optional[dict]] = mapped_column(JSON, nullable=True)
+    delta_score: Mapped[int | None] = mapped_column(Integer, nullable=True)
+    delta_counts: Mapped[dict | None] = mapped_column(JSON, nullable=True)
     coins_awarded: Mapped[int] = mapped_column(Integer, default=0, nullable=False)
 
 
@@ -199,14 +198,14 @@ class ModAction(Base):
     id: Mapped[int] = mapped_column(Integer, primary_key=True, index=True)
     action_type: Mapped[str] = mapped_column(String(16), nullable=False)
     target_discord_id: Mapped[str] = mapped_column(String(32), nullable=False, index=True)
-    target_username: Mapped[Optional[str]] = mapped_column(String(128), nullable=True)
+    target_username: Mapped[str | None] = mapped_column(String(128), nullable=True)
     severity: Mapped[str] = mapped_column(String(8), nullable=False)
     reason: Mapped[str] = mapped_column(String(255), nullable=False)
-    evidence: Mapped[Optional[dict]] = mapped_column(JSON, nullable=True)
+    evidence: Mapped[dict | None] = mapped_column(JSON, nullable=True)
     status: Mapped[str] = mapped_column(String(16), default="auto_done", nullable=False, index=True)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
-    executes_at: Mapped[Optional[datetime]] = mapped_column(DateTime(timezone=True), nullable=True)
-    resolved_at: Mapped[Optional[datetime]] = mapped_column(DateTime(timezone=True), nullable=True)
+    executes_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+    resolved_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
 
 
 class DailyMissionClaim(Base):
@@ -226,5 +225,5 @@ class DailyMissionClaim(Base):
     mission_slug: Mapped[str] = mapped_column(String(64), nullable=False, index=True)
     awarded: Mapped[bool] = mapped_column(Boolean, default=False, nullable=False)
     coins_awarded: Mapped[int] = mapped_column(Integer, default=0, nullable=False)
-    focus_session_id: Mapped[Optional[int]] = mapped_column(Integer, nullable=True)
+    focus_session_id: Mapped[int | None] = mapped_column(Integer, nullable=True)
     claimed_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())

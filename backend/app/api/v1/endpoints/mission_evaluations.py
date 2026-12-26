@@ -12,7 +12,7 @@ docs/superpowers/specs/2026-08-21-mission-evaluator-design.md §4-6.
 """
 from __future__ import annotations
 
-from typing import Any, Optional
+from typing import Any
 
 from fastapi import APIRouter, Depends, Query
 from sqlalchemy.orm import Session
@@ -46,7 +46,7 @@ def run(
 
 @router.get("")
 def list_evaluations(
-    verdict: Optional[str] = Query(None),
+    verdict: str | None = Query(None),
     limit: int = Query(50, ge=1, le=500),
     offset: int = Query(0, ge=0),
     db: Session = Depends(get_db),

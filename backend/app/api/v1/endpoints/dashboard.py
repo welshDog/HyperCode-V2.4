@@ -1,4 +1,4 @@
-from typing import Any, List
+from typing import Any
 import json
 import uuid
 from datetime import datetime, timezone
@@ -202,7 +202,7 @@ def execute_command(
         "task_id": task.id
     }
 
-@router.get("/logs", response_model=List[LogEntry])
+@router.get("/logs", response_model=list[LogEntry])
 def get_dashboard_logs(
     db: Session = Depends(get_db),
     skip: int = 0, 

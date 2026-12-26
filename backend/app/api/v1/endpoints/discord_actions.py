@@ -3,7 +3,7 @@ from __future__ import annotations
 import hmac
 import json
 from datetime import datetime, timedelta, timezone
-from typing import Any, Literal, Optional
+from typing import Any, Literal
 
 import httpx
 from fastapi import APIRouter, BackgroundTasks, Depends, Header, HTTPException
@@ -36,9 +36,9 @@ class DiscordContext(BaseModel):
     model_config = ConfigDict(extra="allow")
 
     user_id: str
-    username: Optional[str] = None
-    guild_id: Optional[str] = None
-    channel_id: Optional[str] = None
+    username: str | None = None
+    guild_id: str | None = None
+    channel_id: str | None = None
     interaction_id: str
 
 
@@ -71,7 +71,7 @@ class DiscordActionRequest(BaseModel):
     payload: dict[str, Any] = Field(default_factory=dict)
 
 
-def _require_bot_auth(authorization: Optional[str] = Header(default=None)) -> None:
+def _require_bot_auth(authorization: str | None = Header(default=None)) -> None:
     value = (authorization or "").strip()
     if not value.lower().startswith("bearer "):
         raise HTTPException(status_code=401, detail="Authorization: Bearer required")
@@ -586,7 +586,7 @@ def _idempotency_lookup(
     idempotency_key: str,
     request_hash: str,
     db: Session,
-) -> tuple[Optional[dict[str, Any]], bool]:
+) -> tuple[dict[str, Any] | None, bool]:
     existing = (
         db.query(DiscordIdempotencyKey)
         .filter(DiscordIdempotencyKey.idempotency_key == idempotency_key)

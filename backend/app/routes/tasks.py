@@ -18,7 +18,6 @@ import datetime
 import json
 import logging
 import uuid
-from typing import List, Optional
 
 import redis.asyncio as aioredis
 from fastapi import APIRouter, Depends, HTTPException
@@ -42,32 +41,32 @@ EVENTS_LIST    = "hypercode:events"
 class TaskOut(BaseModel):
     id: int
     title: str
-    description: Optional[str] = None
+    description: str | None = None
     status: str
     priority: str
     source: str
     created_at: str
-    updated_at: Optional[str] = None
+    updated_at: str | None = None
 
     model_config = ConfigDict(from_attributes=True)
 
 
 class TaskCreate(BaseModel):
     title: str
-    description: Optional[str] = None
+    description: str | None = None
     priority: str = "medium"
     source: str = "manual"
 
 
 class TaskUpdate(BaseModel):
-    title: Optional[str] = None
-    description: Optional[str] = None
-    status: Optional[str] = None
-    priority: Optional[str] = None
+    title: str | None = None
+    description: str | None = None
+    status: str | None = None
+    priority: str | None = None
 
 
 class TaskListResponse(BaseModel):
-    tasks: List[TaskOut]
+    tasks: list[TaskOut]
     total: int
 
 
@@ -115,7 +114,7 @@ async def _publish_event(event_data: dict) -> None:
 def list_tasks(
     skip: int = 0,
     limit: int = 50,
-    status: Optional[str] = None,
+    status: str | None = None,
     db: Session = Depends(get_db),
 ) -> TaskListResponse:
     """List dashboard tasks. Optionally filter by status."""
@@ -207,7 +206,7 @@ def cancel_task(task_id: int, db: Session = Depends(get_db)) -> TaskOut:
 
 class AutoTaskResult(BaseModel):
     triggered: bool
-    task: Optional[TaskOut] = None
+    task: TaskOut | None = None
     reason: str
 
 

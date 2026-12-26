@@ -11,7 +11,7 @@ import asyncio
 import logging
 import re
 from datetime import datetime, timezone
-from typing import Any, Optional
+from typing import Any
 
 import httpx
 import redis.asyncio as aioredis
@@ -36,7 +36,7 @@ class RecoverSealError(RuntimeError):
     """A sealing precondition failed. Messages are short and contain no untrusted text."""
 
 
-def _last_data(history: list[dict[str, Any]], node_id: str) -> Optional[dict[str, Any]]:
+def _last_data(history: list[dict[str, Any]], node_id: str) -> dict[str, Any] | None:
     for entry in reversed(history):
         if entry.get("node") == node_id and entry.get("status") == "completed":
             data = (entry.get("result") or {}).get("data")
@@ -44,7 +44,7 @@ def _last_data(history: list[dict[str, Any]], node_id: str) -> Optional[dict[str
     return None
 
 
-def _last_result(history: list[dict[str, Any]], node_id: str) -> Optional[dict[str, Any]]:
+def _last_result(history: list[dict[str, Any]], node_id: str) -> dict[str, Any] | None:
     for entry in reversed(history):
         if entry.get("node") == node_id and entry.get("status") == "completed":
             return entry.get("result") or {}
@@ -63,7 +63,7 @@ async def _fetch_summaries() -> list[dict[str, Any]]:
     return data
 
 
-async def _get_detail(cid: str) -> Optional[dict[str, Any]]:
+async def _get_detail(cid: str) -> dict[str, Any] | None:
     if not isinstance(cid, str) or not _HEX_ID.fullmatch(cid):
         return None  # never build a URL path from anything but a Docker hex id
     try:

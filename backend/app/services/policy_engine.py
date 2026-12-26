@@ -7,7 +7,7 @@ Evaluates agent actions against policy rules and writes tamper-evident audit log
 import hashlib
 import json
 from dataclasses import dataclass
-from typing import Optional, List, Dict, Any
+from typing import Any
 from enum import Enum
 
 from asyncpg import Pool
@@ -27,17 +27,17 @@ class PolicyResult(str, Enum):
 
 @dataclass
 class PolicyCheck:
-    agent_id: Optional[str]
-    task_id: Optional[str]
+    agent_id: str | None
+    task_id: str | None
     action: str
-    data_domain: Optional[str]
-    details: Optional[Dict[str, Any]] = None
+    data_domain: str | None
+    details: dict[str, Any] | None = None
 
 
 @dataclass
 class PolicyDecision:
     result: PolicyResult
-    matched_rule_name: Optional[str]
+    matched_rule_name: str | None
     reason: str
 
 

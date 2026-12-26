@@ -7,7 +7,6 @@ import re
 import time
 from collections import deque
 from dataclasses import dataclass
-from typing import Deque, Dict, Tuple
 
 from fastapi import Request
 from fastapi.responses import JSONResponse
@@ -101,12 +100,12 @@ class RateLimitMiddleware(BaseHTTPMiddleware):
         app,
         *,
         config: RateLimitConfig,
-        exempt_paths: Tuple[str, ...] = (),
+        exempt_paths: tuple[str, ...] = (),
     ):
         super().__init__(app)
         self._config = config
         self._exempt_paths = exempt_paths
-        self._events: Dict[Tuple[str, str], Deque[float]] = {}
+        self._events: dict[tuple[str, str], deque[float]] = {}
         self._lock = asyncio.Lock()
 
     def _evict_stale_keys(self, window_start: float) -> None:

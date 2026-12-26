@@ -23,7 +23,7 @@ from __future__ import annotations
 
 import enum
 from pathlib import Path
-from typing import Any, Optional
+from typing import Any
 
 import yaml
 from pydantic import BaseModel, Field, model_validator
@@ -53,22 +53,22 @@ class SafetyHint(BaseModel):
     human approval). Absent → the node is treated as a benign 'generic' action.
     """
     category: str = "generic"  # docker | http_external | file_write | stripe | discord | generic
-    tool: Optional[str] = None
-    target: Optional[str] = None
-    domain: Optional[str] = None
+    tool: str | None = None
+    target: str | None = None
+    domain: str | None = None
 
 
 class FlowNode(BaseModel):
     id: str
     type: NodeType
     # agent_role → agent name; tool → tool name. Ignored for approval gates.
-    agent: Optional[str] = None
-    tool: Optional[str] = None
+    agent: str | None = None
+    tool: str | None = None
     params: dict[str, Any] = Field(default_factory=dict)
     # When set, the node result is "green" only if result[success_key] is truthy.
     success_key: str = "ok"
     # Optional Safety Shepherd policy hint (see SafetyHint).
-    safety: Optional[SafetyHint] = None
+    safety: SafetyHint | None = None
     # Recovery: True = safe to re-run this node after a core restart interrupted it.
     idempotent: bool = False
 
@@ -87,10 +87,10 @@ class FlowEdge(BaseModel):
     src: str = Field(alias="from")
     dst: str = Field(alias="to")
     # Traverse only when the source result's success matches this (None = always).
-    condition: Optional[bool] = None
-    retry: Optional[RetryPolicy] = None
-    fallback: Optional[str] = None
-    loop: Optional[LoopPolicy] = None
+    condition: bool | None = None
+    retry: RetryPolicy | None = None
+    fallback: str | None = None
+    loop: LoopPolicy | None = None
 
     model_config = {"populate_by_name": True}
 

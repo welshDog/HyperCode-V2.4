@@ -5,7 +5,6 @@ Call: spawn_agent("coder-agent", task_context="analyze this code")
 
 import redis
 import json
-from typing import Optional
 import logging
 
 logger = logging.getLogger(__name__)
@@ -19,7 +18,7 @@ class AgentSpawner:
     def spawn_agent(
         self,
         agent_name: str,
-        task_context: Optional[str] = None,
+        task_context: str | None = None,
         priority: str = "normal",
         timeout_seconds: int = 120,
     ) -> bool:

@@ -2,7 +2,7 @@ from __future__ import annotations
 
 import json
 import re
-from typing import Any, Optional
+from typing import Any
 
 import redis.asyncio as aioredis
 from fastapi import APIRouter, Depends, Header, HTTPException, Request
@@ -33,8 +33,8 @@ RATE_LIMIT_MAX_REQUESTS = 10
 
 class HyperFileRef(BaseModel):
     path: str = Field(min_length=1, max_length=4096)
-    line_start: Optional[int] = Field(default=None, ge=1)
-    line_end: Optional[int] = Field(default=None, ge=1)
+    line_start: int | None = Field(default=None, ge=1)
+    line_end: int | None = Field(default=None, ge=1)
 
 
 class HyperMessage(BaseModel):
@@ -104,8 +104,8 @@ async def _enforce_rate_limit(r: aioredis.Redis, request: Request) -> None:
 async def hypersync_handoff(
     request: Request,
     state: HyperSyncState,
-    idempotency_key: Optional[str] = Header(default=None, alias="Idempotency-Key"),
-    x_idempotency_key: Optional[str] = Header(default=None, alias="X-Idempotency-Key"),
+    idempotency_key: str | None = Header(default=None, alias="Idempotency-Key"),
+    x_idempotency_key: str | None = Header(default=None, alias="X-Idempotency-Key"),
     current_user=Depends(deps.get_optional_current_user),
 ) -> Any:
     master_key = _require_master_key()

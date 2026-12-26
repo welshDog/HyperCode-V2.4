@@ -9,7 +9,7 @@ from __future__ import annotations
 
 import json
 import logging
-from typing import Any, Optional
+from typing import Any
 
 from fastapi import APIRouter, Depends, HTTPException, Query
 from sqlalchemy.orm import Session
@@ -39,7 +39,7 @@ async def generate_plan(
         default=False,
         description="When true, save the plan to the associated Task's output field.",
     ),
-    task_id: Optional[int] = Query(
+    task_id: int | None = Query(
         default=None,
         description="Task ID to attach the plan to (required when persist=True).",
     ),

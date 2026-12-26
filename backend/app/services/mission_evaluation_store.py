@@ -7,7 +7,7 @@ docs/superpowers/specs/2026-08-21-mission-evaluator-design.md §4-6.
 """
 from __future__ import annotations
 
-from typing import Any, Optional
+from typing import Any
 
 from sqlalchemy.orm import Session
 
@@ -63,7 +63,7 @@ def run_evaluation(db: Session) -> dict[str, int]:
 def list_evaluations(
     db: Session,
     *,
-    verdict: Optional[str] = None,
+    verdict: str | None = None,
     limit: int = 50,
     offset: int = 0,
 ) -> tuple[int, list[MissionEvaluation]]:

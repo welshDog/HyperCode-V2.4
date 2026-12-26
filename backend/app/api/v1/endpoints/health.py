@@ -3,7 +3,7 @@ from fastapi import APIRouter, Depends
 from sqlalchemy.orm import Session
 from sqlalchemy import text
 from pydantic import BaseModel
-from typing import Dict, Any
+from typing import Any
 import redis as redis_lib
 
 from app.db.session import get_db
@@ -16,7 +16,7 @@ router = APIRouter()
 class HealthStatus(BaseModel):
     status: str  # 'healthy' | 'degraded' | 'unhealthy'
     version: str
-    checks: Dict[str, Any]
+    checks: dict[str, Any]
 
 
 def _check_postgres(db: Session) -> dict:

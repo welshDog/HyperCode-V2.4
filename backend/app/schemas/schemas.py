@@ -1,4 +1,4 @@
-from typing import Annotated, Optional
+from typing import Annotated
 from pydantic import BaseModel, ConfigDict, EmailStr, Field
 from datetime import datetime
 from enum import Enum
@@ -23,21 +23,21 @@ class TaskStatus(str, Enum):
 # --- USER SCHEMAS ---
 class UserBase(BaseModel):
     email: EmailStr
-    full_name: Optional[str] = None
-    discord_id: Optional[str] = None
-    is_active: Optional[bool] = True
-    role: Optional[UserRole] = UserRole.DEVELOPER
+    full_name: str | None = None
+    discord_id: str | None = None
+    is_active: bool | None = True
+    role: UserRole | None = UserRole.DEVELOPER
 
 class UserCreate(UserBase):
     password: Annotated[str, Field(min_length=12, max_length=128)]
 
 class UserUpdate(UserBase):
-    password: Optional[str] = None
+    password: str | None = None
 
 class UserInDBBase(UserBase):
     id: int
     created_at: datetime
-    updated_at: Optional[datetime] = None
+    updated_at: datetime | None = None
 
     model_config = ConfigDict(from_attributes=True)
 
@@ -50,8 +50,8 @@ class UserInDB(UserInDBBase):
 # --- PROJECT SCHEMAS ---
 class ProjectBase(BaseModel):
     name: Annotated[str, Field(min_length=1, max_length=120)]
-    description: Optional[Annotated[str, Field(max_length=5000)]] = None
-    status: Optional[ProjectStatus] = ProjectStatus.DRAFT
+    description: Annotated[str, Field(max_length=5000)] | None = None
+    status: ProjectStatus | None = ProjectStatus.DRAFT
 
 class ProjectCreate(ProjectBase):
     pass
@@ -63,40 +63,40 @@ class Project(ProjectBase):
     id: int
     owner_id: int
     created_at: datetime
-    updated_at: Optional[datetime] = None
+    updated_at: datetime | None = None
 
     model_config = ConfigDict(from_attributes=True)
 
 # --- TASK SCHEMAS ---
 class TaskBase(BaseModel):
     title: Annotated[str, Field(min_length=1, max_length=200)]
-    description: Optional[Annotated[str, Field(max_length=20000)]] = None
-    output: Optional[Annotated[str, Field(max_length=200000)]] = None
-    status: Optional[TaskStatus] = TaskStatus.TODO
-    priority: Optional[Annotated[str, Field(max_length=32)]] = "medium"
+    description: Annotated[str, Field(max_length=20000)] | None = None
+    output: Annotated[str, Field(max_length=200000)] | None = None
+    status: TaskStatus | None = TaskStatus.TODO
+    priority: Annotated[str, Field(max_length=32)] | None = "medium"
 
 class TaskCreate(TaskBase):
     project_id: int
-    assignee_id: Optional[int] = None
-    type: Optional[Annotated[str, Field(max_length=32)]] = "general"
-    generate_plan: Optional[bool] = False  # 🗺️ When True, run planning pipeline before dispatch
+    assignee_id: int | None = None
+    type: Annotated[str, Field(max_length=32)] | None = "general"
+    generate_plan: bool | None = False  # 🗺️ When True, run planning pipeline before dispatch
 
 class TaskUpdate(BaseModel):
-    title: Optional[Annotated[str, Field(min_length=1, max_length=200)]] = None
-    description: Optional[Annotated[str, Field(max_length=20000)]] = None
-    output: Optional[Annotated[str, Field(max_length=200000)]] = None
-    status: Optional[TaskStatus] = None
-    priority: Optional[Annotated[str, Field(max_length=32)]] = None
-    project_id: Optional[int] = None
-    assignee_id: Optional[int] = None
-    type: Optional[Annotated[str, Field(max_length=32)]] = None
+    title: Annotated[str, Field(min_length=1, max_length=200)] | None = None
+    description: Annotated[str, Field(max_length=20000)] | None = None
+    output: Annotated[str, Field(max_length=200000)] | None = None
+    status: TaskStatus | None = None
+    priority: Annotated[str, Field(max_length=32)] | None = None
+    project_id: int | None = None
+    assignee_id: int | None = None
+    type: Annotated[str, Field(max_length=32)] | None = None
 
 class Task(TaskBase):
     id: int
     project_id: int
-    assignee_id: Optional[int] = None
+    assignee_id: int | None = None
     created_at: datetime
-    updated_at: Optional[datetime] = None
+    updated_at: datetime | None = None
 
     model_config = ConfigDict(from_attributes=True)
 
@@ -106,4 +106,4 @@ class Token(BaseModel):
     token_type: str
 
 class TokenPayload(BaseModel):
-    sub: Optional[str] = None
+    sub: str | None = None

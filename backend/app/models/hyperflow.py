@@ -9,7 +9,7 @@ from __future__ import annotations
 
 import enum
 from datetime import datetime
-from typing import Any, Optional
+from typing import Any
 
 from sqlalchemy import DateTime, Integer, String
 from sqlalchemy.dialects.postgresql import JSONB
@@ -37,7 +37,7 @@ class HyperFlowRun(Base):
     status:       Mapped[str]           = mapped_column(
         String(24), nullable=False, server_default=HyperFlowRunStatus.RUNNING.value, index=True
     )
-    current_node: Mapped[Optional[str]] = mapped_column(String(128), nullable=True)
+    current_node: Mapped[str | None] = mapped_column(String(128), nullable=True)
     # { "history": [ {node, type, status, result, ts}, ... ], "context": {...} }
     state:        Mapped[dict[str, Any]] = mapped_column(
         JSONB().with_variant(SQLiteJSON(), "sqlite"), nullable=False, default=dict
@@ -45,9 +45,9 @@ class HyperFlowRun(Base):
     created_at:   Mapped[datetime]      = mapped_column(
         DateTime(timezone=True), server_default=func.now(), nullable=False
     )
-    updated_at:   Mapped[Optional[datetime]] = mapped_column(
+    updated_at:   Mapped[datetime | None] = mapped_column(
         DateTime(timezone=True), server_default=func.now(), onupdate=func.now(), nullable=True
     )
-    completed_at: Mapped[Optional[datetime]] = mapped_column(
+    completed_at: Mapped[datetime | None] = mapped_column(
         DateTime(timezone=True), nullable=True
     )

@@ -7,7 +7,6 @@ import stripe
 import logging
 from fastapi import APIRouter, HTTPException, Request, Header
 from pydantic import BaseModel
-from typing import Optional
 from app.core.config import settings
 from app.services.stripe_service import (
     create_checkout_session,
@@ -27,13 +26,13 @@ class CheckoutRequest(BaseModel):
     price_id: str                       # "starter" | "builder" | "hyper" | "pro_monthly" |
                                         # "pro_yearly" | "hyper_monthly" | "hyper_yearly" |
                                         # "course_purchase" | raw Stripe price_xxx ID
-    user_id: Optional[str] = None
-    success_url: Optional[str] = "http://localhost:3000/success"
-    cancel_url: Optional[str] = "http://localhost:3000/cancel"
+    user_id: str | None = None
+    success_url: str | None = "http://localhost:3000/success"
+    cancel_url: str | None = "http://localhost:3000/cancel"
     # Course purchase fields — required when price_id == "course_purchase"
-    course_id: Optional[str] = None
-    course_title: Optional[str] = None
-    price_pence: Optional[int] = None   # GBP pence, e.g. 4900 = £49
+    course_id: str | None = None
+    course_title: str | None = None
+    price_pence: int | None = None   # GBP pence, e.g. 4900 = £49
 
 
 # ── POST /api/stripe/checkout ────────────────────────────────
@@ -99,7 +98,7 @@ async def get_plans(request: Request):
 @router.post("/webhook")
 async def stripe_webhook(
     request: Request,
-    stripe_signature: Optional[str] = Header(None, alias="Stripe-Signature"),
+    stripe_signature: str | None = Header(None, alias="Stripe-Signature"),
 ):
     """
     Handle incoming Stripe webhook events.

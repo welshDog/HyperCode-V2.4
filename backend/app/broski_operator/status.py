@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from typing import Any, Optional
+from typing import Any
 
 TERMINAL_RUN_STATUSES = frozenset({"completed", "failed", "cancelled"})
 
@@ -21,7 +21,7 @@ def to_task_status(run_status: str) -> str:
     return _STATUS_MAP.get(run_status, "failed")
 
 
-def poll_interval_ms(task_status: str) -> Optional[int]:
+def poll_interval_ms(task_status: str) -> int | None:
     return _POLL_MS.get(task_status)
 
 
@@ -37,8 +37,8 @@ def progress_percent(total_nodes: int, history: list[dict[str, Any]], run_status
 
 def build_result(history: list[dict[str, Any]]) -> dict[str, Any]:
     """Final result: last node success, last tool report, ordered completed node ids."""
-    success: Optional[bool] = None
-    report: Optional[dict[str, Any]] = None
+    success: bool | None = None
+    report: dict[str, Any] | None = None
     nodes: list[str] = []
     for entry in history:
         if entry.get("status") != "completed" or not entry.get("node"):

@@ -5,7 +5,7 @@ cached accessor other modules should use.
 """
 import os
 from functools import lru_cache
-from typing import Any, Optional, List, Literal
+from typing import Any, Literal
 
 from pydantic import AliasChoices, Field
 from pydantic_settings import BaseSettings, SettingsConfigDict
@@ -46,20 +46,20 @@ class Settings(BaseSettings):
     ENVIRONMENT: str = "development"
     
     # Auth
-    API_KEY: Optional[str] = None
-    BOT_API_KEY: Optional[str] = Field(
+    API_KEY: str | None = None
+    BOT_API_KEY: str | None = Field(
         default=None,
         validation_alias=AliasChoices("BOT_API_KEY", "HYPERCODE_BOT_API_KEY"),
     )
     JWT_SECRET: str = "dev-secret-key"
-    HYPERCODE_JWT_SECRET: Optional[str] = None
+    HYPERCODE_JWT_SECRET: str | None = None
     ACCESS_TOKEN_EXPIRE_MINUTES: int = 60 * 24 * 8  # 8 days
     # Turning JWT_ISSUER / JWT_AUDIENCE on later: tokens minted while they were unset
     # carry no iss/aud claim, and PyJWT rejects a token missing an expected claim
     # (403, or None for optional auth). Re-issue tokens (e.g. rotate JWT_SECRET) when
     # enabling, or accept that older sessions fail until ACCESS_TOKEN_EXPIRE_MINUTES passes.
-    JWT_ISSUER: Optional[str] = None
-    JWT_AUDIENCE: Optional[str] = None
+    JWT_ISSUER: str | None = None
+    JWT_AUDIENCE: str | None = None
     ALLOW_PUBLIC_SIGNUP: bool = True
     
     # Database & Redis
@@ -73,23 +73,23 @@ class Settings(BaseSettings):
     DB_POOL_RECYCLE_TIMEOUT: int = 3600
 
     ORCHESTRATOR_URL: str = "http://crew-orchestrator:8080"
-    ORCHESTRATOR_API_KEY: Optional[str] = None
+    ORCHESTRATOR_API_KEY: str | None = None
     DOCKER_SOCKET_PROXY_URL: str = "http://docker-socket-proxy:2375"
 
     # Phase 2: Token Sync — shared secret between Supabase edge fn and this API
-    COURSE_SYNC_SECRET: Optional[str] = Field(
+    COURSE_SYNC_SECRET: str | None = Field(
         default=None,
         validation_alias=AliasChoices("COURSE_SYNC_SECRET", "COURSE_WEBHOOK_SECRET"),
     )
 
     # Phase 3: Agent Access + Shop Bridge
-    SHOP_SYNC_SECRET: Optional[str] = None          # shared secret for provision-access edge fn
-    DISCORD_BOT_TOKEN: Optional[str] = None         # bot token — used to send DMs via HTTP API
+    SHOP_SYNC_SECRET: str | None = None          # shared secret for provision-access edge fn
+    DISCORD_BOT_TOKEN: str | None = None         # bot token — used to send DMs via HTTP API
     MISSION_CONTROL_URL: str = "http://localhost:8088"  # URL sent to students in DM
     
     # AI
-    ANTHROPIC_API_KEY: Optional[str] = None
-    OPENROUTER_API_KEY: Optional[str] = None
+    ANTHROPIC_API_KEY: str | None = None
+    OPENROUTER_API_KEY: str | None = None
     # mistralai/mistral-7b-instruct:free was pulled from OpenRouter (404 "No
     # endpoints found") — confirmed live 2026-09-13. google/gemma-4-26b-a4b-it
     # was tried next but its shared free pool (Google AI Studio) was 429
@@ -100,7 +100,7 @@ class Settings(BaseSettings):
     # https://openrouter.ai/api/v1/models if this one is ever retired too.
     OPENROUTER_DEFAULT_MODEL: str = "nvidia/nemotron-3-super-120b-a12b:free"
     SKILLS_CATALOG_PATH: str = "/app/skills-catalog"
-    HYPERCODE_MEMORY_KEY: Optional[str] = None
+    HYPERCODE_MEMORY_KEY: str | None = None
     OLLAMA_HOST: str = "http://hypercode-ollama:11434"
     DEFAULT_LLM_MODEL: str = "auto"
     OLLAMA_MODEL_PREFERRED: str = "tinyllama:latest,tinyllama,phi3:latest,phi3"
@@ -112,7 +112,7 @@ class Settings(BaseSettings):
     OLLAMA_REPEAT_PENALTY: float = 1.1
     OLLAMA_NUM_CTX: int = 2048
     OLLAMA_NUM_PREDICT: int = 256
-    OLLAMA_SEED: Optional[int] = None
+    OLLAMA_SEED: int | None = None
     PETS_BRIDGE_URL: str = "http://broski-pets-bridge:8098"
 
     NEMOCLAW_URL: str = "http://nemoclaw-agent:8099"
@@ -191,12 +191,12 @@ class Settings(BaseSettings):
     RATE_LIMIT_ENABLED: bool = True
     RATE_LIMIT_WINDOW_SECONDS: int = 60
     RATE_LIMIT_MAX_REQUESTS: int = 120
-    HYPERSYNC_MASTER_KEY: Optional[str] = None
+    HYPERSYNC_MASTER_KEY: str | None = None
     HYPERSYNC_INLINE_MAX_BYTES: int = 32768
     HYPERSYNC_TOKEN_TTL_SECONDS: int = 900
     HYPERSYNC_SESSION_TTL_SECONDS: int = 3600
 
-    def parsed_cors_allow_origins(self) -> List[str]:
+    def parsed_cors_allow_origins(self) -> list[str]:
         """CORS_ALLOW_ORIGINS split into a clean list of origins."""
         return [o.strip() for o in self.CORS_ALLOW_ORIGINS.split(",") if o.strip()]
 

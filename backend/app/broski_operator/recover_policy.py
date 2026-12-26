@@ -8,7 +8,7 @@ until Bro decides.
 from __future__ import annotations
 
 from dataclasses import dataclass
-from typing import Mapping, Optional
+from typing import Mapping
 
 RESTARTABLE_LABEL = "hypercode.recover"
 RESTARTABLE_LABEL_VALUE = "restartable"
@@ -57,14 +57,14 @@ ALLOW_LIST = frozenset(
 @dataclass(frozen=True)
 class Eligibility:
     allowed: bool
-    basis: Optional[str] = None       # "allow_list" | "label"
-    blocked_by: Optional[str] = None  # "never_list" | "not_allowlisted"
+    basis: str | None = None       # "allow_list" | "label"
+    blocked_by: str | None = None  # "never_list" | "not_allowlisted"
 
     def as_dict(self) -> dict:
         return {"allowed": self.allowed, "basis": self.basis, "blocked_by": self.blocked_by}
 
 
-def classify(name: str, labels: Optional[Mapping[str, str]] = None) -> Eligibility:
+def classify(name: str, labels: Mapping[str, str] | None = None) -> Eligibility:
     if name in NEVER_LIST:
         return Eligibility(False, None, "never_list")
     if name in ALLOW_LIST:

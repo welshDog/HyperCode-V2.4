@@ -17,7 +17,7 @@ import os
 import time
 from contextlib import asynccontextmanager
 from dataclasses import dataclass
-from typing import AsyncIterator, Callable, Optional
+from typing import AsyncIterator, Callable
 
 HARD_MAX_AWAKE = 3
 DEFAULT_MIN_AVAILABLE_MB = 1200  # the documented "keep >= 1.2 GB available" floor
@@ -32,10 +32,10 @@ class SlotUnavailable(RuntimeError):
 @dataclass(frozen=True)
 class SlotTicket:
     wait_ms: int
-    available_mb: Optional[int]
+    available_mb: int | None
 
 
-def read_available_mb(path: str = "/proc/meminfo") -> Optional[int]:
+def read_available_mb(path: str = "/proc/meminfo") -> int | None:
     """``MemAvailable`` in MB, or None when it cannot be read (non-Linux, no /proc)."""
     try:
         with open(path, "r", encoding="utf-8") as fh:
@@ -52,7 +52,7 @@ class SlotGate:
         self,
         cap: int = HARD_MAX_AWAKE,
         min_available_mb: int = DEFAULT_MIN_AVAILABLE_MB,
-        ram_reader: Callable[[], Optional[int]] = read_available_mb,
+        ram_reader: Callable[[], int | None] = read_available_mb,
         poll_s: float = _POLL_S,
         clock: Callable[[], float] = time.monotonic,
     ) -> None:
@@ -67,7 +67,7 @@ class SlotGate:
     def active(self) -> int:
         return self._active
 
-    def _ram_ok(self) -> tuple[bool, Optional[int]]:
+    def _ram_ok(self) -> tuple[bool, int | None]:
         if self.min_available_mb == 0:
             return True, None
         available = self._ram_reader()
@@ -121,7 +121,7 @@ def slot_timeout_s() -> float:
     return float(max(1, _env_int("CREW_SLOT_TIMEOUT_S", int(DEFAULT_TIMEOUT_S))))
 
 
-_GATE: Optional[SlotGate] = None
+_GATE: SlotGate | None = None
 
 
 def get_slot_gate() -> SlotGate:
@@ -131,7 +131,7 @@ def get_slot_gate() -> SlotGate:
     return _GATE
 
 
-def set_slot_gate(gate: Optional[SlotGate]) -> None:
+def set_slot_gate(gate: SlotGate | None) -> None:
     """Replace (or with None, reset) the process-wide gate. For tests and ops tooling."""
     global _GATE
     _GATE = gate

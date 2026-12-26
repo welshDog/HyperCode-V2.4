@@ -14,7 +14,7 @@ Every value passes through :func:`app.crew.redaction.redact_value` and is length
 from __future__ import annotations
 
 import json
-from typing import Any, Optional
+from typing import Any
 
 from app.crew.redaction import redact_value
 
@@ -35,7 +35,7 @@ NODE_LABELS: dict[str, str] = {
 }
 
 
-def node_label(node: Optional[str]) -> str:
+def node_label(node: str | None) -> str:
     if not node:
         return "Finishing up"
     return NODE_LABELS.get(node, f"Running {node}")

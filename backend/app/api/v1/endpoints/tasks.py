@@ -1,4 +1,4 @@
-from typing import Any, List, Optional
+from typing import Any
 import logging
 
 from datetime import datetime, timezone
@@ -15,7 +15,7 @@ logger = logging.getLogger(__name__)
 router = APIRouter()
 
 
-@router.get("/", response_model=List[schemas.Task])
+@router.get("/", response_model=list[schemas.Task])
 def read_tasks(
     db: Session = Depends(get_db),
     skip: int = 0,
@@ -69,7 +69,7 @@ async def create_task(
         # BROski$ is non-critical — never let it fail a task creation
         logger.warning("[TASKS] broski_service.award_coins failed (non-fatal): %s", exc)
 
-    plan_reference: Optional[str] = None
+    plan_reference: str | None = None
 
     # ---- Optional: run planning pipeline before dispatch ----
     if generate_plan_flag:

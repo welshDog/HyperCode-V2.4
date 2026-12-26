@@ -12,7 +12,7 @@ import logging
 import os
 from datetime import datetime, timedelta, timezone
 from dataclasses import dataclass
-from typing import Any, Optional
+from typing import Any
 
 from app.agents.hyperflow.registry import get_flow
 from app.agents.hyperflow.schema import FlowDefinition, NodeType
@@ -27,7 +27,7 @@ logger = logging.getLogger(__name__)
 @dataclass(frozen=True)
 class RecoveryPlan:
     action: str  # "resume" | "complete" | "fail" | "skip"
-    node_id: Optional[str] = None
+    node_id: str | None = None
     reason: str = ""
 
 
@@ -39,7 +39,7 @@ def plan_recovery(flow: FlowDefinition, status: str, history: list[dict[str, Any
     # Pause/resume markers record that the run was held between steps; they are not a step.
     last = next((e for e in reversed(history) if e.get("type") != "control"), None)
     if last is None:
-        next_id: Optional[str] = flow.entry
+        next_id: str | None = flow.entry
     elif last.get("status") == "awaiting_approval":
         return RecoveryPlan("resume", last["node"], "parked at approval gate")
     elif last.get("status") == "completed":
@@ -85,7 +85,7 @@ def _max_age_hours() -> float:
         return 24.0
 
 
-def _is_stale(last_activity: Optional[datetime], max_age_hours: float) -> bool:
+def _is_stale(last_activity: datetime | None, max_age_hours: float) -> bool:
     if last_activity is None:
         return False
     if last_activity.tzinfo is None:  # SQLite returns naive datetimes; they are UTC

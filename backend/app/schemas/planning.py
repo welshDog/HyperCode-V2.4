@@ -2,7 +2,7 @@
 from __future__ import annotations
 
 from enum import Enum
-from typing import Any, Dict, List, Optional
+from typing import Any
 
 from pydantic import BaseModel, Field
 
@@ -35,7 +35,7 @@ class DocumentInput(BaseModel):
         default=DocumentType.GENERIC,
         description="Hint about the document's origin/format.",
     )
-    metadata: Optional[Dict[str, Any]] = Field(
+    metadata: dict[str, Any] | None = Field(
         default=None,
         description="Arbitrary key-value pairs (task_id, author, source_url, …).",
     )
@@ -49,15 +49,15 @@ class ExtractedRequirement(BaseModel):
     """A single structured requirement parsed out of a document."""
     title: str = Field(..., description="Short requirement headline.")
     description: str = Field(..., description="Full requirement description.")
-    acceptance_criteria: List[str] = Field(
+    acceptance_criteria: list[str] = Field(
         default_factory=list,
         description="Testable conditions that confirm the requirement is met.",
     )
-    technical_constraints: List[str] = Field(
+    technical_constraints: list[str] = Field(
         default_factory=list,
         description="Technology, performance, or compatibility constraints.",
     )
-    dependencies: List[str] = Field(
+    dependencies: list[str] = Field(
         default_factory=list,
         description="Other requirements or systems this one relies on.",
     )
@@ -65,11 +65,11 @@ class ExtractedRequirement(BaseModel):
 
 class ParsedDocument(BaseModel):
     """Output of DocumentParser — a list of structured requirements + source metadata."""
-    requirements: List[ExtractedRequirement] = Field(
+    requirements: list[ExtractedRequirement] = Field(
         default_factory=list,
         description="All requirements extracted from the source document.",
     )
-    source_metadata: Dict[str, Any] = Field(
+    source_metadata: dict[str, Any] = Field(
         default_factory=dict,
         description="Preserved metadata from the original DocumentInput.",
     )
@@ -94,7 +94,7 @@ class PlanPhase(BaseModel):
             "Must focus on intent and rationale — not file-by-file steps."
         ),
     )
-    workflow_steps: List[str] = Field(
+    workflow_steps: list[str] = Field(
         default_factory=list,
         description="Ordered list of logical steps to achieve the phase objective.",
     )
@@ -125,18 +125,18 @@ class CodingPlan(BaseModel):
         ...,
         description="Brief executive summary of the overall plan and its goals.",
     )
-    phases: List[PlanPhase] = Field(
+    phases: list[PlanPhase] = Field(
         default_factory=list,
         description=(
             "Ordered phases.  Each phase describes a cohesive objective.  "
             "File-level details live in file_changes_summary, not here."
         ),
     )
-    file_changes_summary: List[FileChange] = Field(
+    file_changes_summary: list[FileChange] = Field(
         default_factory=list,
         description="All file-level changes consolidated in one section.",
     )
-    follow_up_instructions: Optional[str] = Field(
+    follow_up_instructions: str | None = Field(
         default=None,
         description="Instructions for downstream agents after plan execution.",
     )

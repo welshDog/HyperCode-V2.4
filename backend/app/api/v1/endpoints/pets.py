@@ -2,7 +2,7 @@ from __future__ import annotations
 
 import hmac
 import logging
-from typing import Any, Optional
+from typing import Any
 
 import httpx
 from fastapi import APIRouter, Depends, Header, HTTPException
@@ -226,7 +226,7 @@ async def get_pet_powers(
 
 
 @router.get("/leaderboard")
-async def get_pet_leaderboard(rarity: Optional[str] = None) -> Any:
+async def get_pet_leaderboard(rarity: str | None = None) -> Any:
     params = {"rarity": rarity} if rarity else None
     resp = await _pets_bridge_get("/leaderboard", timeout_s=8.0, params=params)
     if resp.status_code != 200:

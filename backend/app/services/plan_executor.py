@@ -9,7 +9,6 @@ from __future__ import annotations
 
 import json
 import logging
-from typing import Optional
 
 from app.core.agent_memory import write_handoff
 from app.schemas.planning import CodingPlan, PlanPhase
@@ -60,8 +59,8 @@ class PlanExecutor:
     async def submit_plan_to_orchestrator(
         self,
         plan: CodingPlan,
-        task_id: Optional[int] = None,
-        project_id: Optional[int] = None,
+        task_id: int | None = None,
+        project_id: int | None = None,
     ) -> dict:
         """
         Submit all plan phases to the Celery queue.
