@@ -1,12 +1,14 @@
+from typing import Any
+from unittest.mock import AsyncMock, MagicMock, patch
+
 import pytest
 from fastapi import FastAPI
 from httpx import ASGITransport, AsyncClient
 from sqlalchemy import create_engine
 from sqlalchemy.orm import sessionmaker
 from sqlalchemy.pool import StaticPool
-from typing import Any
-from unittest.mock import AsyncMock, MagicMock, patch
 
+from app.api.deps import get_current_active_user
 from app.api.v1.endpoints.pets import router as pets_router
 from app.core.config import settings
 from app.db.base_class import Base
@@ -54,7 +56,7 @@ async def test_pets_provision_spends_300_and_is_idempotent(monkeypatch):
         user = User(
             email="bro@example.com",
             hashed_password="x",
-            discord_id="discord_123",
+            discord_id="123456789012345678",
             is_active=True,
             is_superuser=False,
         )
@@ -99,7 +101,7 @@ async def test_pets_provision_spends_300_and_is_idempotent(monkeypatch):
         async with AsyncClient(transport=ASGITransport(app=app), base_url="http://test") as ac:
             payload = {
                 "source_id": "source_abc",
-                "discord_id": "discord_123",
+                "discord_id": "123456789012345678",
                 "course_modules_completed": 3,
             }
             r1 = await ac.post(
@@ -146,7 +148,7 @@ async def test_pets_feed_spends_10(monkeypatch):
         user = User(
             email="bro@example.com",
             hashed_password="x",
-            discord_id="discord_123",
+            discord_id="123456789012345678",
             is_active=True,
             is_superuser=False,
         )
@@ -176,7 +178,7 @@ async def test_pets_feed_spends_10(monkeypatch):
     post_sequence = [
         _make_httpx_response(
             200,
-            json_data={"discord_id": "discord_123", "hunger": 80, "energy": 90, "happiness": 75},
+            json_data={"discord_id": "123456789012345678", "hunger": 80, "energy": 90, "happiness": 75},
         ),
     ]
     mock_client = _make_mock_client(get_sequence=get_sequence, post_sequence=post_sequence)
@@ -185,7 +187,7 @@ async def test_pets_feed_spends_10(monkeypatch):
         async with AsyncClient(transport=ASGITransport(app=app), base_url="http://test") as ac:
             r = await ac.post(
                 "/api/v1/pets/feed",
-                json={"discord_id": "discord_123"},
+                json={"discord_id": "123456789012345678"},
                 headers={"X-Sync-Secret": "shop_secret"},
             )
             assert r.status_code == 200
@@ -199,3 +201,66 @@ async def test_pets_feed_spends_10(monkeypatch):
         assert wallet.coins == 15
     finally:
         check.close()
+
+
+ODD_IDS = ["1?a=b", "1#a", "..", "1/../../leaderboard", "\uff11\uff12", "abc", ""]
+
+
+def _signed_in_app(discord_id: str) -> FastAPI:
+    app = FastAPI()
+    app.include_router(pets_router, prefix="/api/v1/pets")
+    app.dependency_overrides[get_current_active_user] = lambda: MagicMock(discord_id=discord_id, is_superuser=True)
+    app.dependency_overrides[get_db] = lambda: MagicMock()
+    return app
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize("odd", ["1%3Fa=b", "1%23a", "..%3Fa", "%EF%BC%91%EF%BC%92", "abc"])
+@pytest.mark.parametrize("method,page", [("GET", "status"), ("GET", "powers"), ("POST", "chat")])
+async def test_odd_discord_id_in_the_address_never_reaches_the_bridge(method, page, odd):
+    mock_client = _make_mock_client([_make_httpx_response(200, {})], [_make_httpx_response(200, {})])
+    with patch("app.api.v1.endpoints.pets.httpx.AsyncClient", return_value=mock_client):
+        async with AsyncClient(transport=ASGITransport(app=_signed_in_app("1")), base_url="http://test") as ac:
+            r = await ac.request(method, f"/api/v1/pets/{page}/{odd}", json={} if method == "POST" else None)
+    assert r.status_code == 422
+    mock_client.get.assert_not_awaited()
+    mock_client.post.assert_not_awaited()
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize("odd", ODD_IDS)
+@pytest.mark.parametrize("page", ["provision", "feed"])
+async def test_odd_discord_id_from_the_shop_costs_nothing(monkeypatch, page, odd):
+    monkeypatch.setattr(settings, "SHOP_SYNC_SECRET", "shop_secret")
+    mock_client = _make_mock_client([], [])
+    with (
+        patch("app.api.v1.endpoints.pets.httpx.AsyncClient", return_value=mock_client),
+        patch("app.api.v1.endpoints.pets.broski_service.spend_coins") as spend,
+    ):
+        async with AsyncClient(transport=ASGITransport(app=_signed_in_app("1")), base_url="http://test") as ac:
+            r = await ac.post(
+                f"/api/v1/pets/{page}",
+                json={"source_id": "s", "discord_id": odd},
+                headers={"X-Sync-Secret": "shop_secret"},
+            )
+    assert r.status_code == 422
+    spend.assert_not_called()
+    mock_client.get.assert_not_awaited()
+
+
+@pytest.mark.asyncio
+async def test_real_discord_id_and_leaderboard_reach_the_right_page(monkeypatch):
+    monkeypatch.setattr(settings, "PETS_BRIDGE_URL", "http://pets-bridge:8098")
+    mock_client = _make_mock_client([_make_httpx_response(200, {}) for _ in range(3)], [])
+    with patch("app.api.v1.endpoints.pets.httpx.AsyncClient", return_value=mock_client):
+        async with AsyncClient(transport=ASGITransport(app=_signed_in_app("1")), base_url="http://test") as ac:
+            await ac.get("/api/v1/pets/status/123456789012345678")
+            await ac.get("/api/v1/pets/leaderboard")
+            await ac.get("/api/v1/pets/leaderboard", params={"rarity": "Rare&limit=9"})
+    calls = mock_client.get.await_args_list
+    assert [c.args[0] for c in calls] == [
+        "http://pets-bridge:8098/pet/123456789012345678/status",
+        "http://pets-bridge:8098/leaderboard",
+        "http://pets-bridge:8098/leaderboard",
+    ]
+    assert [c.kwargs["params"] for c in calls] == [None, None, {"rarity": "Rare&limit=9"}]
