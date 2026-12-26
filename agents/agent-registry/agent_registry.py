@@ -8,8 +8,8 @@ main proxy = read-only, healer proxy = write):
   - reads  → docker-socket-proxy        (container list / inspect / stats)
   - writes → docker-socket-proxy-healer (container restart only)
 
-Auto-restart policy (crash = container transitions running → exited with a
-non-zero exit code, or → dead):
+Auto-restart policy (crash = container transitions running → exited with an
+exit code other than 0 or 143, or → dead; 143 is a normal `docker stop`):
   - every crash is recorded in a rolling CRASH_WINDOW_SECONDS (default 600s)
     window in Redis
   - while crashes-in-window < CRASH_THRESHOLD (default 3) the registry
@@ -116,6 +116,9 @@ ROSTER: dict[str, dict[str, Any]] = {
 }
 
 _EXIT_CODE_RE = re.compile(r"Exited \((\d+)\)")
+# 0 = finished, 143 = ended by SIGTERM, which is what `docker stop` sends: somebody switched it off on purpose.
+# 137 (SIGKILL) stays a crash because an out-of-memory kill looks the same.
+_DELIBERATE_EXIT_CODES = frozenset({0, 143})
 _ROLE_PORT_RE = re.compile(r"port (\d+)")
 
 
@@ -325,7 +328,7 @@ def _derive_status(state: str, status_text: str) -> str:
     if state in ("exited", "dead"):
         m = _EXIT_CODE_RE.search(status_text)
         exit_code = int(m.group(1)) if m else -1
-        return "stopped" if exit_code == 0 else "crashed"
+        return "stopped" if exit_code in _DELIBERATE_EXIT_CODES else "crashed"
     return state or "unknown"
 
 
