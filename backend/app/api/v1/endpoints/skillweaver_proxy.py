@@ -24,6 +24,7 @@ Fail-soft by design (same philosophy as the skills catalog search):
 from __future__ import annotations
 
 import logging
+import re
 from typing import Any
 
 import httpx
@@ -36,6 +37,15 @@ logger = logging.getLogger(__name__)
 router = APIRouter(tags=["skills-synthesis"])
 
 _PROXY_PREFIX = "/api/v1/skills-synth"
+
+# Skill and agent IDs go into the address we call, so nothing that could point at another page (/ ? # % ..).
+_SAFE_ID = re.compile(r"[A-Za-z0-9_][A-Za-z0-9_.:-]*")
+
+
+def _checked_id(value: str) -> str:
+    if not _SAFE_ID.fullmatch(value):
+        raise HTTPException(status_code=422, detail="IDs may only use letters, digits and _ . : -")
+    return value
 
 
 def _upstream_base() -> str:
@@ -148,7 +158,7 @@ async def compositions_history_proxy(
 
 @router.get("/{skill_id}")
 async def get_skill_proxy(request: Request, skill_id: str) -> Response:
-    status, body, ct = await _proxy("GET", f"/api/v1/skills/{skill_id}")
+    status, body, ct = await _proxy("GET", f"/api/v1/skills/{_checked_id(skill_id)}")
     if status == 404:
         raise HTTPException(status_code=404, detail=body.decode(errors="replace") or f"Skill {skill_id!r} not found")
     if status >= 400:
@@ -207,7 +217,7 @@ async def compose_skills_proxy(request: Request) -> Response:
 @router.delete("/agent/{agent_id}")
 async def deregister_agent_proxy(request: Request, agent_id: str) -> Response:
     status, body, ct = await _proxy(
-        "DELETE", f"/api/v1/skills/agent/{agent_id}",
+        "DELETE", f"/api/v1/skills/agent/{_checked_id(agent_id)}",
     )
     if status >= 400:
         raise HTTPException(status_code=status, detail=body.decode(errors="replace"))
