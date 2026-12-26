@@ -73,3 +73,14 @@ f2fb97e840397c89f169f7e84d1825ddfa23836a:scripts/mcp-gateway-start.sh:curl-auth-
 f2fb97e840397c89f169f7e84d1825ddfa23836a:scripts/mcp-gateway-start.sh:curl-auth-header:75
 f2fb97e840397c89f169f7e84d1825ddfa23836a:reports/security/trivy-super-hyper-broski-agent.json:generic-api-key:65
 f2fb97e840397c89f169f7e84d1825ddfa23836a:reports/security/trivy-super-hyper-broski-agent.json:generic-api-key:186
+# Made-up Discord ID in a test (#942), not a real one
+b748dbd166093084f6840df9e289af5bb4208819:backend/tests/test_pets_bridge_endpoints.py:discord-client-id:59
+b748dbd166093084f6840df9e289af5bb4208819:backend/tests/test_pets_bridge_endpoints.py:discord-client-id:104
+b748dbd166093084f6840df9e289af5bb4208819:backend/tests/test_pets_bridge_endpoints.py:discord-client-id:151
+b748dbd166093084f6840df9e289af5bb4208819:backend/tests/test_pets_bridge_endpoints.py:discord-client-id:181
+b748dbd166093084f6840df9e289af5bb4208819:backend/tests/test_pets_bridge_endpoints.py:discord-client-id:190
+186a7dd915298a117654491974596db9c3388e3d:backend/tests/test_pets_bridge_endpoints.py:discord-client-id:59
+186a7dd915298a117654491974596db9c3388e3d:backend/tests/test_pets_bridge_endpoints.py:discord-client-id:104
+186a7dd915298a117654491974596db9c3388e3d:backend/tests/test_pets_bridge_endpoints.py:discord-client-id:151
+186a7dd915298a117654491974596db9c3388e3d:backend/tests/test_pets_bridge_endpoints.py:discord-client-id:181
+186a7dd915298a117654491974596db9c3388e3d:backend/tests/test_pets_bridge_endpoints.py:discord-client-id:190

@@ -56,7 +56,7 @@ async def test_pets_provision_spends_300_and_is_idempotent(monkeypatch):
         user = User(
             email="bro@example.com",
             hashed_password="x",
-            discord_id="123456789012345678",
+            discord_id="12345",
             is_active=True,
             is_superuser=False,
         )
@@ -101,7 +101,7 @@ async def test_pets_provision_spends_300_and_is_idempotent(monkeypatch):
         async with AsyncClient(transport=ASGITransport(app=app), base_url="http://test") as ac:
             payload = {
                 "source_id": "source_abc",
-                "discord_id": "123456789012345678",
+                "discord_id": "12345",
                 "course_modules_completed": 3,
             }
             r1 = await ac.post(
@@ -148,7 +148,7 @@ async def test_pets_feed_spends_10(monkeypatch):
         user = User(
             email="bro@example.com",
             hashed_password="x",
-            discord_id="123456789012345678",
+            discord_id="12345",
             is_active=True,
             is_superuser=False,
         )
@@ -178,7 +178,7 @@ async def test_pets_feed_spends_10(monkeypatch):
     post_sequence = [
         _make_httpx_response(
             200,
-            json_data={"discord_id": "123456789012345678", "hunger": 80, "energy": 90, "happiness": 75},
+            json_data={"discord_id": "12345", "hunger": 80, "energy": 90, "happiness": 75},
         ),
     ]
     mock_client = _make_mock_client(get_sequence=get_sequence, post_sequence=post_sequence)
@@ -187,7 +187,7 @@ async def test_pets_feed_spends_10(monkeypatch):
         async with AsyncClient(transport=ASGITransport(app=app), base_url="http://test") as ac:
             r = await ac.post(
                 "/api/v1/pets/feed",
-                json={"discord_id": "123456789012345678"},
+                json={"discord_id": "12345"},
                 headers={"X-Sync-Secret": "shop_secret"},
             )
             assert r.status_code == 200
@@ -254,12 +254,12 @@ async def test_real_discord_id_and_leaderboard_reach_the_right_page(monkeypatch)
     mock_client = _make_mock_client([_make_httpx_response(200, {}) for _ in range(3)], [])
     with patch("app.api.v1.endpoints.pets.httpx.AsyncClient", return_value=mock_client):
         async with AsyncClient(transport=ASGITransport(app=_signed_in_app("1")), base_url="http://test") as ac:
-            await ac.get("/api/v1/pets/status/123456789012345678")
+            await ac.get("/api/v1/pets/status/12345")
             await ac.get("/api/v1/pets/leaderboard")
             await ac.get("/api/v1/pets/leaderboard", params={"rarity": "Rare&limit=9"})
     calls = mock_client.get.await_args_list
     assert [c.args[0] for c in calls] == [
-        "http://pets-bridge:8098/pet/123456789012345678/status",
+        "http://pets-bridge:8098/pet/12345/status",
         "http://pets-bridge:8098/leaderboard",
         "http://pets-bridge:8098/leaderboard",
     ]
