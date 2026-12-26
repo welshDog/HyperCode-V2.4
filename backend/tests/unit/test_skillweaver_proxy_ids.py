@@ -31,8 +31,9 @@ def test_odd_id_never_reaches_skillweaver(upstream, method, page, odd):
 
 @pytest.mark.parametrize("good", ["code_review_v1", "HS-081", "backend-specialist-test-1bed8dfc75", "a.b:c"])
 def test_real_ids_still_work(upstream, good):
-    assert client.get(f"/s/{good}").status_code == 200
-    assert client.delete(f"/s/agent/{good}").status_code == 200
+    got = client.get(f"/s/{good}")
+    deleted = client.delete(f"/s/agent/{good}")
+    assert (got.status_code, deleted.status_code) == (200, 200)
     assert [c.args for c in upstream.await_args_list] == [
         ("GET", f"http://skillweaver:8051/api/v1/skills/{good}"),
         ("DELETE", f"http://skillweaver:8051/api/v1/skills/agent/{good}"),

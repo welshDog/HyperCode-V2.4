@@ -95,10 +95,6 @@ SKILLS_INDEX = [
 _SAFE_SKILL_ID = re.compile(r"[A-Za-z0-9_][A-Za-z0-9_.:-]*")
 
 
-def _is_safe_skill_id(skill_id: Any) -> bool:
-    return isinstance(skill_id, str) and _SAFE_SKILL_ID.fullmatch(skill_id) is not None
-
-
 # ── Tool execution (shared by MCP + legacy REST) ───────────
 async def _run_tool(name: str, arguments: dict[str, Any]) -> str:
     async with httpx.AsyncClient(timeout=15.0) as client:
@@ -116,7 +112,7 @@ async def _run_tool(name: str, arguments: dict[str, Any]) -> str:
 
         if name == "hyper_skill_agent":
             skill_id = arguments.get("skill_id")
-            if not _is_safe_skill_id(skill_id):
+            if not isinstance(skill_id, str) or not _SAFE_SKILL_ID.fullmatch(skill_id):
                 return "Skill not found"
             resp = await client.get(f"{SKILLS_API_URL}/skill/{skill_id}")
             return resp.json().get("content", "Skill not found")
@@ -127,7 +123,7 @@ async def _run_tool(name: str, arguments: dict[str, Any]) -> str:
 async def _read_skill(skill_id: str) -> dict[str, Any]:
     """Resolve a skill resource — try the live vault, fall back to seed metadata."""
     uri = f"skill://{skill_id}"
-    if not _is_safe_skill_id(skill_id):
+    if not isinstance(skill_id, str) or not _SAFE_SKILL_ID.fullmatch(skill_id):
         return {
             "uri": uri,
             "mimeType": "text/plain",
