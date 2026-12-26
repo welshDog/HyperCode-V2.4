@@ -2,6 +2,10 @@
 
 This file tracks documentation synchronization changes (what changed and why). It is separate from the product changelog.
 
+### 2026-12-26
+
+- `docs/DOCUMENTATION_INVENTORY.md`: the HyperStudio entry now points at `docs/archive/hyperstudio-platform`, because that unused folder was archived (#947). `docs/notes/PORTAL.md` no longer lists `dashboard-rebuild`, which was removed in the same PR.
+
 ### 2026-12-24
 
 - `QUICKSTART.md`, `docs/performance/resource-caps.md`, `agents/README.md` and `agents/agent-factory/README.md`: corrected the lite-mode command, which was missing `--profile agents` (and in the first two the base compose file), so no crew agents started. Updated the list of lite agents to match `docker-compose.agents-lite.yml` (#913).
