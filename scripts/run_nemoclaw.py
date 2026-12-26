@@ -4,7 +4,7 @@ sys.path.insert(0, str(Path('agents/broski-nemoclaw-agent')))
 from analyzer import BROskiAnalyzer
 import ast
 
-SKIP_DIRS = {'_archive', 'new-fix-0.1', 'examples', '.git', '.venv', 'venv', '__pycache__', 'node_modules', 'backups', 'reports', 'htmlcov', 'tests', 'hyperstudio-platform', 'scripts', 'docs'}
+SKIP_DIRS = {'_archive', 'new-fix-0.1', 'examples', '.git', '.venv', 'venv', '__pycache__', 'node_modules', 'backups', 'reports', 'htmlcov', 'tests', 'scripts', 'docs'}
 
 def ast_check_fixed(root, files):
     issues = []

@@ -34,7 +34,7 @@ These documents represent point-in-time outputs (audits, health checks, status r
 Some subprojects have their own documentation. Keep these consistent with canonical root/docs guidance when they describe shared infrastructure:
 - `agents/**`
 - `BROski-Community-Bot/**`
-- `hyperstudio-platform/**`
+- `docs/archive/hyperstudio-platform/**`
 - `hyper-mission-system/**`
 - `docker/**`
 - `k8s/**`
