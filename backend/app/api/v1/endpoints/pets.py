@@ -24,7 +24,7 @@ router = APIRouter()
 
 class PetProvisionRequest(BaseModel):
     source_id: str = Field(..., max_length=128)
-    discord_id: str = Field(..., max_length=32)
+    discord_id: str = Field(..., max_length=32, pattern=r"^[0-9]+$")
     course_modules_completed: int = Field(default=0, ge=0, le=10_000)
 
 
@@ -37,7 +37,7 @@ class PetProvisionResponse(BaseModel):
 
 
 class PetFeedRequest(BaseModel):
-    discord_id: str = Field(..., max_length=32)
+    discord_id: str = Field(..., max_length=32, pattern=r"^[0-9]+$")
 
 
 class PetFeedResponse(BaseModel):
@@ -65,9 +65,18 @@ def _pets_bridge_auth_headers() -> dict[str, str]:
     return {"x-api-key": api_key}
 
 
-async def _pets_bridge_get(path: str, timeout_s: float = 6.0) -> httpx.Response:
+def _pet_path(discord_id: str, action: str) -> str:
+    """Bridge path for one pet. Discord IDs are digits only: anything else could point at another bridge page."""
+    if not (discord_id.isascii() and discord_id.isdecimal()):
+        raise HTTPException(status_code=422, detail="discord_id must contain digits only")
+    return f"/pet/{discord_id}/{action}"
+
+
+async def _pets_bridge_get(
+    path: str, timeout_s: float = 6.0, params: dict[str, str] | None = None
+) -> httpx.Response:
     async with httpx.AsyncClient(timeout=timeout_s) as client:
-        return await client.get(_pets_bridge_base_url() + path, headers=_pets_bridge_auth_headers())
+        return await client.get(_pets_bridge_base_url() + path, params=params, headers=_pets_bridge_auth_headers())
 
 
 async def _pets_bridge_post(path: str, json_body: dict[str, Any], timeout_s: float = 10.0) -> httpx.Response:
@@ -94,7 +103,7 @@ async def provision_pet(
         raise HTTPException(status_code=404, detail="No V2.4 user linked to that Discord ID")
 
     try:
-        status_resp = await _pets_bridge_get(f"/pet/{payload.discord_id}/status", timeout_s=3.0)
+        status_resp = await _pets_bridge_get(_pet_path(payload.discord_id, "status"), timeout_s=3.0)
         if status_resp.status_code == 200:
             raise HTTPException(status_code=409, detail="Pet already exists for this Discord ID")
     except HTTPException:
@@ -150,7 +159,7 @@ async def feed_pet(
         raise HTTPException(status_code=404, detail="No V2.4 user linked to that Discord ID")
 
     try:
-        status_resp = await _pets_bridge_get(f"/pet/{payload.discord_id}/status", timeout_s=3.0)
+        status_resp = await _pets_bridge_get(_pet_path(payload.discord_id, "status"), timeout_s=3.0)
         if status_resp.status_code == 404:
             raise HTTPException(status_code=404, detail="No pet found for this discord_id")
     except HTTPException:
@@ -164,7 +173,7 @@ async def feed_pet(
         raise HTTPException(status_code=400, detail=str(exc))
 
     try:
-        resp = await _pets_bridge_post(f"/pet/{payload.discord_id}/feed", {})
+        resp = await _pets_bridge_post(_pet_path(payload.discord_id, "feed"), {})
         if resp.status_code != 200:
             raise HTTPException(status_code=resp.status_code, detail=resp.text)
         return PetFeedResponse.model_validate(resp.json())
@@ -183,7 +192,7 @@ async def get_pet_status(
 ) -> Any:
     if current_user.discord_id != discord_id and not current_user.is_superuser:
         raise HTTPException(status_code=403, detail="Not allowed to access this pet")
-    resp = await _pets_bridge_get(f"/pet/{discord_id}/status", timeout_s=6.0)
+    resp = await _pets_bridge_get(_pet_path(discord_id, "status"), timeout_s=6.0)
     if resp.status_code != 200:
         raise HTTPException(status_code=resp.status_code, detail=resp.text)
     return resp.json()
@@ -197,7 +206,7 @@ async def chat_with_pet(
 ) -> Any:
     if current_user.discord_id != discord_id and not current_user.is_superuser:
         raise HTTPException(status_code=403, detail="Not allowed to access this pet")
-    resp = await _pets_bridge_post(f"/pet/{discord_id}/chat", body, timeout_s=30.0)
+    resp = await _pets_bridge_post(_pet_path(discord_id, "chat"), body, timeout_s=30.0)
     if resp.status_code != 200:
         raise HTTPException(status_code=resp.status_code, detail=resp.text)
     return resp.json()
@@ -210,7 +219,7 @@ async def get_pet_powers(
 ) -> Any:
     if current_user.discord_id != discord_id and not current_user.is_superuser:
         raise HTTPException(status_code=403, detail="Not allowed to access this pet")
-    resp = await _pets_bridge_get(f"/pet/{discord_id}/powers", timeout_s=6.0)
+    resp = await _pets_bridge_get(_pet_path(discord_id, "powers"), timeout_s=6.0)
     if resp.status_code != 200:
         raise HTTPException(status_code=resp.status_code, detail=resp.text)
     return resp.json()
@@ -218,10 +227,8 @@ async def get_pet_powers(
 
 @router.get("/leaderboard")
 async def get_pet_leaderboard(rarity: Optional[str] = None) -> Any:
-    q = ""
-    if rarity:
-        q = f"?rarity={rarity}"
-    resp = await _pets_bridge_get(f"/leaderboard{q}", timeout_s=8.0)
+    params = {"rarity": rarity} if rarity else None
+    resp = await _pets_bridge_get("/leaderboard", timeout_s=8.0, params=params)
     if resp.status_code != 200:
         raise HTTPException(status_code=resp.status_code, detail=resp.text)
     return resp.json()
