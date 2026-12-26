@@ -15,7 +15,6 @@ This folder is your “tabs hub” for jumping between the key HperCore repos/co
 | Hyper-Docker | [./Hyper-Docker/](./Hyper-Docker/) | Platform Docker/Compose ecosystem overview | [EXECUTIVE_SUMMARY.md](./Hyper-Docker/EXECUTIVE_SUMMARY.md) |
 | trae-ide | [./trae-ide/](./trae-ide/) | Local Trae IDE state/data (DB lives here) | [data/](./trae-ide/data/) |
 | HC dashboard | [./HyperCode-V2.4/dashboard/](./HyperCode-V2.4/dashboard/) | HyperCode dashboard core (hooks + e2e tests) | [docs/](./HyperCode-V2.4/dashboard/docs/) |
-| dashboard-rebuild | [./HyperCode-V2.4/dashboard-rebuild/](./HyperCode-V2.4/dashboard-rebuild/) | Next.js dashboard rebuild (current) | [package.json](./HyperCode-V2.4/dashboard-rebuild/package.json) |
 | dashboard-source | [./HyperCode-V2.4/dashboard-source/](./HyperCode-V2.4/dashboard-source/) | Legacy/previous dashboard source | [package.json](./HyperCode-V2.4/dashboard-source/package.json) |
 
 ## Quick Commands (VS Code “Run Task”)
@@ -23,10 +22,6 @@ This folder is your “tabs hub” for jumping between the key HperCore repos/co
 - 🐍 hyper-agents-ide: pytest
 - 🐳 hyper-agents-ide: docker compose up
 - 🛑 hyper-agents-ide: docker compose down
-- 🚀 dashboard-rebuild: dev
-- ✅ dashboard-rebuild: test
-- 📦 dashboard-rebuild: build
-- 🧹 dashboard-rebuild: lint
 - 🚀 dashboard-source: dev
 - ✅ dashboard-source: test
 - 📦 dashboard-source: build

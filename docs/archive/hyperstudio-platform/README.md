@@ -1,3 +1,7 @@
+> **Archived idea (Dec 2026), not running.** The plan and early code are kept here for later.
+> The old package list and Docker files were removed: they were out of date and did not match the folder layout.
+> To see them: `git show eb2a7cf4:hyperstudio-platform/requirements.txt`
+
 # 🚀 HyperStudio
 
 **Neurodivergent-First AI Avatar Video Generation Platform**

@@ -43,7 +43,6 @@
     { "path": "HyperCode-V2.4/tests/docker-compose.test.yml", "project": "HyperCode-V2.4", "kind": "test" },
     { "path": "HyperCode-V2.4/agents/broski-bot/docker-compose.yml", "project": "HyperCode-V2.4", "kind": "standalone" },
     { "path": "HyperCode-V2.4/hyper-mission-system/docker-compose.yml", "project": "HyperCode-V2.4", "kind": "standalone" },
-    { "path": "HyperCode-V2.4/hyperstudio-platform/docker-compose.yml", "project": "HyperCode-V2.4", "kind": "standalone" },
     { "path": "HyperCode-V2.4/.claude/broski-discord-bot-skill/docker-compose.yml", "project": "HyperCode-V2.4", "kind": "standalone" },
 
     { "path": "HyperCode-V2.4/docs/archive/docker/docker-compose.mcp-full.yml", "project": "HyperCode-V2.4", "kind": "archive" },
@@ -115,9 +114,7 @@
     { "path": "HyperCode-V2.4/services/hyperhealth/Dockerfile", "project": "HyperCode-V2.4" },
     { "path": "HyperCode-V2.4/services/mcp-rest-adapter/Dockerfile", "project": "HyperCode-V2.4" },
     { "path": "HyperCode-V2.4/services/model-gateway/Dockerfile", "project": "HyperCode-V2.4" },
-    { "path": "HyperCode-V2.4/tools/roundtrip-worker/Dockerfile", "project": "HyperCode-V2.4" },
     { "path": "HyperCode-V2.4/monitoring/alert-webhook/Dockerfile", "project": "HyperCode-V2.4" },
-    { "path": "HyperCode-V2.4/hyperstudio-platform/Dockerfile", "project": "HyperCode-V2.4" },
     { "path": "HyperCode-V2.4/quantum-compiler/Dockerfile", "project": "HyperCode-V2.4" },
 
     { "path": "HyperCode-V2.4/hyper-mission-system/client/Dockerfile", "project": "HyperCode-V2.4" },
