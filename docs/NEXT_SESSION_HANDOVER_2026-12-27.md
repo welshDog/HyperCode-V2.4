@@ -55,7 +55,7 @@ The laptop's load climbed to about 48 around the run and up to 4 apps showed unh
 
 - **All 3 jobs that reached the AI passed.** In October these 5 goals scored 3 of 5, and 9 of 15 overall.
 - **This does not prove the crew is better.** 3 is a very small sample, and one goal never ran.
-- **Memory is now the limit, not the AI.** Core will not start a crew step with less than 1,200 MB free inside Docker, and the laptop was close to that line all afternoon. The one failure and the early stop were both safety limits doing their job.
+- **The laptop was the limit in this test, not the AI.** Core will not start a crew step with less than 1,200 MB free inside Docker, and the laptop was close to that line all afternoon. The one failure and the early stop were both safety limits doing their job. The script does not record why the guard was RED: low memory is likely, but a slow Docker also counts.
 - **The 4,000 token limit is needed.** All 3 builds and one review used more than the old 1,500 (1,728 to 2,093 tokens). None reached 4,000.
 - The load inside Docker reached 87 during the test. Afterwards 43 apps were running and none were unhealthy.
 
@@ -90,5 +90,5 @@ Six apps can be left off when nobody is using the crew. Doing that freed roughly
 ## 🧪 Not tested
 
 - The publish step of a crew job. The test always stops at that gate.
-- A full set of crew goals on the new model. Only 3 reached the AI before memory ran short.
+- A full set of crew goals on the new model. Only 3 reached the AI before the test stopped.
 - A real background job through the swapped `celery-worker`.
