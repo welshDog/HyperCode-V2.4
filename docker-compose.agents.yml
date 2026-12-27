@@ -1051,6 +1051,8 @@ services:
       - CREW_LLM_BASE_URL=${CREW_LLM_BASE_URL:-}
       - CREW_LLM_AUTH_TOKEN=${ANTHROPIC_AUTH_TOKEN:-freecc}
       - CREW_LLM_MODEL=${CREW_LLM_MODEL:-claude-sonnet-5}
+      # answer limit for crew builds and reviews, thinking included; keep in step with DEFAULT_MAX_TOKENS in the code
+      - CREW_LLM_MAX_TOKENS=${CREW_LLM_MAX_TOKENS:-4000}
       - AGENT_PORT=8002
       - DOCKER_HOST=tcp://docker-socket-proxy:2375
     volumes:
@@ -1707,6 +1709,8 @@ services:
       - CREW_LLM_BASE_URL=${CREW_LLM_BASE_URL:-}
       - CREW_LLM_AUTH_TOKEN=${ANTHROPIC_AUTH_TOKEN:-freecc}
       - CREW_LLM_MODEL=${CREW_LLM_MODEL:-claude-sonnet-5}
+      # answer limit for crew builds and reviews, thinking included; keep in step with DEFAULT_MAX_TOKENS in the code
+      - CREW_LLM_MAX_TOKENS=${CREW_LLM_MAX_TOKENS:-4000}
       - AGENT_PORT=8005
       - HYPERCODE_API_KEY=${API_KEY:-}
       - ANTHROPIC_API_KEY=${ANTHROPIC_API_KEY}
