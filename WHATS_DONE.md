@@ -1,7 +1,18 @@
 # ✅ WHATS_DONE — HyperCode-V2.4
 
-> Newest entry: 2026-10-30 (obs stack recovered, docker-stats-exporter, dashboard core proxy allow-list). Previous: 2026-10-22 (upgrade report executed: Brain constellation fix live, core containers right-sized). Previous: 2026-10-18 (CI recovery, PRs #620-#628). Before that: 2026-10-17 12:30 BST (backups, secret files, shared key, JWT rotation). Older sync note: 2026-10-03 16:05 UTC by Claude (since 14:15: Shepherd real grants for hyphenated agents, JWT signing secret rotated, verifier tightened, Pulse fixed) — HyperCrew DEPLOYED on Docker and the happy path PROVEN (guard ALLOW → XP → Scribe → handover gate); capable model via fcc-proxy (opt-in); host-RAM safety added (`scripts/ram_guard.py`, Task Scheduler signal writer, throttle-agent in OBSERVE mode with a debounce). Branch `claude/focused-darwin-ljrs8k`, draft PR #547. Newest entries are at the top. Earlier sync: 2026-09-27 by Claude — BROski operator Phase 1 MERGED (PR #537, `22c3a7b7`); Phase 2a `hypercode.recover` MERGED (PR #538, `845a6d96`); Phase 2b `authorize` (fail-closed DRY_RUN pipeline proof) built + live-proven, branch `feature/broski-recover-2b`, PR #539 open (not yet merged)
+> Newest entry: 2026-12-27 (crew AI model fixed, Docker slowdowns fixed, five apps updated). November to 25 December is not written up here; use `git log`. Previous: 2026-10-30 (obs stack recovered, docker-stats-exporter, dashboard core proxy allow-list). Previous: 2026-10-22 (upgrade report executed: Brain constellation fix live, core containers right-sized). Previous: 2026-10-18 (CI recovery, PRs #620-#628). Before that: 2026-10-17 12:30 BST (backups, secret files, shared key, JWT rotation). Older sync note: 2026-10-03 16:05 UTC by Claude (since 14:15: Shepherd real grants for hyphenated agents, JWT signing secret rotated, verifier tightened, Pulse fixed) — HyperCrew DEPLOYED on Docker and the happy path PROVEN (guard ALLOW → XP → Scribe → handover gate); capable model via fcc-proxy (opt-in); host-RAM safety added (`scripts/ram_guard.py`, Task Scheduler signal writer, throttle-agent in OBSERVE mode with a debounce). Branch `claude/focused-darwin-ljrs8k`, draft PR #547. Newest entries are at the top. Earlier sync: 2026-09-27 by Claude — BROski operator Phase 1 MERGED (PR #537, `22c3a7b7`); Phase 2a `hypercode.recover` MERGED (PR #538, `845a6d96`); Phase 2b `authorize` (fail-closed DRY_RUN pipeline proof) built + live-proven, branch `feature/broski-recover-2b`, PR #539 open (not yet merged)
 
+
+## 2026-12-27 — Crew AI model fixed, Docker slowdowns fixed, five apps updated
+
+- **The big slowdowns had one cause:** Docker Desktop scanned every image that was pulled or tagged (1.5 to 2.5 GB, up to 45 minutes). The setting is off, and a large download afterwards started no scan.
+- **Crew AI jobs were failing with HTTP 404** because NVIDIA retired the default model. `fcc-proxy` now defaults to `nemotron-3.5-super-vl-120b-a12b` (#949), tested live.
+- **`agent-registry` leaves an agent off when it exits with code 143** after `docker stop` (#948), with tests. The specialists exit 0 but need about 13 seconds, so stop them with `docker stop -t 90`.
+- **Swapped to newer images:** `hypercode-core`, `coder-agent` (chromadb and orjson gone, about 0.5 GB smaller), `agent-registry` and `celery-worker`. `fcc-proxy` was recreated with the new default. All healthy.
+- **Security and tidying:** one-line log values (#944), safer skill and agent IDs (#945), five package updates (#946), unused folders removed or archived (#947).
+- Details: `docs/NEXT_SESSION_HANDOVER_2026-12-27.md`.
+
+---
 
 ## 2026-10-30 — Obs stack recovered, per-container metrics exporter, dashboard core proxy locked down
 

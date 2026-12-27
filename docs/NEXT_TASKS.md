@@ -1,7 +1,21 @@
 # 🎯 Active Next Tasks
 > Update this every session. Completed items → `WHATS_DONE.md`.
 > For sacred rules + architecture → `CLAUDE.md`
-> Last updated: **2026-10-18: CI recovery, new section C1-C8 below. Previously: September 13, 2026 (later) — Skill Discoverability merged to `main` + live-verified, dashboard rebuilt off a 4-day-stale build, a real BROski Pulse route-collision bug found + fixed, and the box's RAM ceiling re-confirmed the hard way (N22, needs its own session) — see `WHATS_DONE.md`'s 2026-09-13 entries and `docs/NEXT_SESSION_HANDOVER_2026-09-13.md`**
+> Last updated: **2026-12-27: new section D1-D5 below. Before that, 2026-10-18: CI recovery, new section C1-C8 below. Previously: September 13, 2026 (later) — Skill Discoverability merged to `main` + live-verified, dashboard rebuilt off a 4-day-stale build, a real BROski Pulse route-collision bug found + fixed, and the box's RAM ceiling re-confirmed the hard way (N22, needs its own session) — see `WHATS_DONE.md`'s 2026-09-13 entries and `docs/NEXT_SESSION_HANDOVER_2026-09-13.md`**
+
+---
+
+## 🆕 From 2026-12-27
+
+> Full write-up: `docs/NEXT_SESSION_HANDOVER_2026-12-27.md`. Older sections below have not been re-checked.
+
+| # | Task | Priority |
+|---|---|---|
+| D1 | Run one full crew job, plan to publish gate, on the new `coder-agent` image and AI model. | 🟡 |
+| D2 | Renew the dashboard service JWT. It expires 2027-01-22, and the dashboard starts warning around 15 January. | 🟡 by 15 Jan |
+| D3 | `skillweaver`: `/api/v1/skills/list` always returns 404 because of the route order in `services/skillweaver/server.py`. | 🟢 |
+| D4 | orjson: update it in core, brain and crew-orchestrator when a version newer than 3.13.0 fixes the open warning. | 🟢 waiting |
+| D5 | Before Grafana goes back on: set a new admin password and a new alert webhook in `.env`. | 🟢 |
 
 ---
 
