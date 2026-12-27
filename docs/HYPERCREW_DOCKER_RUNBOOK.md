@@ -108,7 +108,7 @@ Start the agents with `docker compose --profile agents up -d --no-deps coder-age
 (`docker exec -e PROVE_GOAL=… -i hypercode-core python - phase1 < scripts/prove-crew.py`).
 
 **[2026-10-03 12:50 UTC] Reaching guard ALLOW needs a capable model (opt-in).** `smollm2` (the host model) cannot write a diff. Steps — **check `wsl -e free -m` ≥ 1500 MB AND Windows free memory first** (a host at ~0 MB free thrashes Docker):
-1. Start the proxy: `docker compose -f docker-compose.yml -f docker-compose.fcc.yml up -d --no-deps --no-build fcc-proxy` (healthy in ~1–2 min; ~300 MB). Its default model `nemotron-3-super-120b` is **dead** (EOL 2026-10-03); the file now defaults to `nemotron-3-ultra-550b-a55b`.
+1. Start the proxy: `docker compose -f docker-compose.yml -f docker-compose.fcc.yml up -d --no-deps --no-build fcc-proxy` (healthy in ~1–2 min; ~300 MB). It defaults to `nemotron-3.5-super-vl-120b-a12b`. NVIDIA has retired two earlier defaults (`nemotron-3-super-120b` in October 2026, `nemotron-3-ultra-550b-a55b` by 2026-12-27), so if jobs fail with HTTP 404 or 410, check `MODEL` in `docker-compose.fcc.yml` first.
 2. Point the agents at it for this launch: `CREW_LLM_BASE_URL=http://fcc-proxy:8083 docker compose --profile agents up -d --no-deps coder-agent qa-engineer` (**this sends crew text to NVIDIA NIM**; empty = local smollm2, the default).
 3. Run phase1 → real core restart → phase2 as above. Expect `guard decided ALLOW`, one `quest_settlements` row (20 XP, 10 coins, real data on the owner account), the Scribe draft held, handover skipped.
 To switch it OFF: recreate the two agents without the variable, then `docker stop fcc-proxy`.

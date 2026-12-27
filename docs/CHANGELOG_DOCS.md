@@ -2,6 +2,10 @@
 
 This file tracks documentation synchronization changes (what changed and why). It is separate from the product changelog.
 
+### 2026-12-27
+
+- `docs/HYPERCREW_DOCKER_RUNBOOK.md` and `docs/STATUS.md`: updated the default model used by `fcc-proxy`, because NVIDIA no longer serves the old one (HTTP 404), and noted where to look if it happens again.
+
 ### 2026-12-26
 
 - `docs/DOCUMENTATION_INVENTORY.md`: the HyperStudio entry now points at `docs/archive/hyperstudio-platform`, because that unused folder was archived (#947). `docs/notes/PORTAL.md` no longer lists `dashboard-rebuild`, which was removed in the same PR.
