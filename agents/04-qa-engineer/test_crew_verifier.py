@@ -127,6 +127,21 @@ def test_anthropic_text_reads_only_text_blocks_never_thinking():
         assert cv.anthropic_text(bad) == ""
 
 
+@pytest.mark.parametrize(("value", "expected"), [("2500", 2500), ("", 4000), ("lots", 4000)])
+def test_the_answer_limit_can_be_set_and_bad_values_use_the_default(monkeypatch, value, expected):
+    seen = {}
+
+    def fake_post(base, token, model, prompt, timeout, max_tokens):
+        seen["max_tokens"] = max_tokens
+        return "none\nVERDICT: PASS"
+
+    monkeypatch.setattr(cv, "_post_anthropic", fake_post)
+    monkeypatch.setenv("CREW_LLM_BASE_URL", "http://fcc-proxy:8083")
+    monkeypatch.setenv("CREW_LLM_MAX_TOKENS", value)
+    asyncio.run(cv.verify(task_for(DIFF)))
+    assert seen == {"max_tokens": expected}
+
+
 def test_with_a_proxy_configured_the_dedicated_token_is_used_and_the_real_anthropic_key_never_is(monkeypatch):
     seen = {}
 
@@ -140,7 +155,7 @@ def test_with_a_proxy_configured_the_dedicated_token_is_used_and_the_real_anthro
     monkeypatch.setenv("CREW_LLM_MODEL", "claude-sonnet-5")
     monkeypatch.setenv("ANTHROPIC_API_KEY", "REAL-KEY-MUST-NOT-LEAK")
     out = asyncio.run(cv.verify(task_for(DIFF)))
-    assert seen == {"base": "http://fcc-proxy:8083", "token": "crew-token", "model": "claude-sonnet-5", "max_tokens": 1500}
+    assert seen == {"base": "http://fcc-proxy:8083", "token": "crew-token", "model": "claude-sonnet-5", "max_tokens": cv.DEFAULT_MAX_TOKENS}
     assert out["result"].endswith("VERDICT: PASS") and "REAL-KEY" not in str(out) and "REAL-KEY" not in str(seen)
 
 
@@ -428,7 +443,7 @@ def test_the_auth_token_is_never_logged_through_the_real_proxy_path(monkeypatch,
     out = asyncio.run(cv.verify(task_for(DIFF)))
     assert out["result"].endswith("VERDICT: PASS")
     (msg,) = lines(caplog)
-    assert "stop_reason=end_turn" in msg and "max_tokens=1500" in msg and S_TOKEN not in caplog.text
+    assert "stop_reason=end_turn" in msg and f"max_tokens={cv.DEFAULT_MAX_TOKENS}" in msg and S_TOKEN not in caplog.text
 
 
 # -- retry on transient upstream errors (2026-10-03: NVIDIA NIM 'Service temporarily overloaded' -> 529 / bare 500) --------

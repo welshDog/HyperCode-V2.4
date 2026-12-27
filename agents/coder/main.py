@@ -42,6 +42,9 @@ logger = logging.getLogger("coder-agent")
 # 3 s then 8 s), all attempts inside ONE budget so the stage never takes longer than before (core gives up at 120 s), never
 # start an attempt with < 15 s left. Timeouts and every other 4xx are never retried (a timeout already spent the time).
 CREW_MODEL_BUDGET_S = 100.0
+# Includes a reasoning model's thinking: on 2026-12-27 a build spent all of the old 1500 thinking and returned no text.
+# 4000 should take 60-80 s at the 50-65 tokens/s seen that day, inside the time budget above.
+DEFAULT_MAX_TOKENS = 4000
 RETRYABLE_STATUS = frozenset({429, 500, 502, 503, 504, 529})
 RETRY_BACKOFF_S = (3.0, 8.0)
 MIN_ATTEMPT_S = 15.0
@@ -294,9 +297,9 @@ class CoderAgent:
         token = (os.getenv("CREW_LLM_AUTH_TOKEN") or "").strip()
         model = (os.getenv("CREW_LLM_MODEL") or "claude-sonnet-5").strip()
         try:
-            max_tokens = int(os.getenv("CREW_LLM_MAX_TOKENS", "1500"))
+            max_tokens = int(os.getenv("CREW_LLM_MAX_TOKENS") or DEFAULT_MAX_TOKENS)
         except ValueError:
-            max_tokens = 1500
+            max_tokens = DEFAULT_MAX_TOKENS
         headers = {"Content-Type": "application/json", "anthropic-version": "2023-06-01"}
         if token:
             headers["x-api-key"] = token

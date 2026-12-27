@@ -60,6 +60,9 @@ MAX_REVIEW_CHARS = 1500
 # 90 s left no headroom. 105 s keeps ~15 s of margin. A test pins this below the core limit: a higher value would be useless
 # (core gives up first), and a timeout is an ERROR, never a verdict (the run fails closed).
 MODEL_TIMEOUT_S = 105.0
+# Includes a reasoning model's thinking: on 2026-12-27 a build spent all of the old 1500 thinking and returned no text.
+# 4000 should take 60-80 s at the 50-65 tokens/s seen that day, inside the time budget above.
+DEFAULT_MAX_TOKENS = 4000
 
 
 class VerifierError(Exception):
@@ -309,9 +312,9 @@ async def verify(task: str, *, generate: Callable[[str], str] | None = None) -> 
         model = (os.getenv("CREW_LLM_MODEL") or "claude-sonnet-5").strip()
         token = (os.getenv("CREW_LLM_AUTH_TOKEN") or "").strip()
         try:
-            max_tokens = int(os.getenv("CREW_LLM_MAX_TOKENS", "1500"))
+            max_tokens = int(os.getenv("CREW_LLM_MAX_TOKENS") or DEFAULT_MAX_TOKENS)
         except ValueError:
-            max_tokens = 1500
+            max_tokens = DEFAULT_MAX_TOKENS
     change = extract_change(task)
     # Untrusted input: nothing inside the proposal may look like a verdict to the model or to the guard.
     clean = strip_verdict_lines(change)

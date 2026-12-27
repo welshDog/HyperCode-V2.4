@@ -33,6 +33,7 @@ class Clock:
         self.t = 0.0
         self.sleeps = []
         self.timeouts = []
+        self.max_tokens = None  # what the last request asked for
         self.ends = []  # for every attempt: the latest moment it would be allowed to run until (start + its timeout)
 
 
@@ -44,6 +45,7 @@ class FakeClient:
 
     async def post(self, url, json=None, headers=None, timeout=None):
         self.clock.timeouts.append(timeout)
+        self.clock.max_tokens = (json or {}).get("max_tokens")
         self.clock.ends.append(self.clock.t + timeout)
         took, outcome = self.steps.pop(0)
         self.clock.t += took
@@ -198,6 +200,16 @@ def test_an_answer_with_no_text_is_an_error_with_the_stop_reason_and_is_not_retr
 
 
 # ── diagnostic log line ─────────────────────────────────────────────────────
+@pytest.mark.parametrize(("value", "expected"), [("2500", 2500), (None, 4000), ("", 4000), ("lots", 4000)])
+def test_the_answer_limit_can_be_set_and_defaults_leave_room_to_think(env, monkeypatch, value, expected):
+    if value is None:
+        monkeypatch.delenv("CREW_LLM_MAX_TOKENS")
+    else:
+        monkeypatch.setenv("CREW_LLM_MAX_TOKENS", value)
+    run_build(env, [(1, (200, ok_body()))])
+    assert env[1].max_tokens == expected
+
+
 def test_a_build_logs_one_line_with_the_numbers_needed_to_diagnose_it(env, caplog):
     caplog.set_level(logging.INFO, logger="coder-agent")
     run_build(env, [(12, (200, ok_body(stop="max_tokens", i=411, o=1500)))])
