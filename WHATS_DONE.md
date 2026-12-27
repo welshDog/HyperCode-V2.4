@@ -11,6 +11,7 @@
 - **Swapped to newer images:** `hypercode-core`, `coder-agent` (chromadb and orjson gone, about 0.5 GB smaller), `agent-registry` and `celery-worker`. `fcc-proxy` was recreated with the new default. All healthy.
 - **Security and tidying:** one-line log values (#944), safer skill and agent IDs (#945), five package updates (#946), unused folders removed or archived (#947).
 - **A full crew job passed on the new image and model** (ALLOW in 113 s, stopped at the publish gate by the test). It took two fixes: core now sends `safety-shepherd` the right key (#951), and the AI answer limit went from 1,500 to 4,000 tokens because the model used it all up thinking (#952). One run, so not a success rate.
+- **Crew score measured:** 3 of 4 jobs passed, and every job that reached the AI passed. Low memory stopped one job and kept a fifth from starting, so the sample is too small to compare with October's 9 of 15.
 - Details: `docs/NEXT_SESSION_HANDOVER_2026-12-27.md`.
 
 ---

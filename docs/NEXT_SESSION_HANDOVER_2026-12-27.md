@@ -1,12 +1,12 @@
 # 📋 NEXT_SESSION_HANDOVER: 2026-12-27
 
-> Written 2026-12-27, about 02:15, updated the same day about 16:40. Covers 26 and 27 December.
+> Written 2026-12-27, about 02:15, updated the same day about 18:15. Covers 26 and 27 December.
 > The last full handover before this was 2026-10-30. The weeks in between are **not** written up here; use `git log` for those.
 > No secret values appear in this file.
 
 ## 🌅 Start here
 
-1. **43 containers are running.** `main` is at `c6ccb18f` (#952), all checks passed. Four crew apps are **off on purpose** to give the laptop a rest: `brain-agent`, `security-engineer`, `system-architect` and `devops-engineer`. A basic crew job runs without them.
+1. **43 containers are running.** `main` is at `a0606e03` (#953), all checks passed. Four crew apps are **off on purpose** to give the laptop a rest: `brain-agent`, `security-engineer`, `system-architect` and `devops-engineer`. A basic crew job runs without them.
 2. **Memory is the thing to watch.** Docker has about 1,000 MB free with the crew on, and about 1,600 MB with it off. Have at least 1,200 MB before any restart or swap, and a GREEN guard before a build:
    `python -X utf8 scripts/ram_guard.py --for build`
 3. **Nothing is half finished.** Pick the next job from the top of `docs/NEXT_TASKS.md`.
@@ -41,6 +41,24 @@ This is the first pass on the new image and model, not the first ever: earlier c
 
 The laptop's load climbed to about 48 around the run and up to 4 apps showed unhealthy for a while. They recovered without help.
 
+## 📏 Crew score: 3 of 4 passed, test cut short
+
+`scripts/measure-crew-rate.sh` with its 5 default goals, 17:44 to 18:00 on 27 December.
+
+| Goal | Result | Seconds |
+|---|---|---|
+| Version endpoint | FAILED: "no crew slot: free RAM is below the safety floor". The AI was never asked. | 224 |
+| `/ping` endpoint | ALLOW | 108 |
+| Celsius to fahrenheit | ALLOW | 120 |
+| URL slug helper | ALLOW | 290 |
+| README section | Not run: the RAM guard was RED, so the script stopped | |
+
+- **All 3 jobs that reached the AI passed.** In October these 5 goals scored 3 of 5, and 9 of 15 overall.
+- **This does not prove the crew is better.** 3 is a very small sample, and one goal never ran.
+- **Memory is now the limit, not the AI.** Core will not start a crew step with less than 1,200 MB free inside Docker, and the laptop was close to that line all afternoon. The one failure and the early stop were both safety limits doing their job.
+- **The 4,000 token limit is needed.** All 3 builds and one review used more than the old 1,500 (1,728 to 2,093 tokens). None reached 4,000.
+- The load inside Docker reached 87 during the test. Afterwards 43 apps were running and none were unhealthy.
+
 ## 🐢 The big slowdowns: found and fixed
 
 Docker Desktop was scanning the contents of every image that was downloaded, or even just tagged. One scan used 1.5 to 2.5 GB, ran for up to 45 minutes, and left up to 34 apps unhealthy.
@@ -72,5 +90,5 @@ Six apps can be left off when nobody is using the crew. Doing that freed roughly
 ## 🧪 Not tested
 
 - The publish step of a crew job. The test always stops at that gate.
-- The crew's success rate on the new model (`scripts/measure-crew-rate.sh`).
+- A full set of crew goals on the new model. Only 3 reached the AI before memory ran short.
 - A real background job through the swapped `celery-worker`.
