@@ -1,6 +1,14 @@
 # 📊 Live System Status
 > **This is the living state doc.** Update every session.
-> Last updated: **October 30, 2026 (~03:15 BST)** — obs stack recovered under RAM watch.
+> Last updated: **December 27, 2026 (~02:15 GMT)**: 47 containers running, 0 unhealthy.
+> - **Crew:** `coder-agent`, `qa-engineer`, `devops-engineer`, `security-engineer`, `system-architect`, `brain-agent` and `fcc-proxy` are all on. The outside AI model is NVIDIA `nemotron-3.5-super-vl-120b-a12b`.
+> - **Memory:** about 1,000 MB free inside Docker with the crew on, about 1,600 MB with it off. Have 1,200 MB before a restart or swap.
+> - **Docker Desktop background image scanning is OFF on purpose.** It caused the big slowdowns.
+> - **STOPPED:** Grafana, Loki, Promtail, Tempo, Pyroscope, Alertmanager, cAdvisor, node-exporter, celery-exporter, grafana-agent, prometheus-cloud, `coder-studio`. Prometheus and `docker-stats-exporter` are running.
+> - **Dashboard service JWT expires 2027-01-22.** The dashboard warns 7 days before. This replaces the older dates below.
+> See `docs/NEXT_SESSION_HANDOVER_2026-12-27.md` + `WHATS_DONE.md`'s 2026-12-27 entry.
+>
+> **Previous update, October 30, 2026 (~03:15 BST)** — obs stack recovered under RAM watch.
 > - **Running:** Governor, Prometheus, Alertmanager, Loki, Promtail, node-exporter, celery-exporter, cAdvisor (no per-container data), **`docker-stats-exporter`** (new, `:9417` internal, 43 containers, ~18 MB, Prometheus job `docker-stats`). `celery-worker` runs `--concurrency=1`.
 > - **STOPPED on purpose (RAM):** Grafana `:3001` and Tempo. Pyroscope, grafana-agent, prometheus-cloud also stopped. Grafana needs ~290 MB; free room first (WSL available ~1,450 MB, stop line 1,200 MB).
 > - **Dashboard:** `fb1406cb` pushed (Pattern Review, `/api/core` allow-list proxy) but the container is still the OLD image; published `127.0.0.1:8088` only.

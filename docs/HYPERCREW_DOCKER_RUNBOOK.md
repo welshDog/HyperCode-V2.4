@@ -113,6 +113,24 @@ Start the agents with `docker compose --profile agents up -d --no-deps coder-age
 3. Run phase1 → real core restart → phase2 as above. Expect `guard decided ALLOW`, one `quest_settlements` row (20 XP, 10 coins, real data on the owner account), the Scribe draft held, handover skipped.
 To switch it OFF: recreate the two agents without the variable, then `docker stop fcc-proxy`.
 
+### Switch the crew off and on
+
+Leaving these six off frees roughly 600 MB. Use the long limit: the specialists need about 13 seconds to stop, and if Docker force-kills one, `agent-registry` treats it as a crash and starts it again.
+
+```bash
+# Off
+docker stop -t 90 fcc-proxy brain-agent security-engineer system-architect devops-engineer qa-engineer
+
+# Check: every code should be 0 or 143. 137 means it was forced and will come back on.
+docker inspect -f '{{.Name}} {{.State.ExitCode}}' fcc-proxy brain-agent security-engineer system-architect devops-engineer qa-engineer
+
+# On, in two steps. Check memory in between.
+docker start fcc-proxy brain-agent
+docker start security-engineer system-architect devops-engineer qa-engineer
+```
+
+`docker start` keeps their AI settings. Recreating them with `docker compose up` does not, unless `CREW_LLM_BASE_URL` is set as in step 2.
+
 **Handover gate (new):** phase 2 meets the Scribe's gate after the guard. By default it **skips** it
 (`reject`), so it can never open a real PR. To approve it instead: `PROVE_APPROVE_HANDOVER=1` in front of the
 phase-2 command (`docker exec -e PROVE_APPROVE_HANDOVER=1 -i …`). With no `CREW_GITHUB_TOKEN` set, approving
