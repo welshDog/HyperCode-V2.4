@@ -118,6 +118,17 @@ def _safety_url() -> str:
 
 
 def _safety_key() -> str:
+    """The key Safety Shepherd expects: the shared inter-agent key, else core's own key (setups without that file)."""
+    shared = os.getenv("SAFETY_SHEPHERD_API_KEY_FILE")
+    if shared:
+        try:
+            with open(shared, "r", encoding="utf-8-sig") as f:
+                key = f.read().strip()
+            if key:
+                return key
+        except OSError:
+            pass
+        logger.warning("SAFETY_SHEPHERD_API_KEY_FILE is set but has no usable key; using core's own key")
     key = settings.API_KEY or os.getenv("API_KEY") or ""
     if key:
         return key
@@ -148,6 +159,7 @@ class HyperFlowRunner:
         self._approval_result: bool | None = None
         self._task: asyncio.Task | None = None
         self._cancel_reason: str | None = None
+        self._safety_refusal: int | None = None  # HTTP status when Shepherd answered but refused our key
         self.parked_gate: str | None = None  # node id while parked at a human gate
         # Panic / pause: honoured at node boundaries (a step already in flight finishes first).
         self._paused = False
@@ -406,7 +418,8 @@ class HyperFlowRunner:
                 "target": None, "domain": None, "context": ctx}
 
     async def _safety_evaluate(self, req: dict[str, Any]) -> dict[str, Any] | None:
-        """Call Safety Shepherd /evaluate. Returns None if unreachable (fail-open)."""
+        """Call Safety Shepherd /evaluate. Returns None if there is no usable answer (the caller decides what that means)."""
+        self._safety_refusal = None
         try:
             # Short timeout — Safety Shepherd is in the agents profile (up whenever
             # flows meaningfully dispatch); fail-open fast if it is unreachable.
@@ -416,6 +429,10 @@ class HyperFlowRunner:
                     headers={"X-Agent-Key": _safety_key(), "Content-Type": "application/json"},
                     json=req,
                 )
+            if resp.status_code in (401, 403):
+                self._safety_refusal = resp.status_code
+                logger.error("Safety Shepherd refused core's key (HTTP %s) for run %s", resp.status_code, self.run_id)
+                return None
             if resp.status_code != 200:
                 logger.warning("safety evaluate %s for run %s", resp.status_code, self.run_id)
                 return None
@@ -440,12 +457,16 @@ class HyperFlowRunner:
             if node.params.get("safety_unreachable") == "block":
                 # This node opted in to failing CLOSED: a Shepherd we cannot reach (or that errors) is a block,
                 # in monitor mode too. Nothing is sent to an agent or outside core on an unchecked say-so.
+                if self._safety_refusal:
+                    reason = "Safety Shepherd refused the main app's key, so this step was blocked"
+                    error = f"safety shepherd refused core's key (HTTP {self._safety_refusal}): blocked (fail closed)"
+                else:
+                    reason = "Safety Shepherd could not be reached, so this step was blocked"
+                    error = "safety shepherd unreachable: blocked (fail closed)"
                 await self._emit(
-                    node, "safety_unreachable",
-                    {"mode": mode, "reason": "Safety Shepherd could not be reached, so this step was blocked"},
-                    HyperFlowRunStatus.RUNNING,
+                    node, "safety_unreachable", {"mode": mode, "reason": reason}, HyperFlowRunStatus.RUNNING,
                 )
-                raise RuntimeError("safety shepherd unreachable: blocked (fail closed)")
+                raise RuntimeError(error)
             await self._emit(node, "safety_skipped", {"mode": mode}, HyperFlowRunStatus.RUNNING)
             return
 

@@ -7,6 +7,7 @@ This file tracks documentation synchronization changes (what changed and why). I
 - `docs/HYPERCREW_DOCKER_RUNBOOK.md` and `docs/STATUS.md`: updated the default model used by `fcc-proxy`, because NVIDIA no longer serves the old one (HTTP 404), and noted where to look if it happens again.
 - `docs/NEXT_SESSION_HANDOVER_2026-12-27.md` (new), `docs/STATUS.md`, `WHATS_DONE.md` and `docs/NEXT_TASKS.md`: brought up to date for 26 and 27 December. The last update was 30 October, and the weeks in between are marked as not written up.
 - `docs/HYPERCREW_DOCKER_RUNBOOK.md`: added how to switch the crew off and on safely.
+- `docs/AGENT_SECRET_FILES.md`: added `hypercode-core` as a holder of the shared inter-agent key, because it calls `safety-shepherd`.
 - `CLAUDE.md`: corrected the dashboard token's expiry date to 2027-01-22.
 
 ### 2026-12-26
