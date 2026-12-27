@@ -16,7 +16,8 @@
 | D3 | `skillweaver`: `/api/v1/skills/list` always returns 404 because of the route order in `services/skillweaver/server.py`. | 🟢 |
 | D4 | orjson: update it in core, brain and crew-orchestrator when a version newer than 3.13.0 fixes the open warning. | 🟢 waiting |
 | D5 | Before Grafana goes back on: set a new admin password and a new alert webhook in `.env`. | 🟢 |
-| D6 | **Part done 2026-12-27:** 3 of 4 crew jobs passed, then the RAM guard went RED and stopped the test. Free some memory first, then run `scripts/measure-crew-rate.sh` again for at least 10 jobs (it was 9 of 15 in October). | 🟢 |
+| D6 | **✅ DONE 2026-12-27:** crew score measured on the new model, 9 of 10 small jobs passed (it was 9 of 15 in October). | ✅ |
+| D7 | Keep the reviewer's reason when it says FAIL, without logging the code itself, so a blocked job can be checked. | 🟢 |
 
 ---
 

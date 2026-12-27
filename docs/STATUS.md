@@ -1,9 +1,9 @@
 # 📊 Live System Status
 > **This is the living state doc.** Update every session.
-> Last updated: **December 27, 2026 (~18:15 GMT)**: 43 containers running.
+> Last updated: **December 27, 2026 (~19:15 GMT)**: 43 containers running.
 > - **Crew:** `coder-agent`, `qa-engineer` and `fcc-proxy` are on. `brain-agent`, `security-engineer`, `system-architect` and `devops-engineer` are **off on purpose** to save memory.
 > - **Full crew job:** passed (ALLOW, 113 s) on the new image and model, up to the publish gate. The outside AI model is NVIDIA `nemotron-3.5-super-vl-120b-a12b`.
-> - **Crew score:** 3 of 4 jobs passed. The other was stopped by the memory safety limit before reaching the AI, and a fifth was not started because the RAM guard was RED.
+> - **Crew score:** 9 of 10 small jobs passed, averaging 54 s. The other was blocked by the crew's own reviewer. This needed about 1,440 MB free; a test at about 1,200 MB was cut short by the memory safety limits.
 > - **Memory:** about 1,000 MB free inside Docker with the whole crew on, about 1,240 MB as it is now, about 1,600 MB with it all off. Have 1,200 MB before a restart or swap.
 > - **Docker Desktop background image scanning is OFF on purpose.** It caused the big slowdowns.
 > - **STOPPED:** Grafana, Loki, Promtail, Tempo, Pyroscope, Alertmanager, cAdvisor, node-exporter, celery-exporter, grafana-agent, prometheus-cloud, `coder-studio`. Prometheus and `docker-stats-exporter` are running.

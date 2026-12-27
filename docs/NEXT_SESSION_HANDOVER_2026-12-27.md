@@ -1,12 +1,12 @@
 # 📋 NEXT_SESSION_HANDOVER: 2026-12-27
 
-> Written 2026-12-27, about 02:15, updated the same day about 18:15. Covers 26 and 27 December.
+> Written 2026-12-27, about 02:15, updated the same day about 19:15. Covers 26 and 27 December.
 > The last full handover before this was 2026-10-30. The weeks in between are **not** written up here; use `git log` for those.
 > No secret values appear in this file.
 
 ## 🌅 Start here
 
-1. **43 containers are running.** `main` is at `a0606e03` (#953), all checks passed. Four crew apps are **off on purpose** to give the laptop a rest: `brain-agent`, `security-engineer`, `system-architect` and `devops-engineer`. A basic crew job runs without them.
+1. **43 containers are running.** `main` is at `330f36bb` (#954), all checks passed. Four crew apps are **off on purpose** to give the laptop a rest: `brain-agent`, `security-engineer`, `system-architect` and `devops-engineer`. A basic crew job runs without them.
 2. **Memory is the thing to watch.** Docker has about 1,000 MB free with the crew on, and about 1,600 MB with it off. Have at least 1,200 MB before any restart or swap, and a GREEN guard before a build:
    `python -X utf8 scripts/ram_guard.py --for build`
 3. **Nothing is half finished.** Pick the next job from the top of `docs/NEXT_TASKS.md`.
@@ -41,7 +41,32 @@ This is the first pass on the new image and model, not the first ever: earlier c
 
 The laptop's load climbed to about 48 around the run and up to 4 apps showed unhealthy for a while. They recovered without help.
 
-## 📏 Crew score: 3 of 4 passed, test cut short
+## 🏆 Crew score: 9 of 10 passed
+
+`scripts/measure-crew-rate.sh`, 18:49 to 19:05 on 27 December, after pausing some apps to free memory.
+
+| Goal | Result | Seconds |
+|---|---|---|
+| Version endpoint | ALLOW | 44 |
+| `/ping` endpoint | ALLOW | 80 |
+| Celsius to fahrenheit | ALLOW | 36 |
+| URL slug helper | ALLOW | 69 |
+| README section | ALLOW | 41 |
+| Count words in a string | ALLOW | 86 |
+| Reverse a string | ALLOW | 43 |
+| Bytes as a readable size | BLOCK: the reviewer said FAIL | 73 |
+| Leap year check | ALLOW | 35 |
+| Split a list into chunks | ALLOW | 36 |
+
+- **The one BLOCK was a proper review verdict,** not a crash, timeout or cut-off answer. The review text is not kept, so we can't say whether the reviewer was right.
+- **October scored 9 of 15 (60 %).** This looks better, but 10 jobs is a small sample (a rough 95 % range is 60 to 98 %), and the goals were not all the same.
+- **These are small, simple goals.** The score says nothing about bigger jobs. ALLOW means the crew's own checks passed; nobody has read or run the code.
+- **6 of the 10 jobs had a build or review over the old 1,500 token limit.** The highest was 2,523, so 4,000 leaves room.
+- **Free memory made a big difference.** With about 1,440 MB free, jobs averaged 54 s and no app was seen unhealthy. The earlier test, at about 1,200 MB, averaged 186 s and was cut short.
+
+**To free the memory:** `docker stop hyperhealth-api broski-pets-bridge prometheus docker-stats-exporter`, then `docker start` the same four afterwards. `hyperhealth-worker` was stopped too, but `agent-registry` took that for a crash and restarted it.
+
+## 📏 Earlier the same day: 3 of 4 passed, test cut short
 
 `scripts/measure-crew-rate.sh` with its 5 default goals, 17:44 to 18:00 on 27 December.
 
@@ -90,5 +115,5 @@ Six apps can be left off when nobody is using the crew. Doing that freed roughly
 ## 🧪 Not tested
 
 - The publish step of a crew job. The test always stops at that gate.
-- A full set of crew goals on the new model. Only 3 reached the AI before the test stopped.
+- Bigger or harder crew goals. Everything measured so far is one small change.
 - A real background job through the swapped `celery-worker`.
