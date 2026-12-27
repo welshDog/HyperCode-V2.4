@@ -1,12 +1,12 @@
 # 📋 NEXT_SESSION_HANDOVER: 2026-12-27
 
-> Written 2026-12-27, about 02:15. Covers 26 December and the early hours of 27 December.
+> Written 2026-12-27, about 02:15, updated the same day about 16:40. Covers 26 and 27 December.
 > The last full handover before this was 2026-10-30. The weeks in between are **not** written up here; use `git log` for those.
 > No secret values appear in this file.
 
 ## 🌅 Start here
 
-1. **Everything is on and healthy:** 47 containers running, 0 unhealthy. `main` is at `5dc5d9ee` (#949), all checks passed.
+1. **43 containers are running.** `main` is at `c6ccb18f` (#952), all checks passed. Four crew apps are **off on purpose** to give the laptop a rest: `brain-agent`, `security-engineer`, `system-architect` and `devops-engineer`. A basic crew job runs without them.
 2. **Memory is the thing to watch.** Docker has about 1,000 MB free with the crew on, and about 1,600 MB with it off. Have at least 1,200 MB before any restart or swap, and a GREEN guard before a build:
    `python -X utf8 scripts/ram_guard.py --for build`
 3. **Nothing is half finished.** Pick the next job from the top of `docs/NEXT_TASKS.md`.
@@ -22,7 +22,24 @@
 | `agent-registry` (#948) | An agent that exits with code 143 after `docker stop` is left off. Live. |
 | `fcc-proxy` (#949) | Its default AI model had been retired by NVIDIA (HTTP 404). It now defaults to `nemotron-3.5-super-vl-120b-a12b`. Live, and tested with the `claude-sonnet-5` name that was failing. |
 | `coder-agent` | On the new image: no chromadb or orjson, about 0.85 GB instead of 1.35 GB. A small build job completed in 1.9 s. |
+| Crew safety check (#951) | `hypercode-core` was sending `safety-shepherd` the wrong key, so crew jobs stopped at the first check. Fixed and live. |
+| AI answer limit (#952) | Raised from 1,500 to 4,000 tokens for `coder-agent` and `qa-engineer`. Live. |
+| Full crew job | **Passed** with the new image and model. See below. |
 | Docker background scan | **Switched off** in Docker Desktop. See below. |
+
+## 🏆 Full crew job: passed on the third try
+
+Goal used each time: "add a version endpoint to the API".
+
+| Run (27 Dec) | Result | Cause |
+|---|---|---|
+| 11:06 | Failed after 7 s | The log said `safety-shepherd` was unreachable. It was really refusing core's key. Fixed in #951. |
+| 13:31 | Failed at the build | The model spent all 1,500 tokens thinking and wrote no answer. Fixed in #952. |
+| 16:06 | **ALLOW in 113 s** | Build 38 s (2,024 tokens), review 7 s with a PASS. |
+
+This is the first pass on the new image and model, not the first ever: earlier crew runs passed in October, about 60 % of the time. One pass is not a success rate. The test script always rejects the publish gate, so no PR was opened. Nobody has read the generated code; only the crew's own checks passed it.
+
+The laptop's load climbed to about 48 around the run and up to 4 apps showed unhealthy for a while. They recovered without help.
 
 ## 🐢 The big slowdowns: found and fixed
 
@@ -38,7 +55,7 @@ Six apps can be left off when nobody is using the crew. Doing that freed roughly
 
 ## ⚠️ Good to know
 
-- **Outside AI is still opt-in.** If you recreate `coder-agent`, `qa-engineer`, `devops-engineer`, `security-engineer` or `system-architect`, set `CREW_LLM_BASE_URL=http://fcc-proxy:8083` in the shell first. Without it they stop using the proxy.
+- **Outside AI is still opt-in.** If you recreate `coder-agent`, `qa-engineer`, `devops-engineer`, `security-engineer` or `system-architect`, set `CREW_LLM_BASE_URL=http://fcc-proxy:8083` in the shell first. Without it they stop using the proxy. The 4,000 token limit is the default and needs no setting; `CREW_LLM_MAX_TOKENS` overrides it.
 - **Testing `coder-agent`:** put `[HyperCrew stage: build]` in the task to use the proxy. Most other tasks load the local model, which needs memory the laptop may not have.
 - **`celery-worker` reads its code from `./backend`.** A code change only needs a restart, not a new image.
 - **`agent-registry` is not published by GitHub.** It has to be built on the laptop.
@@ -47,12 +64,13 @@ Six apps can be left off when nobody is using the crew. Doing that freed roughly
 
 | App | Tag |
 |---|---|
-| `hypercode-core` | `hypercode-core:rollback-20261226` |
+| `hypercode-core` | `hypercode-core:rollback-20261227` (before #951), `hypercode-core:rollback-20261226` |
 | `coder-agent` | `hypercode-v24-coder-agent:rollback-20261226` |
 | `agent-registry` | `hypercode-v24-agent-registry:rollback-20261226` |
 | `celery-worker` | `hypercode-v24-celery-worker:rollback-20261227` |
 
 ## 🧪 Not tested
 
-- A full crew run (plan to publish) on the new `coder-agent` image and model.
+- The publish step of a crew job. The test always stops at that gate.
+- The crew's success rate on the new model (`scripts/measure-crew-rate.sh`).
 - A real background job through the swapped `celery-worker`.
