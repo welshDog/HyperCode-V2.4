@@ -966,6 +966,8 @@ services:
       context: ./agents/crew-orchestrator
       dockerfile: Dockerfile
     container_name: crew-orchestrator
+    # Without this it can hang on stop, waiting for address lookups of sleeping agents.
+    init: true
     environment:
       - CORE_URL=http://hypercode-core:8000
       - AGENT_ROLE=crew-orchestrator
