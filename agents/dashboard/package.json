@@ -24,7 +24,7 @@
     "reactflow": "^11.11.4",
     "recharts": "^3.11.3",
     "tailwind-merge": "^3.7.3",
-    "zustand": "^5.1.0"
+    "zustand": "^5.1.1"
   },
   "devDependencies": {
     "@tailwindcss/postcss": "^4",
