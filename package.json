@@ -1,6 +1,6 @@
 {
   "dependencies": {
-    "lucide-react": "^1.94.0",
+    "lucide-react": "^1.96.0",
     "openai": "^6.49.0",
     "recharts": "^3.11.3"
   },
