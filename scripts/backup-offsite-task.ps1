@@ -8,7 +8,7 @@
     - StartWhenAvailable: if the PC was off at the trigger time it runs at the next opportunity
     - never two copies (MultipleInstances = IgnoreNew); 30 min time limit; allowed on battery
   Exit code 2 = encrypted copy is queued because Google Drive for Desktop is not signed in yet (task shows non-zero until it is).
-  Exit code 4 = the copy to the Brain Box Pi failed; 6 = both. The Pi copy needs ssh key login as lyndz@brainbox.local.
+  Exit code 4 = the copy to the Brain Box Pi failed; 8 = the coding course copy failed; the codes add up (6 = 2 and 4). The Pi copy needs ssh key login as lyndz@brainbox.local.
   Output is appended to backups\offsite.log; the task's "last result" mirrors the backup script's exit code.
   Passphrase: secrets\offsite_backup_passphrase.txt - keep a copy in your password manager.
 

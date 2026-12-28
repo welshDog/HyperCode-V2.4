@@ -5,7 +5,9 @@
 #      Google Drive folder so Drive for Desktop syncs ciphertext only. If Drive isn't available yet the
 #      archive waits in <LocalCopyDir>\offsite-pending and is moved over on the next run.
 #   C) the same encrypted archive to the Brain Box Pi over ssh (~/hypercode-backups, newest $KeepPi), checksum-verified there.
-# Exit codes: 0 ok, 1 failed, 2 Google Drive waiting, 4 Pi copy failed, 6 both 2 and 4.
+#   D) the coding course's nightly backups, already locked on the Pi, fetched to <LocalCopyDir>\course and passed on to
+#      <DriveDir>\course. Runs first, so trouble with A-C never skips it. See scripts\lib\course_copy.ps1.
+# Exit codes: 0 ok, 1 failed, otherwise a sum: 2 Google Drive waiting, 4 Pi copy failed, 8 course copy failed.
 # Usage: ./scripts/offsite_copy.ps1 [-DriveDir "G:\My Drive\HyperCode-Backups"] [-LocalCopyDir C:\HyperCodeBackups]
 # Passphrase: secrets\offsite_backup_passphrase.txt (generated once, never printed). KEEP A COPY IN YOUR PASSWORD
 # MANAGER - without it the encrypted archives cannot be opened, e.g. after losing this PC.
@@ -19,12 +21,33 @@ param(
     [string]$PiDir = 'hypercode-backups'
 )
 . (Join-Path $PSScriptRoot 'lib\pi_copy.ps1')
+. (Join-Path $PSScriptRoot 'lib\course_copy.ps1')
 $ErrorActionPreference = 'Stop'
 $Repo    = Split-Path -Parent $PSScriptRoot
 $Backups = Join-Path $Repo 'backups'
 $PassFile = Join-Path $Repo 'secrets\offsite_backup_passphrase.txt'
 $code = 0
 function Say($m, $c = 'Gray') { Write-Host $m -ForegroundColor $c }
+
+# find the Drive folder if not given
+if (-not $DriveDir) {
+    $cands = @()
+    foreach ($d in (Get-PSDrive -PSProvider FileSystem).Name) { $cands += "${d}:\My Drive" }
+    $cands += "$env:USERPROFILE\My Drive", "$env:USERPROFILE\Google Drive\My Drive"
+    $root = $cands | Where-Object { Test-Path $_ } | Select-Object -First 1
+    if ($root) { $DriveDir = Join-Path $root 'HyperCode-Backups' }
+}
+
+# ---- D) coding course ---- (first, and unable to stop the rest)
+try {
+    $courseLocal = Join-Path $LocalCopyDir 'course'
+    $got = Copy-CourseFromPi -LocalDir $courseLocal
+    if ($got.Ok) { Say "D) course backups from the Pi OK: $($got.Detail)" Green } else { Say "D) course backups from the Pi FAILED: $($got.Detail)" Red; $code = $code -bor 8 }
+    if ($DriveDir -and (Test-Path (Split-Path $DriveDir))) {
+        $put = Copy-CourseToDrive -LocalDir $courseLocal -DriveDir (Join-Path $DriveDir 'course')
+        if ($put.Ok) { Say "D) course backups written to the Drive folder: $($put.Detail)" Green } else { Say "D) course copy to Drive FAILED: $($put.Detail)" Red; $code = $code -bor 8 }
+    } else { Say 'D) course backups are waiting on this PC for Google Drive' Yellow }
+} catch { Say "D) course copy FAILED: $($_.Exception.Message)" Red; $code = $code -bor 8 }
 
 # ---- sanity: need a fresh source ----
 # Only COMPLETED sources: a dump is complete once its .sha256 exists; a stores set once SHA256SUMS + manifest.json
@@ -66,15 +89,6 @@ $pw = (Get-Content $PassFile -Raw).Trim()
 $pending = Join-Path $LocalCopyDir 'offsite-pending'
 New-Item -ItemType Directory -Force -Path $pending | Out-Null
 $name = "hypercode_{0}_{1}.7z" -f ($pgDump.BaseName -replace 'backup_',''), $stSet.Name
-
-# find the Drive folder if not given
-if (-not $DriveDir) {
-    $cands = @()
-    foreach ($d in (Get-PSDrive -PSProvider FileSystem).Name) { $cands += "${d}:\My Drive" }
-    $cands += "$env:USERPROFILE\My Drive", "$env:USERPROFILE\Google Drive\My Drive"
-    $root = $cands | Where-Object { Test-Path $_ } | Select-Object -First 1
-    if ($root) { $DriveDir = Join-Path $root 'HyperCode-Backups' }
-}
 
 if (-not (Test-Path (Join-Path $pending $name))) {
     $out = Join-Path $pending $name
