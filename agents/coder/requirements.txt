@@ -13,5 +13,5 @@ anthropic
 openai
 
 # floors for CVE fixes in transitive deps
-urllib3>=2.8.0
+urllib3>=2.8.1
 msgpack>=1.2.4
