@@ -191,7 +191,7 @@ turns==2.1.0
 # LOGGING & STRUCTURED OUTPUT
 # ──────────────────────────────────────────────────────────────────────────────
 structlog==24.1.0
-coloredlogs==15.0.1
+coloredlogs==15.0.2
 colorlog==6.9.0
 rich==14.0.0
 
